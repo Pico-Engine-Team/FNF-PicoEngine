@@ -2,6 +2,11 @@ package funkin.states.options;
 
 class OptionsMenuState extends MusicBeatState
 {
+	private var grpOptions:FlxTypedGroup<Alphabet>;
+	private static var curSelected:Int = 0;
+	public static var menuBG:FlxSprite;
+	public static var onPlayState:Bool = false;
+
 	var options:Array<String> = [
 		'Note Colors',
 		'Controls',
@@ -9,14 +14,9 @@ class OptionsMenuState extends MusicBeatState
 		'Graphics',
 		'Visuals',
 		'Gameplay'
-		#if PICO_ALLOWED , 'Pico Engine' #end
-		#if TRANSLATIONS_ALLOWED , 'Language' #end
+		#if PICO_ALLOWED , 'Pico Engine Options' #end
+		#if TRANSLATIONS_ALLOWED , 'Language Options' #end
 	];
-
-	private var grpOptions:FlxTypedGroup<Alphabet>;
-	private static var curSelected:Int = 0;
-	public static var menuBG:FlxSprite;
-	public static var onPlayState:Bool = false;
 
 	function openSelectedSubstate(label:String)
 	{
@@ -28,20 +28,20 @@ class OptionsMenuState extends MusicBeatState
 			case 'Visuals': openSubState(new funkin.states.options.data.VisualsSettingsSubState());
 			case 'Gameplay': openSubState(new funkin.states.options.data.GameplaySettingsSubState());
 			case 'Adjust Delay and Combo': MusicBeatState.switchState(new funkin.states.options.data.NoteOffsetState());
-			case 'Language': openSubState(new funkin.translations.options.LanguageSubState());
-			case 'Pico Engine': openSubState(new funkin.states.options.data.PicoEngineSubState());
+			case 'Pico Engine Options': openSubState(new funkin.states.options.data.PicoEngineOptionsSubState());
+			case 'Language Options': openSubState(new funkin.translations.options.LanguageSubState());
 		}
 	}
  
 	var selectorLeft:Alphabet;
-	var selectorRight:Alphabet;
+	var optionsReset:FlxText;
 	override function create()
 	{
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("In Options Menu", null);
+		DiscordClient.changePresence("In Options Menu");
 		#end
 
-		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menus/backgrounds/menuDesat'));
+		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.antialiasing = Preferences.data.antialiasing;
 		bg.color = 0xFFea71fd;
 		bg.updateHitbox();
@@ -51,19 +51,26 @@ class OptionsMenuState extends MusicBeatState
 		grpOptions = new FlxTypedGroup<Alphabet>();
 		add(grpOptions);
 
-		for (num => option in options) {
+		for (num => option in options)
+		{
 			var optionText:Alphabet = new Alphabet(0, 0, Language.getPhrase('options_$option', option), true);
 			optionText.screenCenter();
 			optionText.y += (92 * (num - (options.length / 2))) + 45;
 			grpOptions.add(optionText);
 		}
-
 		selectorLeft = new Alphabet(0, 0, '>', true);
 		add(selectorLeft);
 
 		changeSelection(0, false);
+		optionsReset = new FlxText(0, FlxG.height - 36, FlxG.width, '', 16);
+		optionsReset.text = Language.getPhrase('options_reset', 'Press Reset Button To Default Options');
+		optionsReset.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		optionsReset.borderSize = 1.25;
+		optionsReset.scrollFactor.set();
+		add(optionsReset);
+
 		Preferences.saveSettings();
-		try FlxG.sound.playMusic(Paths.music('options/OptionSongMenu')) catch(e:Dynamic) {}
+		try FlxG.sound.playMusic(Paths.music('menus/options_menu/option-song')) catch(e:Dynamic) {}
 		super.create();
 	}
 
@@ -71,10 +78,6 @@ class OptionsMenuState extends MusicBeatState
 	{
 		super.closeSubState();
 		Preferences.saveSettings();
-
-		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("In Options Menu", null);
-		#end
 	}
 
 	override function update(elapsed:Float)
@@ -86,20 +89,54 @@ class OptionsMenuState extends MusicBeatState
 		if (controls.UI_DOWN_P)
 			changeSelection(1);
 
-		if (controls.BACK)
+		if (controls.RESET)
+		{
+			// Restore Preferences to engine defaults (same idea as Psych "Reset to Default")
+			try
+			{
+				if(Reflect.hasField(Preferences, 'loadDefault') || Reflect.hasField(Preferences, 'resetToDefaults'))
+				{
+					if(Reflect.hasField(Preferences, 'resetToDefaults'))
+						Reflect.callMethod(Preferences, Reflect.field(Preferences, 'resetToDefaults'), []);
+					else
+						Reflect.callMethod(Preferences, Reflect.field(Preferences, 'loadDefault'), []);
+				}
+				else if(Preferences.defaultData != null)
+				{
+					// Copy defaultData fields into data
+					for (key in Reflect.fields(Preferences.defaultData))
+					{
+						try Reflect.setField(Preferences.data, key, Reflect.field(Preferences.defaultData, key)) catch(e:Dynamic) {}
+					}
+				}
+				Preferences.saveSettings();
+				FlxG.sound.play(Paths.sound('confirmMenu'));
+				if(optionsReset != null)
+				{
+					optionsReset.text = Language.getPhrase('options_reset_done', 'Options Reset To Default');
+					optionsReset.color = FlxColor.LIME;
+				}
+			}
+			catch(e:Dynamic)
+			{
+				trace('Reset Default Options Failed' + e);
+				FlxG.sound.play(Paths.sound('cancelMenu'));
+			}
+		}
+		else if (controls.BACK)
 		{
 			FlxG.sound.play(Paths.sound('cancelMenu'));
 			if(onPlayState)
 			{
 				if(PlayState.SONG != null)
-					funkin.stages.StageData.loadDirectory(PlayState.SONG);
+				funkin.states.stages.StageData.loadDirectory(PlayState.SONG);
 				LoadingScreenMenuState.loadAndSwitchState(new PlayState());
 				if(FlxG.sound.music != null)
 					FlxG.sound.music.volume = 0;
 			}
 			else
 			{
-				try FlxG.sound.playMusic(Paths.music('menu/freakyMenu')) catch(e:Dynamic) {}
+				try FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu')) catch(e:Dynamic) {}
 				MusicBeatState.switchState(new funkin.states.menus.MainMenuState());
 			}
 		}
@@ -129,7 +166,8 @@ class OptionsMenuState extends MusicBeatState
 		if(playSound) FlxG.sound.play(Paths.sound('scrollMenu'));
 	}
 
-	override function destroy() {
+	override function destroy()
+	{
 		Preferences.loadPrefs();
 		super.destroy();
 	}
