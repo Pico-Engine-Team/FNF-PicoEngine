@@ -1,7 +1,5 @@
 package funkin.states.options.data;
 
-import funkin.states.options.config.*;
-
 class GameplaySettingsSubState extends BaseOptionsMenu
 {
 	public function new()
@@ -10,65 +8,65 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		rpcTitle = 'Gameplay Settings Menu'; //for Discord Rich Presence
 
 		//I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
-		var option:Option = new Option('Downscroll', //Name
-			'If checked, notes go Down instead of Up, simple enough.', //Description
+		var option:Option = new Option('Enable Downscroll', //Name
+			'If checked,\nNotes Go Down instead of Up, simple enough.', //Description
 			'downScroll', //Save data variable name
 			BOOL); //Variable type
 		addOption(option);
 
-		var option:Option = new Option('Middlescroll',
-			'If checked, your notes get centered.',
+		var option:Option = new Option('Enable Middlescroll',
+			'If checked,\nYour Notes get Centered.',
 			'middleScroll',
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Opponent Notes',
-			'If unchecked, opponent notes get hidden.',
+		var option:Option = new Option('Disable Opponent Notes',
+			'If unchecked,\nopponent notes get hidden.',
 			'opponentStrums',
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Ghost Tapping',
-			"If checked, you won't get misses from pressing keys\nwhile there are no notes able to be hit.",
+		var option:Option = new Option('Disable Ghost Tapping',
+			"If checked,\nyou won't get misses from pressing keys\nwhile there are no notes able to be hit.",
 			'ghostTapping',
 			BOOL);
 		addOption(option);
 		
-		var option:Option = new Option('Auto Pause',
-			"If checked, the game automatically pauses if the screen isn't on focus.",
-			'autoPause',
+		var option:Option = new Option('Game Auto Pause',
+			"If checked,\nthe game automatically pauses if the screen isn't on focus.",
+			'gamePuase',
 			BOOL);
 		addOption(option);
 		option.onChange = onChangeAutoPause;
 
 		var option:Option = new Option('Disable Reset Button',
-			"If checked, pressing Reset won't do anything.",
+			"If checked,\nPressing Reset won't do anything.",
 			'noReset',
 			BOOL);
 		addOption(option);
 
 		var option:Option = new Option('Sustains as One Note',
-			"If checked, Hold Notes can't be pressed if you miss,\nand count as a single Hit/Miss.\nUncheck this if you prefer the old Input System.",
+			"If checked,\nHold Notes can't be pressed if you miss,\nand count as a single Hit/Miss.\nUncheck this if you prefer the old Input System.",
 			'guitarHeroSustains',
 			BOOL);
 		addOption(option);
 
 		var option:Option = new Option('Characters Note Skins',
-			"If checked,\nUse NoteStyle To Characters",
+			"Change,\nthe characters NoteSkins",
 			'useNoteSkins',
 			STRING,
-			['Both', 'Player', 'Opponent', 'Disabled']);
+			['Both', 'Player', 'Opponent']);
 		addOption(option);
 
 		var option:Option = new Option('Accuracy Style',
-			"Choose what the Score Text shows next to Score and Misses.\nAccuracy = percent | Rank = letter (P+, S, A...).",
-			'ScoreTextAccuracy',
+			"Changes,\nAccuracy Type In Socre Text",
+			'changeAccuracy',
 			STRING,
-			['Accuracy', 'Rank']);
+			['Both', 'Accuracy', 'Rank']);
 		addOption(option);
 
-		var option:Option = new Option('Use Epic Ratings',
-			'If checked, adds Marvelous as a bonus judgement above Sick.',
+		var option:Option = new Option('Use Marvelous Judgement',
+			'If checked,\n add Marvelous as a bonus judgement above Sick! Judgement.',
 			'useEpicRankings',
 			BOOL);
 		addOption(option);
@@ -86,7 +84,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		option.onChange = onChangeHitsoundVolume;
 
 		var option:Option = new Option('Rating Offset',
-			'Changes how late/early you have to hit for a "Sick"\nHigher values mean you have to hit later.',
+			'Changes,\nhow late/early you have to hit for a "Sick"\nHigher values mean you have to hit later.',
 			'ratingOffset',
 			INT);
 		option.displayFormat = '%vms';
@@ -95,9 +93,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		option.maxValue = 30;
 		addOption(option);
 
-		var option:Option = new Option('Marvelous Hit Window',
-			'Changes the amount of time you have\nfor hitting a "Marvelous" in milliseconds.',
-			'epicRankings',
+		var option:Option = new Option('Marvelous! Hit Window',
+			'Changes,\nthe amount of time you have\nfor hitting a "Marvelous" in milliseconds.',
+			'marvelousWindow',
 			FLOAT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 15;
@@ -107,7 +105,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Sick! Hit Window',
-			'Changes the amount of time you have\nfor hitting a "Sick" in milliseconds.',
+			'Changes,\nthe amount of time you have\nfor hitting a "Sick" in milliseconds.',
 			'sickWindow',
 			FLOAT);
 		option.displayFormat = '%vms';
@@ -118,7 +116,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Good Hit Window',
-			'Changes the amount of time you have\nfor hitting a "Good" in milliseconds.',
+			'Changes,\nthe amount of time you have\nfor hitting a "Good" in milliseconds.',
 			'goodWindow',
 			FLOAT);
 		option.displayFormat = '%vms';
@@ -129,7 +127,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Bad Hit Window',
-			'Changes the amount of time you have\nfor hitting a "Bad" in milliseconds.',
+			'Changes,\nthe amount of time you have\nfor hitting a "Bad" in milliseconds.',
 			'badWindow',
 			FLOAT);
 		option.displayFormat = '%vms';
@@ -140,7 +138,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Safe Frames',
-			'Changes how many frames you have for\nhitting a note earlier or late.',
+			'Changes,\nhow many frames you have for\nhitting a note earlier or late.',
 			'safeFrames',
 			FLOAT);
 		option.scrollSpeed = 5;
@@ -148,7 +146,6 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		option.maxValue = 10;
 		option.changeValue = 0.1;
 		addOption(option);
-
 		super();
 	}
 
@@ -159,5 +156,5 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 	}
 
 	function onChangeAutoPause()
-		FlxG.autoPause = Preferences.data.autoPause;
+		FlxG.autoPause = Preferences.data.gamePuase;
 }

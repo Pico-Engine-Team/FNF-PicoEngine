@@ -1,13 +1,12 @@
 package funkin.states.options.data;
 
 import funkin.data.objects.Bar;
-import funkin.data.objects.CharactersData as Character;
-
-import funkin.stages.StageData;
+import funkin.states.stages.StageData;
 import funkin.states.options.OptionsMenuState;
+import funkin.data.objects.CharactersData as Character;
+import funkin.states.stages.data.week1.StageWeek1 as BackgroundStage;
 
 import flixel.addons.display.shapes.FlxShapeCircle;
-import funkin.stages.data.week1.StageWeek1 as BackgroundStage;
 
 class NoteOffsetState extends MusicBeatState
 {
@@ -36,11 +35,10 @@ class NoteOffsetState extends MusicBeatState
 
 	var controllerPointer:FlxSprite;
 	var _lastControllerMode:Bool = false;
-
 	override public function create()
 	{
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("Delay/Combo Offset Menu", null);
+		DiscordClient.changePresence("In Adjust Delay/Combo Offsets");
 		#end
 
 		camGame = initPsychCamera();
@@ -88,7 +86,6 @@ class NoteOffsetState extends MusicBeatState
 			add(dad);
 		} catch(e:Dynamic) { dad = null; trace('[NoteOffset] dad failed: ' + e); }
 
-		// Combo stuff
 		coolText = new FlxText(0, 0, 0, '', 32);
 		coolText.screenCenter();
 		coolText.x = FlxG.width * 0.35;
@@ -179,7 +176,7 @@ class NoteOffsetState extends MusicBeatState
 		_lastControllerMode = true;
 
 		Conductor.bpm = 128.0;
-		FlxG.sound.playMusic(Paths.music('options/offsetSong'), 1, true);
+		FlxG.sound.playMusic(Paths.music('menus/options_menu/offset-song'), 1, true);
 		super.create();
 	}
 
@@ -358,13 +355,14 @@ class NoteOffsetState extends MusicBeatState
 				}
 			}
 
-			if(controls.RESET)
+			if(controls.RESET) // Controls.get_RESET / key_binds "reset"
 			{
 				for (i in 0...Preferences.data.comboOffset.length)
 				{
 					Preferences.data.comboOffset[i] = 0;
 				}
 				repositionCombo();
+				FlxG.sound.play(Paths.sound('confirmMenu'));
 			}
 		}
 		else
@@ -396,11 +394,12 @@ class NoteOffsetState extends MusicBeatState
 				updateNoteDelay();
 			}
 
-			if(controls.RESET)
+			if(controls.RESET) // Controls.get_RESET / key_binds "reset"
 			{
 				holdTime = 0;
 				barPercent = 0;
 				updateNoteDelay();
+				FlxG.sound.play(Paths.sound('confirmMenu'));
 			}
 		}
 
@@ -551,6 +550,7 @@ class NoteOffsetState extends MusicBeatState
 
 		var str:String;
 		var str2:String;
+		var str3:String;
 		if(onComboMenu)
 			str = Language.getPhrase('combo_offset', 'Combo Offset');
 		else
@@ -561,6 +561,9 @@ class NoteOffsetState extends MusicBeatState
 		else
 			str2 = Language.getPhrase('switch_on_start', '(Press Start to Switch)');
 
-		changeModeText.text = '< ${str.toUpperCase()} ${str2.toUpperCase()} >';
+		// controls.RESET / get_RESET → default binds (R)
+		str3 = Language.getPhrase('offset_reset_hint', 'Press Reset To Default Offset');
+
+		changeModeText.text = '< ${str.toUpperCase()} ${str2.toUpperCase()} >  |  ${str3}';
 	}
 }
