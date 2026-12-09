@@ -1,9 +1,10 @@
-#if LUA_ALLOWED
 package funkin.modding.scripting;
 
+#if LUA_ALLOWED
 // New Souce Code For Pico Engine
 import funkin.play.Song;
-import funkin.play.Highscore;
+import funkin.play.components.Highscore;
+import funkin.play.data.Difficulty;
 
 import funkin.data.WeekData;
 import funkin.data.dialogue.DialogueBoxPsych;
@@ -14,9 +15,8 @@ import funkin.data.objects.CharactersData as Character;
 
 import funkin.states.PauseMenuState;
 import funkin.states.GameOverState;
-
 import funkin.states.menus.MainMenuState;
-import funkin.states.menus.freeplay.FreeplayMenuState;
+import funkin.states.menus.data.FreeplayMenuState;
 
 import openfl.Lib;
 import openfl.utils.Assets;
@@ -92,7 +92,7 @@ class FunkinLuaProgramming
 		set('Function_Continue', LuaUtils.Function_Continue);
 		set('luaDebugMode', false);
 		set('luaDeprecatedWarnings', true);
-		set('version', MainMenuState.PicoVersion != null ? MainMenuState.PicoVersion.trim() : '');
+		set('version', MainMenuState.picoEngineVersion != null ? MainMenuState.picoEngineVersion.trim() : '');
 		set('modFolder', this.modFolder);
 
 		// Song/Week shit
@@ -141,7 +141,8 @@ class FunkinLuaProgramming
 			set('score', game.songScore);
 			set('misses', game.songMisses);
 			set('hits', game.songHits);
-			set('combo', game.combo);
+			set('combo', game.comboJudgement);
+			set('comboJudgement', game.comboJudgement);
 			set('deaths', PlayState.deathCounter);
 	
 			set('rating', game.ratingPercent);
@@ -218,23 +219,22 @@ class FunkinLuaProgramming
 		set('splashSkinPostfix', NoteSplash.getSplashSkinPostfix());
 		set('splashAlpha', prefs != null ? prefs.splashAlpha : 0.6);
 
-		set('useCombo', prefs != null ? prefs.useCombo : true);
-		set('useHoldCover', prefs != null ? prefs.useHoldCover : false);
-		set('useHoldAnimation', prefs != null ? prefs.useHoldAnimation : false);
-		set('useCharacterNoteStyle', prefs != null ? prefs.useCharacterNoteStyle : true);
+		set('maxComboAppear', prefs != null ? prefs.maxComboAppear : false);
+		set('holdCoverAppear', prefs != null ? prefs.holdCoverAppear : false);
+		set('characterNoHoldAnimation', prefs != null ? prefs.characterNoHoldAnimation : false);
+		set('useCharactersNoteSkins', prefs != null ? prefs.useCharacterNoteStyle : true);
 
 		// build target (windows, mac, linux, etc.)
 		set('buildTarget', LuaUtils.getBuildTarget());
 
-		//
-		Lua_helper.add_callback(lua, "getRunningScripts", function() {
+		Lua_helper.add_callback(lua, "getRunningScripts", function()
+		{
 			var runningScripts:Array<String> = [];
 			for (script in game.luaArray)
 				runningScripts.push(script.scriptName);
 
 			return runningScripts;
 		});
-
 		addLocalCallback("setOnScripts", function(varName:String, arg:Dynamic, ?ignoreSelf:Bool = false, ?exclusions:Array<String> = null) {
 			if(exclusions == null) exclusions = [];
 			if(ignoreSelf && !exclusions.contains(scriptName)) exclusions.push(scriptName);
