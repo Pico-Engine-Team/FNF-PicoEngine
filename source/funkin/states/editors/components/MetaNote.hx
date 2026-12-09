@@ -1,7 +1,7 @@
 package funkin.states.editors.components;
 
+import funkin.data.objects.game.note.data.Note;
 import funkin.states.editors.data.ChartingState;
-import funkin.data.objects.game.notes.data.Note;
 import funkin.data.shaders.RGBPalette;
 import flixel.util.FlxDestroyUtil;
 
@@ -24,14 +24,14 @@ class MetaNote extends Note
 
 	public function changeNoteData(v:Int)
 	{
-		this.chartNoteData = v;
+		this.chartNoteData = v; //despite being so arbitrary its sadly needed to fix a bug on moving notes
 		this.songData[1] = v;
 		this.noteData = v % ChartingState.GRID_COLUMNS_PER_PLAYER;
-		this.mustPress = (v >= ChartingState.GRID_COLUMNS_PER_PLAYER && v < ChartingState.GRID_COLUMNS_PER_PLAYER * 2);
+		this.mustPress = (v < ChartingState.GRID_COLUMNS_PER_PLAYER);
 		
-		loadNoteAnims(PlayState.isPixelStage ? 'notePixel' : 'note');
+		reloadNote();
 
-		if(Note.globalRgbShaders.contains(rgbShader.parent))
+		if(Note.globalRgbShaders.contains(rgbShader.parent)) //Is using a default shader
 			rgbShader = new RGBShaderReference(this, Note.initializeGlobalRGBShader(noteData));
 
 		animation.play(Note.colArray[this.noteData % Note.colArray.length] + 'Scroll');
@@ -39,8 +39,7 @@ class MetaNote extends Note
 		if(width > height)
 			setGraphicSize(ChartingState.GRID_SIZE);
 		else
-			setGraphicSize(0, ChartingState.GRID_SIZE);
-
+		setGraphicSize(0, ChartingState.GRID_SIZE);	
 		updateHitbox();
 	}
 
@@ -143,7 +142,7 @@ class EventMetaNote extends MetaNote
 		events = eventData[1];
 		//trace('events: $events');
 		
-		loadGraphic(Paths.image('editors/chart-editor/chart-events/unknown-event'));
+		loadGraphic(Paths.image('editors/eventIcon'));
 		setGraphicSize(ChartingState.GRID_SIZE);
 		updateHitbox();
 
@@ -152,19 +151,20 @@ class EventMetaNote extends MetaNote
 		eventText.scrollFactor.x = 0;
 		updateEventText();
 	}
-
 	function loadIcon()
 	{
 		if(events.length>1)
-			return;
-		else if(Paths.fileExists('images/editors/chartEditor/events/${events[0][0]}.png',IMAGE)){
-			loadGraphic(Paths.image('editors/chartEditor/events/${events[0][0]}'));
+		{
+			loadGraphic(Paths.image('editors/chart-editor/unknown-event'));
 		}
-		else loadGraphic(Paths.image('editors/chart-editor/chart-events/unknown-events'));
+		else if(Paths.fileExists('pico_assets/ui/editors/chart-editor/events${events[0][0]}.png',IMAGE))
+		{
+			loadGraphic(Paths.getPicoFunkinFolder('ui/editors/chart-editor/events/${events[0][0]}'));
+		}
+		else loadGraphic(Paths.image('editors/chart-editor/unknown-event'));
 		setGraphicSize(ChartingState.GRID_SIZE);
 		updateHitbox();
 	}
-	
 	override function draw()
 	{
 		if(eventText != null && eventText.exists && eventText.visible)
@@ -175,9 +175,7 @@ class EventMetaNote extends MetaNote
 		}
 		super.draw();
 	}
-
 	override function setSustainLength(v:Float, stepCrochet:Float, zoom:Float = 1) {}
-
 	public var events:Array<Array<String>>;
 	public function updateEventText()
 	{

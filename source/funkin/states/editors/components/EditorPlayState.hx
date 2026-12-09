@@ -1,11 +1,11 @@
 package funkin.states.editors.components;
 
 import funkin.play.Song;
-import funkin.play.Rating;
+import funkin.play.data.Rating;
 
-import funkin.data.objects.game.notes.data.Note;
-import funkin.data.objects.game.notes.data.NoteSplash;
-import funkin.data.objects.game.notes.config.StrumNote;
+import funkin.data.objects.game.note.data.Note;
+import funkin.data.objects.game.note.data.NoteSplash;
+import funkin.data.objects.game.note.config.StrumNote;
 
 import flixel.util.FlxSort;
 import flixel.util.FlxStringUtil;
@@ -36,7 +36,7 @@ class EditorPlayState extends MusicBeatSubstate
 	var playerStrums:FlxTypedGroup<StrumNote>;
 	var grpNoteSplashes:FlxTypedGroup<NoteSplash>;
 	
-	var combo:Int = 0;
+	var comboJudgement:Int = 0;
 	var lastRating:FlxSprite;
 	var lastCombo:FlxSprite;
 	var lastScore:Array<FlxSprite> = [];
@@ -563,7 +563,7 @@ class EditorPlayState extends MusicBeatSubstate
 		return Preferences.data.antialiasing && !Note.noteStyleUiIsPixel(assetName, PlayState.isPixelStage);
 	}
 
-	private function popUpScore(note:Note = null):Void
+	private function numberScore(note:Note = null):Void
 	{
 		var noteDiff:Float = Math.abs(note.strumTime - Conductor.songPosition + Preferences.data.ratingOffset);
 		vocals.volume = 1;
@@ -641,7 +641,7 @@ class EditorPlayState extends MusicBeatSubstate
 		if (showCombo)
 			comboGroup.add(comboSpr);
 
-		var separatedScore:String = Std.string(combo).lpad('0', 3);
+		var separatedScore:String = Std.string(comboJudgement).lpad('0', 3);
 		for (i in 0...separatedScore.length)
 		{
 			var digit:Int = Std.parseInt(separatedScore.charAt(i));
@@ -660,7 +660,7 @@ class EditorPlayState extends MusicBeatSubstate
 			numScore.visible = !Preferences.data.hideHud;
 			numScore.antialiasing = noteStyleUiAntialias(numberUiAsset);
 
-			//if (combo >= 10 || combo == 0)
+			//if (comboJudgement >= 10 || comboJudgement == 0)
 			if(showComboNum)
 				comboGroup.add(numScore);
 
@@ -855,9 +855,9 @@ class EditorPlayState extends MusicBeatSubstate
 
 		if (!note.isSustainNote)
 		{
-			combo++;
-			if(combo > 9999) combo = 9999;
-			popUpScore(note);
+			comboJudgement++;
+			if(comboJudgement > 9999) comboJudgement = 9999;
+			numberScore(note);
 		}
 
 		var spr:StrumNote = playerStrums.members[note.noteData];
@@ -912,7 +912,7 @@ class EditorPlayState extends MusicBeatSubstate
 		songMisses++;
 		updateScore();
 		vocals.volume = 0;
-		combo = 0;
+		comboJudgement = 0;
 	}
 
 	public function invalidateNote(note:Note):Void {

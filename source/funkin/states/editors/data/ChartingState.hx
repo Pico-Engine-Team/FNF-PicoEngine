@@ -1,14 +1,14 @@
 package funkin.states.editors.data;
 
 import funkin.play.Song;
-import funkin.play.SongMeta;
-import funkin.play.Highscore;
-import funkin.play.Difficulty;
-import funkin.stages.StageData;
+import funkin.play.components.SongMeta;
+import funkin.play.components.Highscore;
+import funkin.play.data.Difficulty;
+import funkin.states.stages.StageData;
 
 import funkin.data.objects.HealthIcon;
-import funkin.data.objects.CharactersData;
 import funkin.data.objects.CharactersData as Character;
+import funkin.data.objects.CharactersData.CharacterFile;
 import funkin.data.objects.game.note.data.Note;
 import funkin.data.objects.game.note.config.StrumNote;
 
@@ -39,14 +39,15 @@ enum abstract ChartingTheme(String)
 	var DEFAULT = 'default';
 	var LIGHT = 'light';
 	var DARK = 'dark';
+	var PICO = 'pico-engine';
 	var VSLICE = 'vslice';
 }
 
 enum abstract WaveformTarget(String)
 {
-	var INST = 'inst';
-	var PLAYER = 'voc';
-	var OPPONENT = 'opp';
+		var INST = 'inst';
+		var PLAYER = 'voc';
+		var OPPONENT = 'opp';
 }
 
 class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychUIEvent
@@ -111,8 +112,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		0xFF9F9F9F,
 		0xFF3F3F3F,
 	];
-	var curQuant(default, set):Int = 16;
 
+	var curQuant(default, set):Int = 16;
 	function set_curQuant(v:Int)
 	{
 		curQuant = v;
@@ -163,7 +164,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var upperBox:PsychUIBox;
 	
 	var camUI:FlxCamera;
-
 	var prevGridBg:ChartingGridSprite;
 	var gridBg:ChartingGridSprite;
 	var nextGridBg:ChartingGridSprite;
@@ -183,6 +183,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		16,
 		24
 	];
+
 	var curZoom:Float = 1;
 	var mustHitIndicator:FlxSprite;
 	var eventIcon:FlxSprite;
@@ -217,7 +218,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var selectionBox:FlxSprite;
 
 	var _shouldReset:Bool = true;
-
 	public function new(?shouldReset:Bool = true)
 	{
 		this._shouldReset = shouldReset;
@@ -225,8 +225,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	}
 
 	var bg:FlxSprite;
-	var theme:ChartingTheme = DEFAULT;
-
+	var theme:ChartingTheme = PICO;
 	var copiedNotes:Array<Dynamic> = [];
 	var copiedEvents:Array<Dynamic> = [];
 	
@@ -238,7 +237,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var vortexEnabled:Bool = false;
 	var waveformEnabled:Bool = false;
 	var waveformTarget:WaveformTarget = INST;
-
 	override function create()
 	{
 		if(Difficulty.list.length < 1) Difficulty.resetList();
@@ -272,7 +270,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if(chartEditorSave.data.backupLimit != null) backupLimit = chartEditorSave.data.backupLimit;
 		if(chartEditorSave.data.vortex != null) vortexEnabled = chartEditorSave.data.vortex;
 
-		changeTheme(chartEditorSave.data.theme != null ? chartEditorSave.data.theme : DEFAULT, false);
+		changeTheme(chartEditorSave.data.theme != null ? chartEditorSave.data.theme : PICO, false);
 		createGrids();
 
 		waveformSprite = new FlxSprite(gridBg.x + (GRID_SIZE * eventColumnCount()), 0).makeGraphic(1, 1, 0x00FFFFFF);
@@ -313,7 +311,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		timeLine.screenCenter(Y);
 		timeLine.scrollFactor.set();
 		add(timeLine);
-		
+
 		var startX:Float = gridBg.x;
 		var startY:Float = FlxG.height/2;
 		vortexIndicator.visible = strumLineNotes.visible = strumLineNotes.active = vortexEnabled;
@@ -354,7 +352,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			iconX += GRID_SIZE;
 			columns++;
 		}
-
 		if(SHOW_EVENT_COLUMN)
 		{
 			eventIcon = new FlxSprite(0, iconY).loadGraphic(Paths.image('editors/chart-editor/chart-events/unknown-event'));
@@ -366,7 +363,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			add(eventIcon);
 			eventIcon.x = iconX + (GRID_SIZE * 0.5) - eventIcon.width/2;
 			iconX += GRID_SIZE;
-
 			columns++;
 		}
 
@@ -480,7 +476,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if(FlxG.sound.music.time >= opponentVocals.length)
 				opponentVocals.pause();
 		}
-
 		reloadNotes();
 		updateGridVisibility();
 
@@ -491,7 +486,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		opponentDropDown.list = characterList;
 		girlfriendDropDown.list = characterList;
 
-		stageDropDown.list = loadFileList('data/stages/', 'data/stages/list.txt');
+		stageDropDown.list = loadFileList('data/stages/', 'data/stagesList.txt');
 		onChartLoaded();
 
 		var tipText:FlxText = new FlxText(FlxG.width - 210, FlxG.height - 30, 200, 'Press F1 for Help', 20);
@@ -555,16 +550,17 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	var gridColors:Array<FlxColor>;
 	var gridColorsOther:Array<FlxColor>;
+
+
 	function changeTheme(changeTo:ChartingTheme, ?doSave:Bool = true)
 	{
-		if(changeTo != DEFAULT && changeTo != LIGHT && changeTo != DARK && changeTo != VSLICE)
+		if(changeTo != DEFAULT && changeTo != LIGHT && changeTo != DARK && changeTo != VSLICE && changeTo != PICO)
 			changeTo = DEFAULT;
 
 		var oldTheme:ChartingTheme = theme;
 		theme = changeTo;
 		chartEditorSave.data.theme = changeTo;
 		if(doSave) chartEditorSave.flush();
-
 		switch(theme)
 		{
 			case LIGHT:
@@ -579,12 +575,15 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				bg.color = 0xFF673AB7;
 				gridColors = [0xFFD0D0D0, 0xFFAFAFAF];
 				gridColorsOther = [0xFF595959, 0xFF464646];
+			case PICO:
+				bg.color = 0xB7D855;
+				gridColors = [0xFFDFDFDF, 0xFFBFBFBF];
+				gridColorsOther = [0xFF5F5F5F, 0xFF4A4A4A];
 			default:
-				bg.color = 0xFF4CAF50;
-				gridColors = [0xFF3F3F3F, 0xFF2F2F2F];
-				gridColorsOther = [0xFF1F1F1F, 0xFF111111];
+				bg.color = 0xFF8A2BE2;
+				gridColors = [0xFFDFDFDF, 0xFFBFBFBF];
+				gridColorsOther = [0xFF5F5F5F, 0xFF4A4A4A];
 		}
-
 		if(theme != oldTheme)
 		{
 			if(gridBg != null)
@@ -607,6 +606,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 		}
 	}
+
 
 	function openNewChart()
 	{
@@ -666,8 +666,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		stageDropDown.selectedLabel = PlayState.SONG.stage;
 		StageData.loadDirectory(PlayState.SONG);
 
-		// DATA TAB
-
 		noteStyleInputText.text = PlayState.SONG.noteStyle != null ? PlayState.SONG.noteStyle : '';
 		pauseSongInputText.text = PlayState.SONG.pauseSong != null ? PlayState.SONG.pauseSong : '';
 		enableSongScriptsCheckBox.checked = (PlayState.SONG.enableSongScripts != false);
@@ -675,7 +673,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if(opponentModeCheckBox != null)
 			opponentModeCheckBox.checked = PlayState.isSongOpponentModeFlag(PlayState.SONG);
 
-		// META TAB + re-apply disk meta.json into Song/Data fields
+		// META TAB + re-apply disk metadata.json into Song/Data fields
 		loadMetaIntoEditorFields(false);
 	}
 	
@@ -1517,7 +1515,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				}
 			}
 			forceDataUpdate = false;
-			
 			// moved from beatHit()
 			if(metronomeStepper.value > 0 && lastBeatHit != curBeat)
 				FlxG.sound.play(Paths.sound('Metronome_Tick'), metronomeStepper.value);
@@ -1832,22 +1829,56 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		setSongPlaying(false);
 		var time:Float = Conductor.songPosition;
 
+		// Folder id for assets/songs/<songFile>/audio/*.ogg
+		var songFolder:String = null;
+		try songFolder = Song.resolveSongFolder(PlayState.SONG) catch(e:Dynamic) songFolder = null;
+		if(songFolder == null || songFolder.length < 1)
+		{
+			if(PlayState.SONG != null && PlayState.SONG.songFileName != null && PlayState.SONG.songFileName.length > 0)
+				songFolder = Paths.formatToSongPath(PlayState.SONG.songFileName);
+			else if(PlayState.SONG != null)
+				songFolder = Paths.formatToSongPath(PlayState.SONG.song);
+		}
+		if(songFolder == null) songFolder = '';
+		// Normal songs use library "songs" → assets/songs/<folder>/audio/
+		Paths.songAudioRoot = null;
+		try
+		{
+			if(PlayState.SONG != null && PlayState.SONG.meta != null)
+				Paths.applyAudioSuffixesFromMeta(PlayState.SONG.meta);
+		}
+		catch(e:Dynamic) {}
+
 		if(killAudio)
 		{
 			var sndsToKill:Array<String> = [];
 			for (key => snd in Paths.currentTrackedSounds)
 			{
-				//trace(key, snd);
-				if(key.contains('/songs/${Paths.formatToSongPath(PlayState.SONG.song)}/') && snd != null)
+				if(snd == null) continue;
+				var hit:Bool = false;
+				if(songFolder.length > 0)
+				{
+					if(key.contains('/songs/' + songFolder + '/') || key.contains('/songs/' + songFolder + '/song/'))
+						hit = true;
+					if(key.contains(songFolder + '/audio/') || key.contains(songFolder + '/song/'))
+						hit = true;
+				}
+				if(PlayState.SONG != null && PlayState.SONG.song != null)
+				{
+					var legacy:String = Paths.formatToSongPath(PlayState.SONG.song);
+					if(legacy.length > 0 && key.contains('/songs/' + legacy + '/'))
+						hit = true;
+				}
+				if(hit)
 				{
 					sndsToKill.push(key);
-					snd.close();
+					try snd.close() catch(e:Dynamic) {}
 				}
 			}
 
 			for (key in sndsToKill)
 			{
-				Assets.cache.clear(key);
+				try Assets.cache.clear(key) catch(e:Dynamic) {}
 				Paths.currentTrackedSounds.remove(key);
 				Paths.localTrackedAssets.remove(key);
 			}
@@ -1855,14 +1886,15 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		try
 		{
-			FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 0);
+			// Paths.inst → assets/songs/<songFolder>/audio/Inst.ogg
+			FlxG.sound.playMusic(Paths.inst(songFolder), 0);
 			FlxG.sound.music.pause();
 			FlxG.sound.music.time = time;
 			FlxG.sound.music.onComplete = (function() songFinished = true);
 		}
 		catch(e:Exception)
 		{
-			FlxG.log.error('Error loading song: $e');
+			FlxG.log.error('Error loading song audio from assets/songs/' + songFolder + '/audio/: $e');
 			return;
 		}
 
@@ -1872,14 +1904,14 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			try
 			{
-				var playerVocals:Sound = Paths.voices(PlayState.SONG.song, (characterData.vocalsP1 == null || characterData.vocalsP1.length < 1) ? 'Player' : characterData.vocalsP1);
-				vocals.loadEmbedded(playerVocals != null ? playerVocals : Paths.voices(PlayState.SONG.song));
+				var playerVocals:Sound = Paths.voices(songFolder, (characterData.vocalsP1 == null || characterData.vocalsP1.length < 1) ? 'Player' : characterData.vocalsP1);
+				vocals.loadEmbedded(playerVocals != null ? playerVocals : Paths.voices(songFolder));
 				vocals.volume = 0;
 				vocals.play();
 				vocals.pause();
 				vocals.time = time;
 				
-				var oppVocals:Sound = Paths.voices(PlayState.SONG.song, (characterData.vocalsP2 == null || characterData.vocalsP2.length < 1) ? 'Opponent' : characterData.vocalsP2);
+				var oppVocals:Sound = Paths.voices(songFolder, (characterData.vocalsP2 == null || characterData.vocalsP2.length < 1) ? 'Opponent' : characterData.vocalsP2);
 				if(oppVocals != null && oppVocals.length > 0)
 				{
 					opponentVocals.loadEmbedded(oppVocals);
@@ -1893,7 +1925,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence('Chart Editor', 'Song: ' + PlayState.SONG.song);
+		DiscordClient.changePresence('Chart Editor', 'Song: ' + songFolder);
 		#end
 
 		updateAudioVolume();
@@ -2019,7 +2051,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		var swagNote:MetaNote = new MetaNote(daStrumTime, daNoteData, noteCopy);
 		swagNote.mustPress = gottaHitNote;
 		swagNote.setSustainLength(note[2], cachedSectionCrochets[secNum] / 4, curZoom);
-		swagNote.gfNote = (section.gfSection && gottaHitNote == section.mustHitSection);
+		swagNote.gfNote = false; // GF camera != GF notes
 		swagNote.noteType = note[3];
 		swagNote.scrollFactor.x = 0;
 		var txt:FlxText = swagNote.findNoteTypeText(swagNote.noteType != null ? noteTypes.indexOf(swagNote.noteType) : 0);
@@ -2225,8 +2257,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		var sec = getCurChartSection();
 		if(sec != null)
 		{
-			mustHitCheckBox.checked = sec.mustHitSection;
-			gfSectionCheckBox.checked = sec.gfSection;
+			syncSectionCamCheckboxes();
 			altAnimSectionCheckBox.checked = sec.altAnim;
 			changeBpmCheckBox.checked = sec.changeBPM;
 			changeBpmStepper.value = Conductor.bpm;
@@ -2384,80 +2415,179 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var characterData:Dynamic = {};
 	function updateJsonData():Void
 	{
+		// Resolve character names (new meta player/opponent + legacy player1/player2)
+		var playerChar:String = resolveSongCharacter(['player', 'player1'], 'bf');
+		var opponentChar:String = resolveSongCharacter(['opponent', 'player2'], 'dad');
+		var gfChar:String = resolveSongCharacter(['girlfriend', 'gfVersion', 'gf'], 'gf');
+
 		// With INVERT_NOTE_SIDES: left icon (P1) = opponent, right icon (P2) = player
-		var leftChar:String = INVERT_NOTE_SIDES
-			? (PlayState.SONG.opponent != null ? PlayState.SONG.opponent : 'dad')
-			: (PlayState.SONG.player != null ? PlayState.SONG.player : 'bf');
-		var rightChar:String = INVERT_NOTE_SIDES
-			? (PlayState.SONG.player != null ? PlayState.SONG.player : 'bf')
-			: (PlayState.SONG.opponent != null ? PlayState.SONG.opponent : 'dad');
+		var leftChar:String = INVERT_NOTE_SIDES ? opponentChar : playerChar;
+		var rightChar:String = INVERT_NOTE_SIDES ? playerChar : opponentChar;
 
 		var leftData:CharacterFile = loadCharacterFile(leftChar);
 		var rightData:CharacterFile = loadCharacterFile(rightChar);
+		var gfData:CharacterFile = loadCharacterFile(gfChar);
 
-		Reflect.setField(characterData, 'iconP1', leftData != null && leftData.healthicon != null ? leftData.healthicon : 'face');
-		Reflect.setField(characterData, 'iconP2', rightData != null && rightData.healthicon != null ? rightData.healthicon : 'face');
+		Reflect.setField(characterData, 'iconP1', resolveHealthIconName(leftData, leftChar));
+		Reflect.setField(characterData, 'iconP2', resolveHealthIconName(rightData, rightChar));
+		Reflect.setField(characterData, 'iconGF', resolveHealthIconName(gfData, gfChar));
 		Reflect.setField(characterData, 'vocalsP1', leftData != null && leftData.vocals_file != null ? leftData.vocals_file : '');
 		Reflect.setField(characterData, 'vocalsP2', rightData != null && rightData.vocals_file != null ? rightData.vocals_file : '');
 	}
+
+	/** Song character from PlayState.SONG with legacy field fallbacks. */
+	function resolveSongCharacter(fields:Array<String>, fallback:String):String
+	{
+		if(PlayState.SONG == null) return fallback;
+		for (f in fields)
+		{
+			var v:Dynamic = Reflect.field(PlayState.SONG, f);
+			if(v != null)
+			{
+				var s:String = Std.string(v).trim();
+				if(s.length > 0) return s;
+			}
+		}
+		return fallback;
+	}
+
+	/** healthicon / healthIcon / icon from character JSON; fallback to char name then face. */
+	function resolveHealthIconName(data:CharacterFile, charName:String):String
+	{
+		if(data != null)
+		{
+			var candidates:Array<String> = [];
+			if(data.healthicon != null) candidates.push(Std.string(data.healthicon));
+			try
+			{
+				var dyn:Dynamic = data;
+				for (k in ['healthIcon', 'icon', 'characterIcon'])
+				{
+					var v:Dynamic = Reflect.field(dyn, k);
+					if(v != null) candidates.push(Std.string(v));
+				}
+			}
+			catch(e:Dynamic) {}
+			for (c in candidates)
+			{
+				var s:String = c != null ? c.trim() : '';
+				if(s.length > 0 && s.toLowerCase() != 'face')
+					return s;
+			}
+		}
+		if(charName != null && charName.trim().length > 0)
+			return charName.trim();
+		return 'face';
+	}
 	
 	var _lastSec:Int = -1;
-	var _lastGfSection:Null<Bool> = null;
+	var _lastCamFocus:String = null;
+
+	/** Section camera focus: player | opponent | gf */
+	static function getSectionCamFocus(sec:SwagSection):String
+	{
+		if(sec == null) return 'player';
+		try return Song.resolveSectionCamFocus(sec) catch(e:Dynamic) {}
+		if(sec.playerCam == true) return 'player';
+		if(sec.opponentCam == true) return 'opponent';
+		if(sec.gfCam == true) return 'gf';
+		var raw:Dynamic = Reflect.field(sec, 'cameraFocus');
+		if(raw != null)
+		{
+			var s:String = Std.string(raw).trim().toLowerCase();
+			if(s == 'player' || s == 'bf' || s == 'boyfriend') return 'player';
+			if(s == 'opponent' || s == 'dad' || s == 'enemy') return 'opponent';
+			if(s == 'gf' || s == 'girlfriend' || s == 'gfcamera') return 'gf';
+		}
+		if(sec.gfSection == true) return 'gf';
+		return (sec.mustHitSection == true) ? 'player' : 'opponent';
+	}
+
+	static function applySectionCamFocus(sec:SwagSection, focus:String):Void
+	{
+		if(sec == null) return;
+		var f:String = focus == null ? 'player' : focus.trim().toLowerCase();
+		if(f != 'player' && f != 'opponent' && f != 'gf') f = 'player';
+		Reflect.setField(sec, 'cameraFocus', f);
+		sec.playerCam = (f == 'player');
+		sec.opponentCam = (f == 'opponent');
+		sec.gfCam = (f == 'gf');
+		// Psych-compatible mirrors
+		sec.mustHitSection = (f == 'player');
+		sec.gfSection = (f == 'gf'); // camera only — notes no longer use this for gfNote
+	}
+
 	function updateHeads(ignoreCheck:Bool = false):Void
 	{
-		var curSecData:SwagSection = PlayState.SONG.notes[curSec];
-		var isGfSection:Bool = (curSecData != null && curSecData.gfSection == true);
-		if(_lastGfSection == isGfSection && _lastSec == curSec && !ignoreCheck) return; //optimization
+		if(PlayState.SONG == null || icons == null || icons.length < 1) return;
+		var curSecData:SwagSection = (PlayState.SONG.notes != null && curSec >= 0 && curSec < PlayState.SONG.notes.length)
+			? PlayState.SONG.notes[curSec] : null;
+		var camFocus:String = getSectionCamFocus(curSecData);
+		if(_lastCamFocus == camFocus && _lastSec == curSec && !ignoreCheck) return;
 
 		for (i in 0...GRID_PLAYERS)
 		{
 			var icon:HealthIcon = icons[i];
-			//trace('changing iconP${icon.ID}');
+			if(icon == null) continue;
 			var iconName:String = Reflect.field(characterData, 'iconP${icon.ID}');
+			if(iconName == null || Std.string(iconName).trim().length < 1)
+				iconName = (icon.ID == 1) ? 'dad' : 'bf'; // sensible defaults with inverted sides
 			icon.changeIcon(iconName);
+			icon.visible = true;
+			icon.alpha = 0.6;
 		}
 
 		if(icons.length > 1)
 		{
 			var iconP1:HealthIcon = icons[0];
 			var iconP2:HealthIcon = icons[1];
-			var mustHitSection:Bool = (curSecData != null && curSecData.mustHitSection == true);
-			if (isGfSection)
+			// Show GF icon on the active focus side when camera is on GF
+			if(camFocus == 'gf')
 			{
+				var gfIcon:String = Reflect.field(characterData, 'iconGF');
+				if(gfIcon == null || gfIcon.length < 1) gfIcon = 'gf';
 				if(INVERT_NOTE_SIDES)
-				{
-					if (mustHitSection)
-						iconP2.changeIcon('gf');
-					else
-						iconP1.changeIcon('gf');
-				}
+					iconP2.changeIcon(gfIcon);
 				else
-				{
-					if (mustHitSection)
-						iconP1.changeIcon('gf');
-					else
-						iconP2.changeIcon('gf');
-				}
+					iconP1.changeIcon(gfIcon);
 			}
 
-			// With inverted sides, player (must-hit focus) is on the right (iconP2)
-			if(INVERT_NOTE_SIDES)
+			// Indicator under the focused camera target
+			// INVERT: left=opponent (iconP1), right=player (iconP2)
+			if(camFocus == 'gf')
 			{
-				if(mustHitSection)
+				if(INVERT_NOTE_SIDES)
 					mustHitIndicator.x = iconP2.x + iconP2.width/2;
 				else
 					mustHitIndicator.x = iconP1.x + iconP1.width/2;
 			}
-			else
+			else if(camFocus == 'player')
 			{
-				if(mustHitSection)
+				if(INVERT_NOTE_SIDES)
+					mustHitIndicator.x = iconP2.x + iconP2.width/2;
+				else
+					mustHitIndicator.x = iconP1.x + iconP1.width/2;
+			}
+			else // opponent
+			{
+				if(INVERT_NOTE_SIDES)
 					mustHitIndicator.x = iconP1.x + iconP1.width/2;
 				else
 					mustHitIndicator.x = iconP2.x + iconP2.width/2;
 			}
 		}
-		_lastGfSection = isGfSection;
+		_lastCamFocus = camFocus;
 		_lastSec = curSec;
+		syncSectionCamCheckboxes();
+	}
+
+	function syncSectionCamCheckboxes():Void
+	{
+		if(playerCamCheckBox == null) return;
+		var focus:String = getSectionCamFocus(getCurChartSection());
+		playerCamCheckBox.checked = (focus == 'player');
+		opponentCamCheckBox.checked = (focus == 'opponent');
+		gfCamCheckBox.checked = (focus == 'gf');
 	}
 
 	var playbackSlider:PsychUISlider;
@@ -2487,7 +2617,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		objY += 25;
 		playbackSlider = new PsychUISlider(50, objY, function(v:Float) setPitch(playbackRate = v), 1, 0.1, 5.0, 200);
 		playbackSlider.label = 'Playback Rate';
-		
+
 		objY += 60;
 		mouseSnapCheckBox = new PsychUICheckBox(objX, objY, 'Mouse Scroll Snap', 100, function() chartEditorSave.data.mouseScrollSnap = mouseSnapCheckBox.checked);
 		mouseSnapCheckBox.checked = chartEditorSave.data.mouseScrollSnap;
@@ -2679,7 +2809,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		if(meta != null)
 		{
-			// Fill empty chart fields from disk meta (manual meta.json)
+			// Fill empty chart fields from disk meta (manual metadata.json)
 			SongMeta.applyToSong(PlayState.SONG, meta, false);
 		}
 
@@ -2703,7 +2833,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			else if(meta.songName != null && displayName.length < 1) displayName = meta.songName;
 			if(meta.artist != null) artist = meta.artist;
 			if(meta.charter != null) charter = meta.charter;
-			if(meta.bpm != null) bpmStr = Std.string(meta.bpm);
 			if(meta.difficulties != null && meta.difficulties.length > 0)
 				diffs = meta.difficulties.join(', ');
 			if(meta.instSuffix != null) instSuf = meta.instSuffix;
@@ -2724,23 +2853,15 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				noteStyleInputText.text = meta.noteStyle;
 			if(meta.pauseSong != null && pauseSongInputText != null)
 				pauseSongInputText.text = meta.pauseSong;
-			if(meta.needsVoices != null && allowVocalsCheckBox != null)
-				allowVocalsCheckBox.checked = meta.needsVoices;
 			if(meta.useModcharts != null && useModchartsCheckBox != null)
 				useModchartsCheckBox.checked = meta.useModcharts;
-			if(meta.enableSongScripts != null && enableSongScriptsCheckBox != null)
-				enableSongScriptsCheckBox.checked = meta.enableSongScripts;
-			if(meta.bpm != null && bpmStepper != null)
-				bpmStepper.value = meta.bpm;
-			if(meta.chart_scrollSpeed != null && scrollSpeedStepper != null)
-			{
-				var spd:Null<Float> = null;
-				if(meta.chart_scrollSpeed.exists('hard')) spd = meta.chart_scrollSpeed.get('hard');
-				else if(meta.chart_scrollSpeed.exists('normal')) spd = meta.chart_scrollSpeed.get('normal');
-				else for (k in meta.chart_scrollSpeed.keys()) { spd = meta.chart_scrollSpeed.get(k); break; }
-				if(spd != null) scrollSpeedStepper.value = spd;
-			}
+			// BPM + scrollSpeed come from chart.json (songBPM / scrollSpeed), not meta
 		}
+
+		if(allowVocalsCheckBox != null)
+			allowVocalsCheckBox.checked = PlayState.SONG.needsVoices;
+		if(enableSongScriptsCheckBox != null)
+			enableSongScriptsCheckBox.checked = PlayState.SONG.enableSongScripts;
 
 		if(metaDisplayNameInput != null) metaDisplayNameInput.text = displayName != null ? displayName : '';
 		if(metaArtistInput != null) metaArtistInput.text = artist != null ? artist : '';
@@ -2797,10 +2918,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			meta.girlfriend = PlayState.SONG.girlfriend;
 			meta.opponent = PlayState.SONG.opponent;
 			meta.pauseSong = PlayState.SONG.pauseSong;
-			meta.bpm = PlayState.SONG.bpm;
-			meta.needsVoices = PlayState.SONG.needsVoices;
 			meta.useModcharts = PlayState.SONG.useModcharts;
-			meta.enableSongScripts = PlayState.SONG.enableSongScripts;
 
 			var varKey:String = null;
 			if(PlayState.SONG.songVariation != null && Std.string(PlayState.SONG.songVariation).trim().length > 0)
@@ -2817,12 +2935,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					if(v != null) meta.variations.push(Std.string(v));
 			}
 
-			var bpmTxt:String = txt(metaBpmInput);
-			if(bpmTxt != null)
-			{
-				var b:Float = Std.parseFloat(bpmTxt);
-				if(!Math.isNaN(b)) meta.bpm = b;
-			}
 		}
 		return meta;
 	}
@@ -2837,9 +2949,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		var meta = buildMetaFromEditorFields();
 		var folder:String = Paths.formatToSongPath(PlayState.SONG.song != null ? PlayState.SONG.song : Song.loadedSongName);
-		var preferJson:Bool = format == null || format.toLowerCase() != 'txt';
-		var content:String = preferJson ? meta.toJsonString() : meta.toTxtString();
-		var fileName:String = preferJson ? 'meta.json' : 'meta.txt';
+		var content:String = meta.toJsonString();
+		var fileName:String = 'metadata.json';
 
 		#if sys
 		try
@@ -3117,8 +3228,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(noteTypeDropDown);
 	}
 
-	var mustHitCheckBox:PsychUICheckBox;
-	var gfSectionCheckBox:PsychUICheckBox;
+	var playerCamCheckBox:PsychUICheckBox;
+	var opponentCamCheckBox:PsychUICheckBox;
+	var gfCamCheckBox:PsychUICheckBox;
+	
 	var altAnimSectionCheckBox:PsychUICheckBox;
 
 	var changeBpmCheckBox:PsychUICheckBox;
@@ -3197,25 +3310,35 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 		}
 
-		mustHitCheckBox = new PsychUICheckBox(objX, objY, 'Must Hit Sec.', 70, function()
+		// Camera focus (replaces Must Hit Sec / GF Section)
+		// Player Camera | Opponent Camera | GF Camera (GF = camera only, no GF anims)
+		playerCamCheckBox = new PsychUICheckBox(objX, objY, 'Player Cam', 80, function()
 		{
-			var sec = getCurChartSection();
-			if(sec != null) sec.mustHitSection = mustHitCheckBox.checked;
+			if(playerCamCheckBox.checked)
+				applySectionCamFocus(getCurChartSection(), 'player');
+			else if(!opponentCamCheckBox.checked && !gfCamCheckBox.checked)
+				applySectionCamFocus(getCurChartSection(), 'player');
 			updateHeads(true);
 		});
-		gfSectionCheckBox = new PsychUICheckBox(objX + 100, objY, 'GF Section', 70, function()
+		opponentCamCheckBox = new PsychUICheckBox(objX + 95, objY, 'Opponent Cam', 90, function()
 		{
-			var sec = getCurChartSection();
-			if(sec != null) sec.gfSection = gfSectionCheckBox.checked;
+			if(opponentCamCheckBox.checked)
+				applySectionCamFocus(getCurChartSection(), 'opponent');
 			updateHeads(true);
 		});
-		altAnimSectionCheckBox = new PsychUICheckBox(objX + 200, objY, 'Alt Anim', 70, function()
+		gfCamCheckBox = new PsychUICheckBox(objX + 200, objY, 'GF Camera', 80, function()
+		{
+			if(gfCamCheckBox.checked)
+				applySectionCamFocus(getCurChartSection(), 'gf');
+			updateHeads(true);
+		});
+		altAnimSectionCheckBox = new PsychUICheckBox(objX, objY + 25, 'Alt Anim', 70, function()
 		{
 			var sec = getCurChartSection();
 			if(sec != null) sec.altAnim = altAnimSectionCheckBox.checked;
 		});
 
-		objY += 40;
+		objY += 55;
 		changeBpmCheckBox = new PsychUICheckBox(objX, objY, 'Change BPM', 80, function()
 		{
 			var sec = getCurChartSection();
@@ -3368,8 +3491,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			softReloadNotes(true);
 		});
 
-		tab_group.add(mustHitCheckBox);
-		tab_group.add(gfSectionCheckBox);
+		tab_group.add(playerCamCheckBox);
+		tab_group.add(opponentCamCheckBox);
+		tab_group.add(gfCamCheckBox);
 		tab_group.add(altAnimSectionCheckBox);
 
 		tab_group.add(new FlxText(beatsPerSecStepper.x, beatsPerSecStepper.y - 15, 100, 'Beats per Section:'));
@@ -3559,12 +3683,22 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			PlayState.SONG.needsVoices = allowVocalsCheckBox.checked;
 			loadMusic();
 		});
-		// Reload chart JSON from assets/songs/<song>/charts/ (new Pico layout)
+		// Reload chart JSON from assets/songs/<song>/chart/ (new Pico layout)
 		var reloadJsonButton:PsychUIButton = new PsychUIButton(objX + 120, objY, 'Reload JSON', function()
 		{
-			var cur = Paths.formatToSongPath(songNameInputText.text);
-			var curdiff = Highscore.formatSong(cur, PlayState.storyDifficulty);
-			var diff = false;
+			// New layout: assets/songs/<songFile>/chart/<diff>.json  + metadata.json (songPath)
+			var cur:String = Paths.formatToSongPath(songNameInputText.text);
+			if(PlayState.SONG != null && PlayState.SONG.songFileName != null && PlayState.SONG.songFileName.length > 0)
+				cur = Paths.formatToSongPath(PlayState.SONG.songFileName);
+			try
+			{
+				if(PlayState.SONG != null && PlayState.SONG.meta != null && PlayState.SONG.meta.songFileName != null)
+					cur = Paths.formatToSongPath(PlayState.SONG.meta.songFileName);
+			}
+			catch(e:Dynamic) {}
+
+			var curdiff:String = Highscore.formatSong(cur, PlayState.storyDifficulty);
+			var diff:Bool = false;
 			var loadedChart:SwagSong = null;
 			try {
 				diff = true;
@@ -3575,18 +3709,45 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 			if(loadedChart == null)
 			{
-				showOutput('Error: Could not load chart JSON from assets/songs/' + cur + '/charts/', true);
+				showOutput('Error: Could not load chart from assets/songs/' + cur + '/chart/', true);
 				return;
 			}
 
 			var func:Void->Void = function()
 			{
 				loadChart(loadedChart);
+				// Ensure folder id matches assets/songs/<songFile>/
+				if(PlayState.SONG != null)
+				{
+					PlayState.SONG.songFileName = cur;
+					PlayState.SONG.song = cur;
+				}
+				// Re-apply meta (songPath, cams, characters) from assets/songs/<cur>/metadata.json
+				try
+				{
+					var meta = SongMeta.load(cur, null, false, null);
+					if(meta != null)
+					{
+						SongMeta.applyToSong(PlayState.SONG, meta, true);
+						if(meta.songFileName != null && meta.songFileName.length > 0)
+						{
+							var folderId:String = Paths.formatToSongPath(meta.songFileName);
+							PlayState.SONG.songFileName = folderId;
+							PlayState.SONG.song = folderId;
+							cur = folderId;
+						}
+					}
+				}
+				catch(e:Dynamic) {}
+				Paths.songAudioRoot = null;
 				Song.chartPath = diff ? curdiff : cur;
 				reloadNotesDropdowns();
+				updateJsonData();
 				prepareReload();
 				loadMusic(true);
-				showOutput('Reloaded chart JSON: assets/songs/' + cur + '/charts/');
+				showOutput('Reloaded charts + audio:
+				assets/songs/' + cur + '/chart/
+				assets/songs/' + cur + '/audio/');
 			}
 
 			if(ignoreProgressCheckBox != null && !ignoreProgressCheckBox.checked)
@@ -3618,9 +3779,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(new FlxText(songNameInputText.x, songNameInputText.y - 15, 80, 'Song Name:'));
 		tab_group.add(songNameInputText);
 		tab_group.add(allowVocalsCheckBox);
-		#if mac
 		tab_group.add(reloadJsonButton);
-		#end
 
 		// Find characters
 		var characters:Array<String> = [];
@@ -3967,7 +4126,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(btn);
 
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Save Meta as...', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Save Meta as..', function()
 		{
 			if(!fileDialog.completed) return;
 			upperBox.isMinimized = true;
@@ -3980,7 +4139,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if(SHOW_EVENT_COLUMN)
 		{
 			btnY += 20;
-			var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Save Events...', function()
+			var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Save Events..', function()
 			{
 				if(!fileDialog.completed) return;
 				upperBox.isMinimized = true;
@@ -3996,7 +4155,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Reload Chart', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Reload Chart', function()
 		{
 			var func:Void->Void = function()
 			{
@@ -4033,7 +4192,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Save (V-Slice)...', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Save V-Slice Chart..', function()
 		{
 			if(!fileDialog.completed) return;
 			upperBox.isMinimized = true;
@@ -4118,7 +4277,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(btn);
 
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Psych to V-Slice...', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Psych to V-Slice...', function()
 		{
 			if(!fileDialog.completed) return;
 			upperBox.isMinimized = true;
@@ -4410,12 +4569,12 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Preview (F12)', openEditorPlayState, btnWid);
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Preview (F12)', openEditorPlayState, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 		
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Playtest (Enter)', goToPlayState, btnWid);
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Play Test Chart (Enter)', goToPlayState, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 
@@ -4425,7 +4584,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			PlayState.chartingMode = false;
 			MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
-			FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+			FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 			FlxG.mouse.visible = false;
 		}, btnWid);
 		btn.text.alignment = LEFT;
@@ -4441,18 +4600,18 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		var btnY = 1;
 		var btnWid = Std.int(tab.width);
 
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Undo', undo, btnWid);
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Undo', undo, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Redo', redo, btnWid);
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Redo', redo, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Select All', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Select All', function()
 		{
 			var sel = selectedNotes;
 			selectedNotes = curRenderedNotes.members.copy();
@@ -4467,12 +4626,12 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			btnY++;
 			btnY += 20;
-			var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Lock Events', btnWid);
+			var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Lock Events', btnWid);
 			btn.onClick = function()
 			{
 				lockedEvents = !lockedEvents;
-				if(lockedEvents) btn.text.text = '  Unlock Events';
-				else btn.text.text = '  Lock Events';
+				if(lockedEvents) btn.text.text = ' Unlock Events';
+				else btn.text.text = ' Lock Events';
 				eventLockOverlay.visible = lockedEvents;
 	
 				if(selectedNotes.length >= 1)
@@ -4492,7 +4651,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Autosave Settings...', btnWid);
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Autosave Settings', btnWid);
 		btn.onClick = function()
 		{
 			upperBox.isMinimized = true;
@@ -4549,7 +4708,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Clear All Notes', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Clear All Notes', function()
 		{
 			var func:Void->Void = function()
 			{
@@ -4570,7 +4729,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if(SHOW_EVENT_COLUMN)
 		{
 			btnY += 20;
-			var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Clear All Events', function()
+			var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Clear All Events', function()
 			{
 				var func:Void->Void = function()
 				{
@@ -4643,7 +4802,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			vortexEnabled = !vortexEnabled;
 			chartEditorSave.data.vortex = vortexEnabled;
 			vortexIndicator.visible = strumLineNotes.visible = strumLineNotes.active = vortexEnabled;
-			vortexEditorButton.text.text = vortexEnabled ? '  Vortex Editor ON' : '  Vortex Editor OFF';
+			vortexEditorButton.text.text = vortexEnabled ? ' Vortex Editor ON' : '  Vortex Editor OFF';
 
 			for (note in strumLineNotes)
 			{
@@ -4657,7 +4816,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Waveform...', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Waveform...', function()
 		{
 			Preferences.toggleVolumeKeys(false);
 			openSubState(new BasePrompt(320, 200, 'Waveform Settings',
@@ -4716,7 +4875,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(btn);
 
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Go to...', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Go to...', function()
 		{
 			upperBox.isMinimized = true;
 			upperBox.bg.visible = false;
@@ -4783,7 +4942,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					btn.x -= 60;
 					state.add(btn);
 
-					var btn:PsychUIButton = new PsychUIButton(0, btn.y, 'Cancel', state.close);
+					var btn:PsychUIButton = new PsychUIButton(0, btn.y, ' Cancel', state.close);
 					btn.cameras = state.cameras;
 					btn.screenCenter(X);
 					btn.x += 60;
@@ -4796,41 +4955,47 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Theme...', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Theme..', function()
 		{
 			if(!fileDialog.completed) return;
 			upperBox.isMinimized = true;
 			upperBox.bg.visible = false;
-
 			openSubState(new BasePrompt(500, 260, 'Chart Editor Theme',
-				function(state:BasePrompt)
+			function(state:BasePrompt)
 				{
 					var btn:PsychUIButton = new PsychUIButton(state.bg.x + state.bg.width - 40, state.bg.y, 'X', state.close, 40);
 					btn.cameras = state.cameras;
 					state.add(btn);
 
 					var btnY = 320;
+					// Row 1: Default | Dark | Light | VSlice
 					var btn:PsychUIButton = new PsychUIButton(0, btnY, 'Default', changeTheme.bind(DEFAULT));
 					btn.screenCenter(X);
 					btn.x -= 180;
 					btn.cameras = state.cameras;
 					state.add(btn);
-			
+
 					var btn:PsychUIButton = new PsychUIButton(0, btnY, 'Dark', changeTheme.bind(DARK));
 					btn.screenCenter(X);
 					btn.x -= 60;
 					btn.cameras = state.cameras;
 					state.add(btn);
-					
+
 					var btn:PsychUIButton = new PsychUIButton(0, btnY, 'Light', changeTheme.bind(LIGHT));
 					btn.screenCenter(X);
 					btn.cameras = state.cameras;
 					btn.x += 60;
 					state.add(btn);
-			
-					var btn:PsychUIButton = new PsychUIButton(0, btnY, 'V-Slice', changeTheme.bind(VSLICE));
+
+					var btn:PsychUIButton = new PsychUIButton(0, btnY, 'VSlice', changeTheme.bind(VSLICE));
 					btn.screenCenter(X);
 					btn.x += 180;
+					btn.cameras = state.cameras;
+					state.add(btn);
+
+					var btn:PsychUIButton = new PsychUIButton(0, btnY + 30, 'Pico Engine', changeTheme.bind(PICO));
+					btn.screenCenter(X);
+					btn.x -= 180;
 					btn.cameras = state.cameras;
 					state.add(btn);
 				}
@@ -4839,8 +5004,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 
-		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Reset UI Boxes', function()
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Reset UI Boxes', function()
 		{
 			mainBox.setPosition(mainBoxPosition.x, mainBoxPosition.y);
 			infoBox.setPosition(infoBoxPosition.x, infoBoxPosition.y);
@@ -4895,13 +5059,13 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	}
 
 	/**
-	 * Fields owned by meta.json — stripped from chart on save.
+	 * Fields owned by metadata.json — stripped from chart on save.
 	 * Runtime still uses PlayState.SONG.* filled from meta on load.
 	 */
 	static final CHART_META_OWNED_FIELDS:Array<String> = [
 		'player1', 'player2', 'gfVersion',
 		'player', 'girlfriend', 'opponent',
-		'bpm', 'pauseSong', 'stage',
+		'pauseSong', 'stage',
 		'useModcharts', 'useModCharts',
 		'songVariation', 'variation', 'songVariations', 'variations',
 		'needsVoices',
@@ -4914,7 +5078,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	{
 		updateChartData();
 		// Chart JSON: note_data (+ chartNoteTypes) only.
-		// meta.json is NEVER written here — use File → Save Meta.
+		// metadata.json is NEVER written here — use File → Save Meta.
 		// events go to assets/songs/<song>/events.json
 		var v2:Dynamic = Song.toSongDataV2(PlayState.SONG);
 		// Safety: strip any accidental meta blob

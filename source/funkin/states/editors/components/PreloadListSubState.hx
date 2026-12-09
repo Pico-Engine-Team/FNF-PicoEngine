@@ -1,6 +1,6 @@
 package funkin.states.editors.components;
 
-import funkin.stages.StageData;
+import funkin.states.stages.StageData;
 import funkin.utils.engines.psych.ui.PsychUIEventHandler.PsychUIEvent;
 import funkin.utils.engines.psych.ui.PsychUIRadioGroup.PsychUIRadioItem;
 import funkin.states.editors.components.FileDialogHandler;
