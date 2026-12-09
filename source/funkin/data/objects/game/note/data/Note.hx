@@ -314,7 +314,7 @@ class Note extends FlxSprite
 	public static function normalizeSongNoteStyleName(skin:String):String
 		return NoteData.noteStyle.normalizeSongNoteStyleName(skin);
 
-	/** Character noteStyle: pico_assets game/custom-notes only */
+	/** Character noteStyle: pico_assets data/noteSkins + ui/noteSkins */
 	public static function normalizeCharacterNoteStyleName(skin:String):String
 		return NoteData.noteStyle.normalizeCharacterNoteStyleName(skin);
 
@@ -1707,7 +1707,8 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		if(styleKey == null || styleKey.length < 1)
 			return null;
 
-		return Paths.getPicoFunkinFolder('game/custom-notes/data/$styleKey.json');
+		// New: pico_assets/data/noteSkins/<style>.json
+		return Paths.getPicoFunkinFolder('data/noteSkins/$styleKey.json');
 	}
 
 	static function picoNoteSkinAssetPath(assetPath:String, extension:String):String
@@ -1716,15 +1717,36 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		if(clean == null || clean.length < 1)
 			return null;
 
-		// Explicit pico_assets paths
-		if(clean.startsWith('game/'))
-			return Paths.getPicoFunkinFolder(clean + '.' + extension);
+		// Normalize wrong/legacy prefixes to the pico_assets layout
+		// (ui/noteSkins for notes, ui/noteSplashes for splashes)
 		if(clean.startsWith('ui/notes/'))
-			return Paths.getPicoFunkinFolder('game/' + clean + '.' + extension);
+			clean = 'ui/noteSkins/' + clean.substr('ui/notes/'.length);
+		else if(clean.startsWith('noteSkins/'))
+			clean = 'ui/noteSkins/' + clean.substr('noteSkins/'.length);
+		else if(clean.startsWith('noteSplashes/'))
+			clean = 'ui/noteSplashes/' + clean.substr('noteSplashes/'.length);
+		else if(clean.startsWith('custom-notes/images/'))
+			clean = 'ui/noteSkins/' + clean.substr('custom-notes/images/'.length);
+		else if(clean.startsWith('custom-splashes/data/'))
+			clean = 'ui/noteSplashes/' + clean.substr('custom-splashes/data/'.length);
+		else if(clean.startsWith('custom-splashes/images/'))
+			clean = 'ui/noteSplashes/' + clean.substr('custom-splashes/images/'.length);
 
-		// Strip known prefixes so we resolve under pico folders
+		// Explicit pico_assets paths
+		if(clean.startsWith('data/') || clean.startsWith('ui/') || clean.startsWith('game/'))
+			return Paths.getPicoFunkinFolder(clean + '.' + extension);
+
+		// Strip known prefixes → resolve under ui/noteSkins | ui/noteSplashes
 		var rel:String = clean;
-		if(rel.startsWith('custom-notes/images/'))
+		if(rel.startsWith('ui/noteSkins/'))
+			rel = rel.substr('ui/noteSkins/'.length);
+		else if(rel.startsWith('ui/noteSplashes/'))
+			rel = rel.substr('ui/noteSplashes/'.length);
+		else if(rel.startsWith('noteSkins/'))
+			rel = rel.substr('noteSkins/'.length);
+		else if(rel.startsWith('noteSplashes/'))
+			rel = rel.substr('noteSplashes/'.length);
+		else if(rel.startsWith('custom-notes/images/'))
 			rel = rel.substr('custom-notes/images/'.length);
 		else if(rel.startsWith('custom-notes/'))
 			rel = rel.substr('custom-notes/'.length);
@@ -1734,13 +1756,16 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 			rel = rel.substr('custom-splashes/'.length);
 
 		var candidates:Array<String> = [
+			// New layout
+			Paths.getPicoFunkinFolder('ui/noteSkins/' + rel + '.' + extension),
+			Paths.getPicoFunkinFolder('ui/noteSplashes/' + rel + '.' + extension),
+			Paths.getPicoFunkinFolder('ui/noteSkins/' + clean + '.' + extension),
+			Paths.getPicoFunkinFolder('ui/noteSplashes/' + clean + '.' + extension),
+			// Legacy custom-notes / custom-splashes
 			Paths.getPicoFunkinFolder('game/custom-notes/images/' + rel + '.' + extension),
 			Paths.getPicoFunkinFolder('game/custom-notes/' + rel + '.' + extension),
 			Paths.getPicoFunkinFolder('game/custom-splashes/images/' + rel + '.' + extension),
-			Paths.getPicoFunkinFolder('game/custom-splashes/' + rel + '.' + extension),
-			// also try original clean under custom-notes/images
-			Paths.getPicoFunkinFolder('game/custom-notes/images/' + clean + '.' + extension),
-			Paths.getPicoFunkinFolder('game/custom-splashes/images/' + clean + '.' + extension)
+			Paths.getPicoFunkinFolder('game/custom-splashes/' + rel + '.' + extension)
 		];
 		#if sys
 		for (p in candidates)
@@ -1749,7 +1774,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 				return p;
 		}
 		#end
-		// Prefer notes path when file might not exist yet (callers check existence)
+		// Prefer new noteSkins path
 		return candidates[0];
 	}
 

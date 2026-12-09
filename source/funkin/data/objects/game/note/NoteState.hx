@@ -8,7 +8,6 @@ import funkin.data.objects.game.note.data.Note.NoteSkinUiAsset;
 import funkin.data.objects.game.note.data.Note.HoldNoteCoverConfig;
 import funkin.data.objects.game.note.data.NoteSplash;
 import funkin.data.objects.CharactersData as Character;
-
 using StringTools;
 
 /**
@@ -20,22 +19,23 @@ using StringTools;
  *   scripts/states/notestyle/<name>.lua
  *   data/notestyles/<name>/notestyle.json
  *   data/notestyles/<name>.lua          (legacy)
- *   Paths.getPicoFunkinFolder('game/custom-notes/data/<name>.json')  (character styles)
- *   Paths.getPicoFunkinFolder('game/custom-splashes/data/<name>.json') (character splash packs)
- *   Song styles use data/notestyles + Paths.image (noteSkins)
- *   Character styles gated by Preferences.useCharacterNoteStyle (Gameplay Settings)
+ * Character styles (pico_assets via Paths.getPicoFunkinFolder):
+ *   JSON notes     → data/noteSkins/<name>.json
+ *   JSON splashes  → data/noteSplashes/<name>.json
+ *   Images notes   → ui/noteSkins/
+ *   Images splash  → ui/noteSplashes/
+ * Song styles use data/notestyles + Paths.image (noteSkins)
+ * Character styles gated by Preferences.useCharacterNoteStyle (Gameplay Settings)
  *
  * Supported JSON formats (all merge into PicoNoteStyleRuntime):
- *   1) Official FNF V-Slice (NoteStyleData 1.1.0):
- *        assets.note / noteStrumline / holdNote / noteSplash / countdown* / judgement* / combo*
- *   2) Pico data_Assets:
- *        data_Assets.noteStyle_data + noteSplash_data + UI_Assets
+ *   1) Official FNF V-Slice (NoteStyleData 1.1.0)
+ *   2) Pico data_Assets
  *   3) Pico v2 assets.noteSkin_assets + Splash_data
  * Paths:
  *   Song styles  → data/notestyles/<name>.json
- *   Char styles  → Paths.getPicoFunkinFolder('game/custom-notes/data/<name>.json')  [pico_assets]
+ *   Char styles  → Paths.getPicoFunkinFolder('data/noteSkins/<name>.json')
  * Lua: scripts/states/notestyle/<name>.lua
- * Splash ONLY from notestyle (no noteSplash.json).
+ * Splash ONLY from notestyle (no separate noteSplash.json required).
  */
 typedef PicoNoteAnim = {
 	/** Atlas frame prefix (Sparrow) */
@@ -91,6 +91,8 @@ typedef PicoNoteStyleRuntime = {
 	var splashAnims:Map<String, Array<PicoNoteAnim>>;
 	/** noteSplash_splashEnabled — when false, note splashes are not spawned */
 	var splashEnabled:Bool;
+	/** noteSplash_Opacity 0-1 (or 0-100) — multiplies Preferences.splashAlpha */
+	var splashOpacity:Float;
 	var allowRGB:Bool;
 	var allowPixel:Bool;
 	var noteScale:Float;
@@ -104,7 +106,7 @@ typedef PicoNoteStyleRuntime = {
 	var psychConfig:NoteSkinConfig;
 }
 
-class NoteData
+class NoteState
 {
 	public static var noteStyle(default, null):NoteStyleData = new NoteStyleData();
 	public static var notestyles(default, null):NoteStyleData = noteStyle;
@@ -122,16 +124,15 @@ class NoteData
 
 	public static function splashEnabled(?mustPress:Bool = true):Bool
 		return noteStyle.splashEnabled(null, mustPress);
-}
 
-typedef NoteState = NoteData;
+	public static function splashOpacity(?mustPress:Bool = true):Float
+		return noteStyle.splashOpacity(null, mustPress);
+}
 
 class NoteStyleData
 {
 	var runtimeCache:Map<String, PicoNoteStyleRuntime> = new Map();
-
 	public function new() {}
-
 	public function clearCache():Void
 	{
 		runtimeCache = new Map();
@@ -141,8 +142,6 @@ class NoteStyleData
 		}
 		catch(e:Dynamic) {}
 	}
-
-	// ---------- Style name resolution ----------
 
 	public function songStyle(?mustPress:Bool = true):String
 	{
@@ -163,8 +162,13 @@ class NoteStyleData
 
 	public function characterNoteStyleKey(mustPress:Bool):String
 	{
-		// Global toggle from Gameplay Settings (Preferences.useCharacterNoteStyle)
-		// Read via Reflect so Bool/String saves both work after preference migrations.
+		// 1) Global Gameplay option: Preferences.useNoteSkins
+		//    Both | Player | Opponent | Disabled
+		var prefMode:String = resolveUseNoteSkinsPref();
+		if(prefMode == 'Disabled')
+			return null;
+
+		// Legacy bool toggle (still respected if present)
 		try
 		{
 			var flag:Dynamic = Reflect.field(Preferences.data, 'useCharacterNoteStyle');
@@ -192,19 +196,53 @@ class NoteStyleData
 		if(key == null || key.length < 1)
 			return null;
 
-		// Per-style gate: useNoteSkins (Player / Opponent / Both / Disabled)
-		var mode:String = peekUseNoteSkins(key, true);
-		switch(mode)
-		{
-			case 'Disabled':
-				return null; // fall back to song / funkin.json
-			case 'Player':
-				if(!mustPress) return null;
-			case 'Opponent':
-				if(mustPress) return null;
-			default: // Both
-		}
+		// 2) Per-character noteStyle JSON: useNoteSkins
+		var styleMode:String = peekUseNoteSkins(key, true);
+
+		// Combine pref + JSON (most restrictive wins)
+		if(!useNoteSkinsAllows(prefMode, mustPress))
+			return null;
+		if(!useNoteSkinsAllows(styleMode, mustPress))
+			return null;
+
 		return key;
+	}
+
+	/** Preferences.useNoteSkins → Player | Opponent | Both | Disabled */
+	public function resolveUseNoteSkinsPref():String
+	{
+		try
+		{
+			var raw:Dynamic = Reflect.field(Preferences.data, 'useNoteSkins');
+			if(raw == null) raw = Reflect.field(Preferences.data, 'noteskinsCharacters');
+			if(raw == null) return 'Both';
+			return normalizeUseNoteSkinsMode(Std.string(raw));
+		}
+		catch(e:Dynamic) {}
+		return 'Both';
+	}
+
+	public static function normalizeUseNoteSkinsMode(value:String):String
+	{
+		if(value == null) return 'Both';
+		var mode:String = value.trim().toLowerCase();
+		if(mode == 'player' || mode == 'bf' || mode == 'boyfriend') return 'Player';
+		if(mode == 'opponent' || mode == 'dad' || mode == 'enemy') return 'Opponent';
+		if(mode == 'disabled' || mode == 'off' || mode == 'false' || mode == '0' || mode == 'none') return 'Disabled';
+		return 'Both';
+	}
+
+	/** Whether this side (mustPress) is allowed for the given mode */
+	public static function useNoteSkinsAllows(mode:String, mustPress:Bool):Bool
+	{
+		var m:String = normalizeUseNoteSkinsMode(mode);
+		switch(m)
+		{
+			case 'Disabled': return false;
+			case 'Player': return mustPress;
+			case 'Opponent': return !mustPress;
+			default: return true; // Both
+		}
 	}
 
 	/**
@@ -289,6 +327,10 @@ class NoteStyleData
 		if(clean.length < 1) return '';
 		var lower:String = clean.toLowerCase();
 		if(lower == 'default' || lower == 'normal') return '';
+		if(clean.startsWith('data/noteSkins/')) clean = clean.substr(15);
+		if(clean.startsWith('data/noteSplashes/')) clean = clean.substr(18);
+		if(clean.startsWith('ui/noteSkins/')) clean = clean.substr(13);
+		if(clean.startsWith('ui/noteSplashes/')) clean = clean.substr(16);
 		if(clean.startsWith('game/custom-notes/data/')) clean = clean.substr(23);
 		if(clean.startsWith('custom-notes/data/')) clean = clean.substr(18);
 		if(clean.startsWith('data/')) clean = clean.substr(5);
@@ -398,6 +440,7 @@ class NoteStyleData
 			splashOffsets: [0, 0],
 			splashAnims: new Map(),
 			splashEnabled: true,
+			splashOpacity: 1.0,
 			allowRGB: true,
 			allowPixel: false,
 			noteScale: 0.7,
@@ -447,8 +490,10 @@ class NoteStyleData
 				rt.useNoteSkins = 'Both';
 		}
 
-		// 1) Pico format: data_Assets.noteStyle_data + noteSplash_data + UI_Assets
-		var dataAssets:Dynamic = Reflect.field(data, 'data_Assets');
+		// 1) Pico format: noteStyle_Assets / data_Assets
+		var dataAssets:Dynamic = Reflect.field(data, 'noteStyle_Assets');
+		if(dataAssets == null) dataAssets = Reflect.field(data, 'noteStyle_assets');
+		if(dataAssets == null) dataAssets = Reflect.field(data, 'data_Assets');
 		if(dataAssets == null) dataAssets = Reflect.field(data, 'dataAssets');
 		if(dataAssets != null)
 		{
@@ -825,6 +870,18 @@ class NoteStyleData
 
 		var styleData:Dynamic = Reflect.field(dataAssets, 'noteStyle_data');
 		if(styleData == null) styleData = Reflect.field(dataAssets, 'noteStyle_Data');
+		// hold / strum may live under noteStyle_data OR nested inside noteStyle_noteAnimations_Data
+		if(styleData != null)
+		{
+			var animBlock:Dynamic = Reflect.field(styleData, 'noteStyle_noteAnimations_Data');
+			if(animBlock != null)
+			{
+				if(Reflect.field(styleData, 'holdNote_data') == null && Reflect.field(animBlock, 'holdNote_data') != null)
+					Reflect.setField(styleData, 'holdNote_data', Reflect.field(animBlock, 'holdNote_data'));
+				if(Reflect.field(styleData, 'noteStrumline_data') == null && Reflect.field(animBlock, 'noteStrumline_data') != null)
+					Reflect.setField(styleData, 'noteStrumline_data', Reflect.field(animBlock, 'noteStrumline_data'));
+			}
+		}
 		if(styleData != null)
 		{
 			// Note sprite / scale / offsets / anims
@@ -980,6 +1037,21 @@ class NoteStyleData
 		{
 			var sf:Float = Std.parseFloat(Std.string(ssc));
 			if(!Math.isNaN(sf) && sf > 0) rt.splashScale = sf;
+		}
+
+		// noteSplash_Opacity: 0-1 or 0-100 (Psych splashAlpha style)
+		var opac:Dynamic = Reflect.field(block, 'noteSplash_Opacity');
+		if(opac == null) opac = Reflect.field(block, 'noteSplash_opacity');
+		if(opac == null) opac = Reflect.field(block, 'splashOpacity');
+		if(opac == null) opac = Reflect.field(block, 'splashAlpha');
+		if(opac != null)
+		{
+			var of:Float = Std.parseFloat(Std.string(opac));
+			if(!Math.isNaN(of))
+			{
+				if(of > 1.0) of = of / 100.0; // 80 → 0.8
+				rt.splashOpacity = Math.max(0, Math.min(1, of));
+			}
 		}
 
 		var anims:Dynamic = Reflect.field(block, 'noteSplash_splashAnimations');
@@ -1858,6 +1930,32 @@ class NoteStyleData
 		return rt.splashEnabled != false;
 	}
 
+	/**
+	 * Effective splash alpha (0-1).
+	 * Combines noteStyle noteSplash_Opacity with Preferences.splashAlpha (Psych 0%–100%).
+	 */
+	public function splashOpacity(?style:String, ?mustPress:Bool = true):Float
+	{
+		var pref:Float = 1.0;
+		try
+		{
+			var a:Dynamic = Reflect.field(Preferences.data, 'splashAlpha');
+			if(a != null)
+			{
+				pref = Std.parseFloat(Std.string(a));
+				if(Math.isNaN(pref)) pref = 1.0;
+				if(pref > 1.0) pref = pref / 100.0;
+				pref = Math.max(0, Math.min(1, pref));
+			}
+		}
+		catch(e:Dynamic) {}
+
+		var rt = getRuntime(style != null ? style : songStyle(mustPress),
+			style == null && usesCharacterNoteStyle(mustPress));
+		var styleOp:Float = (rt != null && rt.splashOpacity > 0) ? rt.splashOpacity : 1.0;
+		return pref * styleOp;
+	}
+
 	/** Force reload a style from disk (editors / hot reload). */
 	public function reloadStyle(style:String, fromCharacter:Bool = false):PicoNoteStyleRuntime
 	{
@@ -2000,23 +2098,34 @@ class NoteStyleData
 		var list:Array<String> = [];
 		if(fromCharacter)
 		{
-			// Character noteStyle → pico_assets only (Paths.getPicoFunkinFolder)
+			// Character noteStyle → pico_assets (new layout)
+			//   data/noteSkins/<style>.json
+			//   data/noteSplashes/<style>.json
+			try
+			{
+				list.push(Paths.getPicoFunkinFolder('data/noteSkins/' + style + '.json'));
+				list.push(Paths.getPicoFunkinFolder('data/noteSplashes/' + style + '.json'));
+				list.push(Paths.getPicoFunkinFolder('data/noteSkins/note.json'));
+				list.push(Paths.getPicoFunkinFolder('data/noteSplashes/splashes.json'));
+			}
+			catch(e:Dynamic) {}
+			list.push('assets/pico_assets/data/noteSkins/' + style + '.json');
+			list.push('pico_assets/data/noteSkins/' + style + '.json');
+			list.push('assets/pico_assets/data/noteSplashes/' + style + '.json');
+			list.push('pico_assets/data/noteSplashes/' + style + '.json');
+			list.push('assets/pico_assets/data/noteSkins/note.json');
+			list.push('pico_assets/data/noteSkins/note.json');
+			list.push('assets/pico_assets/data/noteSplashes/splashes.json');
+			list.push('pico_assets/data/noteSplashes/splashes.json');
+			// Legacy fallbacks (old custom-notes / custom-splashes)
 			try
 			{
 				list.push(Paths.getPicoFunkinFolder('game/custom-notes/data/' + style + '.json'));
-			}
-			catch(e:Dynamic) {}
-			list.push('assets/pico_assets/game/custom-notes/data/' + style + '.json');
-			list.push('pico_assets/game/custom-notes/data/' + style + '.json');
-			// Optional splash-side style metadata (same name under custom-splashes)
-			try
-			{
 				list.push(Paths.getPicoFunkinFolder('game/custom-splashes/data/' + style + '.json'));
 			}
 			catch(e:Dynamic) {}
-			list.push('assets/pico_assets/game/custom-splashes/data/' + style + '.json');
 		}
-		// Song / chart noteStyle → shared data/notestyles (Paths.image / noteSkins assets inside JSON)
+		// Song / chart noteStyle → shared data/notestyles
 		list.push('data/notestyles/' + style + '.json');
 		list.push('data/notestyles/' + style + '/notestyle.json');
 		list.push('data/notestyles/' + style + '/notes.json');
@@ -2059,17 +2168,21 @@ class NoteStyleData
 		ordered.push('data/notestyles/' + styleKey + '/notestyle.lua');
 		ordered.push('data/notestyles/' + styleKey + '/script.lua');
 
-		// 3) Character pico custom-notes / custom-splashes
+		// 3) Character pico noteSkins / noteSplashes
 		if(fromCharacter)
 		{
 			try
 			{
+				ordered.push(Paths.getPicoFunkinFolder('data/noteSkins/' + styleKey + '.lua'));
+				ordered.push(Paths.getPicoFunkinFolder('data/noteSplashes/' + styleKey + '.lua'));
 				ordered.push(Paths.getPicoFunkinFolder('game/custom-notes/data/' + styleKey + '.lua'));
 				ordered.push(Paths.getPicoFunkinFolder('game/custom-splashes/data/' + styleKey + '.lua'));
 			}
 			catch(e:Dynamic) {}
-			ordered.push('assets/pico_assets/game/custom-notes/data/' + styleKey + '.lua');
-			ordered.push('pico_assets/game/custom-notes/data/' + styleKey + '.lua');
+			ordered.push('assets/pico_assets/data/noteSkins/' + styleKey + '.lua');
+			ordered.push('pico_assets/data/noteSkins/' + styleKey + '.lua');
+			ordered.push('assets/pico_assets/data/noteSplashes/' + styleKey + '.lua');
+			ordered.push('pico_assets/data/noteSplashes/' + styleKey + '.lua');
 		}
 
 		for (p in ordered)
