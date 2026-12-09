@@ -4,16 +4,14 @@ import haxe.Json;
 import funkin.play.data.Difficulty;
 
 /**
- * Song metadata (metadata.json / metadata.txt).
+ * Song metadata (metadata.json only, mandatory; MetaDefault fallback).
  * Highscores stay Psych (Highscore) — meta never saves scores.
  *
  * Preferred location (new layout):
  *   assets/songs/<songFileName>/metadata.json
- *   assets/songs/<songFileName>/metadata.txt
  *
  * Extra freeplay:
  *   assets/data/extra-songs/<song>/metadata.json
- *   assets/data/extra-songs/<song>/metadata.txt
  *
  * Legacy still accepted:
  *   data/songs/<song>/metadata.json
@@ -47,9 +45,7 @@ import funkin.play.data.Difficulty;
 
 class SongMeta
 {
-	public static inline var FORMAT_AUTO:String = 'auto';
 	public static inline var FORMAT_JSON:String = 'json';
-	public static inline var FORMAT_TXT:String = 'txt';
 
 	/**
 	 * Folder id under assets/songs/<songFileName>/
@@ -115,72 +111,92 @@ class SongMeta
 
 	public function new() {}
 
-	public static function getPreferredFormat():String
-	{
-		try
-		{
-			var value:Dynamic = Reflect.field(Preferences.data, 'songMetaFormat');
-			if(value == null && Preferences.data.gameplaySettings != null)
-				value = Preferences.data.gameplaySettings.get('songMetaFormat');
-			if(value != null)
-			{
-				var s:String = Std.string(value).trim().toLowerCase();
-				if(s == FORMAT_JSON || s == FORMAT_TXT || s == FORMAT_AUTO)
-					return s;
-			}
-		}
-		catch(e:Dynamic) {}
-		return FORMAT_AUTO;
-	}
-
 	/**
 	 * Load meta for song folder id (e.g. "bopeebo").
 	 * @param variation     optional: loads metadata-<variation>.json first (e.g. metadata-pico.json)
 	 * @param extraFreeplay also search assets/data/extra-songs/<song>/
 	 *
 	 * Priority:
-	 *   1) metadata-<variation>.json / metadata-<variation>.txt  (if variation set)
-	 *   2) metadata.json / metadata.txt
+	 *   1) metadata-<variation>.json  (if variation set)
+	 *   2) metadata.json
 	 * Variation fields overlay base meta when both exist.
 	 */
 	public static function load(songFolder:String, ?formatOverride:String = null, ?extraFreeplay:Bool = false, ?variation:String = null):SongMeta
 	{
+		// metadata.json is mandatory (FNF / Codename style): JSON only, no .txt.
+		// Missing or invalid meta falls back to MetaDefault.
 		if(songFolder == null || songFolder.trim().length < 1)
-			return null;
-
+			return MetaDefault(songFolder);
 		var folder:String = Paths.formatToSongPath(songFolder);
 		if(folder == null || folder.length < 1)
-			return null;
-		var preferred:String = formatOverride != null ? formatOverride.trim().toLowerCase() : getPreferredFormat();
-		if(preferred != FORMAT_JSON && preferred != FORMAT_TXT)
-			preferred = FORMAT_AUTO;
-
-		var order:Array<String> = (preferred == FORMAT_TXT)
-			? [FORMAT_TXT, FORMAT_JSON]
-			: [FORMAT_JSON, FORMAT_TXT];
+			return MetaDefault(songFolder);
 
 		var variationKey:String = normalizeVariationKey(variation);
-		var baseMeta:SongMeta = null;
-		var variationMeta:SongMeta = null;
+		var baseMeta:SongMeta = loadJson(folder, extraFreeplay, null);
+		var variationMeta:SongMeta = variationKey != null ? loadJson(folder, extraFreeplay, variationKey) : null;
 
-		for (fmt in order)
+		if(baseMeta == null)
 		{
-			if(baseMeta == null)
-				baseMeta = (fmt == FORMAT_JSON) ? loadJson(folder, extraFreeplay, null) : loadTxt(folder, extraFreeplay, null);
-			if(variationKey != null && variationMeta == null)
-				variationMeta = (fmt == FORMAT_JSON) ? loadJson(folder, extraFreeplay, variationKey) : loadTxt(folder, extraFreeplay, variationKey);
+			trace('[SongMeta] metadata.json missing/invalid for ' + folder + ', using MetaDefault');
+			baseMeta = MetaDefault(folder);
 		}
+		else
+			fillMissing(baseMeta, MetaDefault(folder));
 
-		if(variationMeta != null && baseMeta != null)
+		if(variationMeta != null)
 		{
 			overlayMeta(baseMeta, variationMeta);
 			baseMeta.loadedPath = variationMeta.loadedPath;
 			baseMeta.loadedFormat = variationMeta.loadedFormat;
-			return baseMeta;
 		}
-		if(variationMeta != null)
-			return variationMeta;
 		return baseMeta;
+	}
+
+	/**
+	 * Default metadata used when metadata.json does not exist or is invalid,
+	 * and to fill any field missing from an existing metadata.json.
+	 * Format follows the Pico metadata layout (characters_data / songPath / playData).
+	 */
+	public static function MetaDefault(?songFolder:String = null):SongMeta
+	{
+		var folder:String = (songFolder != null && songFolder.trim().length > 0)
+			? Paths.formatToSongPath(songFolder) : 'unknown';
+		var meta:SongMeta = new SongMeta();
+		meta.player = 'bf';
+		meta.girlfriend = 'gf';
+		meta.opponent = 'dad';
+		meta.songFileName = folder;
+		meta.displayName = folder;
+		meta.storyDifficulties = ['easy', 'normal', 'hard'];
+		meta.freeplayDifficulties = ['normal'];
+		meta.difficulties = meta.freeplayDifficulties.copy();
+		meta.songSection = ['freeplayExtra'];
+		meta.stage = 'mainStage';
+		meta.noteStyle = 'funkin';
+		meta.freeplayIcon = 'bf';
+		meta.freeplayColor = '#31B0D1'; // [49, 176, 209]
+		meta.playerVocals = 'bf';
+		meta.opponentVocals = 'bf-opponent';
+		meta.vocalPlayerSuffix = normalizeVocalToken(meta.playerVocals);
+		meta.vocalOpponentSuffix = normalizeVocalToken(meta.opponentVocals);
+		meta.pauseSongMenu = 'pauseSongMenu/default/breakfast';
+		meta.useModcharts = false;
+		meta.loadedFormat = FORMAT_JSON;
+		meta.loadedPath = 'MetaDefault';
+		return meta;
+	}
+
+	/** Fill null fields of meta with values from defaults. */
+	static function fillMissing(meta:SongMeta, defaults:SongMeta):Void
+	{
+		var filled:SongMeta = defaults;
+		overlayMeta(filled, meta);
+		// copy back, keeping loaded path/format of the real file
+		var path:String = meta.loadedPath;
+		var format:String = meta.loadedFormat;
+		overlayMeta(meta, filled);
+		meta.loadedPath = path;
+		meta.loadedFormat = format;
 	}
 
 	/** "Pico" / "pico" / "meta-pico" → "pico" */
@@ -256,30 +272,6 @@ class SongMeta
 		return null;
 	}
 
-	static function loadTxt(folder:String, extraFreeplay:Bool, ?variationKey:String):SongMeta
-	{
-		for (path in txtPaths(folder, extraFreeplay, variationKey))
-		{
-			var raw:String = readText(path);
-			if(raw == null || raw.trim().length < 1) continue;
-			try
-			{
-				var meta:SongMeta = fromTxt(raw);
-				if(meta != null)
-				{
-					meta.loadedFormat = FORMAT_TXT;
-					meta.loadedPath = path;
-					return meta;
-				}
-			}
-			catch(e:Dynamic)
-			{
-				trace('[SongMeta] Failed to parse $path: $e');
-			}
-		}
-		return null;
-	}
-
 	/**
 	 * Search order (variation set):
 	 *   assets/songs/<song>/metadata-<variation>.json
@@ -311,24 +303,6 @@ class SongMeta
 			list.push('data/' + folder + '/' + folder + '-metadata.json');
 		}
 
-		return uniquePaths(list);
-	}
-
-	static function txtPaths(folder:String, extraFreeplay:Bool, ?variationKey:String):Array<String>
-	{
-		var list:Array<String> = [];
-		var fileName:String = (variationKey != null && variationKey.length > 0)
-			? ('metadata-' + variationKey + '.txt')
-			: 'metadata.txt';
-
-		try list.push(Paths.getPath(folder + '/' + fileName, TEXT, 'songs', true)) catch(e:Dynamic) {}
-		list.push('assets/songs/' + folder + '/' + fileName);
-
-		try list.push(Paths.getPath('extra-songs/' + folder + '/' + fileName, TEXT, 'data', true)) catch(e:Dynamic) {}
-		list.push('assets/data/extra-songs/' + folder + '/' + fileName);
-
-		list.push('data/songs/' + folder + '/' + fileName);
-		list.push('data/' + folder + '/' + fileName);
 		return uniquePaths(list);
 	}
 
@@ -527,57 +501,6 @@ class SongMeta
 			meta.vocalPlayerSuffix = normalizeVocalToken(meta.playerVocals);
 		if(meta.vocalOpponentSuffix == null && meta.opponentVocals != null && meta.opponentVocals.length > 0)
 			meta.vocalOpponentSuffix = normalizeVocalToken(meta.opponentVocals);
-
-		return meta;
-	}
-
-	public static function fromTxt(raw:String):SongMeta
-	{
-		if(raw == null) return null;
-		var map:Map<String, String> = new Map();
-		for (line in raw.split('\n'))
-		{
-			var text:String = StringTools.trim(line);
-			if(text.length < 1 || text.startsWith('#') || text.startsWith('//'))
-				continue;
-			var eq:Int = text.indexOf('=');
-			if(eq < 1) continue;
-			var key:String = StringTools.trim(text.substr(0, eq)).toLowerCase();
-			var value:String = StringTools.trim(text.substr(eq + 1));
-			if(key.length > 0)
-				map.set(key, value);
-		}
-		if(!map.keys().hasNext())
-			return null;
-
-		var meta:SongMeta = new SongMeta();
-		meta.songFileName = mapGet(map, ['songfilename', 'songname', 'song', 'name']);
-		meta.displayName = mapGet(map, ['displayname', 'display', 'title']);
-		meta.artist = mapGet(map, ['artist', 'composer', 'composers']);
-		meta.charter = mapGet(map, ['charter', 'chartauthor', 'author']);
-		meta.album = mapGet(map, ['album']);
-		meta.stage = mapGet(map, ['stage']);
-		meta.noteStyle = mapGet(map, ['notestyle', 'noteskin']);
-		meta.player = mapGet(map, ['player', 'player1', 'bf']);
-		meta.opponent = mapGet(map, ['opponent', 'player2', 'dad']);
-		meta.girlfriend = mapGet(map, ['girlfriend', 'gfversion', 'gf']);
-		meta.songVariation = mapGet(map, ['songvariation', 'variation']);
-		meta.pauseSongMenu = mapGet(map, ['pausesongmenu', 'pausesong', 'pausemusic']);
-		meta.freeplayIcon = mapGet(map, ['freeplayicon', 'icon']);
-		meta.freeplayColor = mapGet(map, ['freeplaycolor', 'color']);
-		meta.instSuffix = mapGet(map, ['instsuffix']);
-		meta.vocalsSuffix = mapGet(map, ['vocalssuffix', 'voicessuffix']);
-		meta.vocalPlayerSuffix = mapGet(map, ['vocalplayersuffix']);
-		meta.vocalOpponentSuffix = mapGet(map, ['vocalopponentsuffix']);
-
-
-		var diffStr:String = mapGet(map, ['chart_difficulties', 'difficulties', 'difficulty']);
-		if(diffStr != null) meta.difficulties = splitList(diffStr);
-		var varStr:String = mapGet(map, ['chart_variations', 'variations', 'songvariations']);
-		if(varStr != null) meta.variations = splitList(varStr);
-
-		var mods:String = mapGet(map, ['usemodcharts', 'usemodcharts']);
-		if(mods != null) meta.useModcharts = (mods.toLowerCase() == 'true' || mods == '1');
 
 		return meta;
 	}
@@ -783,35 +706,46 @@ class SongMeta
 		return Json.stringify(root, null, '\t');
 	}
 
-	public function toTxtString():String
+	public function getStoryDifficulties():Array<String>
 	{
-		var lines:Array<String> = ['# Song meta (txt)'];
-		function add(key:String, value:String)
+		if(storyDifficulties != null && storyDifficulties.length > 0)
+			return storyDifficulties.copy();
+		if(difficulties != null && difficulties.length > 0)
+			return difficulties.copy();
+		return [];
+	}
+
+	/** Difficulties for Freeplay / Extra (falls back to combined list). */
+	public function getFreeplayDifficulties():Array<String>
+	{
+		if(freeplayDifficulties != null && freeplayDifficulties.length > 0)
+			return freeplayDifficulties.copy();
+		if(difficulties != null && difficulties.length > 0)
+			return difficulties.copy();
+		return [];
+	}
+
+	/**
+	 * songSection visibility (song meta only: freeplay | freeplayExtra).
+	 * Empty / null → appears in freeplay (default).
+	 */
+	public function isInSongSection(section:String):Bool
+	{
+		var want:String = section == null ? '' : section.trim().toLowerCase();
+		if(want.length < 1) return true;
+		if(songSection == null || songSection.length < 1)
+			return want == 'freeplay'; // default songs show in freeplay
+
+		for (sec in songSection)
 		{
-			if(value != null && value.trim().length > 0)
-				lines.push(key + '=' + value.trim());
+			if(sec == null) continue;
+			var cur:String = sec.trim().toLowerCase();
+			if(cur == want) return true;
+			if(want == 'freeplay' && (cur == 'freeplay' || cur == 'fp')) return true;
+			if(want == 'freeplayextra' && (cur == 'freeplayextra' || cur == 'freeplay-extra' || cur == 'extra' || cur == 'extrasongs'))
+				return true;
 		}
-		add('songFileName', songFileName);
-		add('displayName', displayName);
-		add('artist', artist);
-		add('charter', charter);
-		add('album', album);
-		add('stage', stage);
-		add('noteStyle', noteStyle);
-		add('player', player);
-		add('opponent', opponent);
-		add('girlfriend', girlfriend);
-		if(difficulties != null) add('difficulties', difficulties.join(','));
-		if(variations != null) add('variations', variations.join(','));
-		add('PauseSongMenu', pauseSongMenu);
-		add('freeplayIcon', freeplayIcon);
-		add('freeplayColor', freeplayColor);
-		if(useModcharts != null) add('useModCharts', useModcharts ? 'true' : 'false');
-		add('instSuffix', instSuffix);
-		add('vocalsSuffix', vocalsSuffix);
-		add('vocalPlayerSuffix', vocalPlayerSuffix);
-		add('vocalOpponentSuffix', vocalOpponentSuffix);
-		return lines.join('\n') + '\n';
+		return false;
 	}
 
 	// ---- helpers ----
@@ -873,6 +807,28 @@ class SongMeta
 		return null;
 	}
 
+	static function firstStringOrArray(obj:Dynamic, names:Array<String>):String
+	{
+		if(obj == null) return null;
+		for (name in names)
+		{
+			var value:Dynamic = Reflect.field(obj, name);
+			if(value == null) continue;
+			if(Std.isOfType(value, Array))
+			{
+				for (item in (cast value:Array<Dynamic>))
+				{
+					var text:String = strVal(item);
+					if(text != null) return text;
+				}
+				continue;
+			}
+			var text:String = strVal(value);
+			if(text != null) return text;
+		}
+		return null;
+	}
+
 	static function floatField(obj:Dynamic, names:Array<String>):Null<Float>
 	{
 		if(obj == null) return null;
@@ -927,33 +883,6 @@ class SongMeta
 		return null;
 	}
 
-	static function mapGet(map:Map<String, String>, keys:Array<String>):String
-	{
-		for (k in keys)
-		{
-			if(map.exists(k))
-			{
-				var v:String = map.get(k);
-				if(v != null && v.trim().length > 0)
-					return v.trim();
-			}
-		}
-		return null;
-	}
-
-	static function splitList(value:String):Array<String>
-	{
-		var out:Array<String> = [];
-		for (part in value.split(','))
-		{
-			var s:String = StringTools.trim(part);
-			if(s.length > 0) out.push(s);
-		}
-		return out.length > 0 ? out : null;
-	}
-
-	/** Parse { "easy": 1.5, "normal": 2.4 } style maps (not JSON arrays). */
-	/** "bf" → "-bf"; already "-bf" stays */
 	public static function normalizeVocalToken(value:String):String
 	{
 		if(value == null) return null;
@@ -970,46 +899,15 @@ class SongMeta
 	 */
 
 	/** Difficulties for Story Mode (falls back to combined list). */
-	public function getStoryDifficulties():Array<String>
+	static function splitList(value:String):Array<String>
 	{
-		if(storyDifficulties != null && storyDifficulties.length > 0)
-			return storyDifficulties.copy();
-		if(difficulties != null && difficulties.length > 0)
-			return difficulties.copy();
-		return [];
-	}
-
-	/** Difficulties for Freeplay / Extra (falls back to combined list). */
-	public function getFreeplayDifficulties():Array<String>
-	{
-		if(freeplayDifficulties != null && freeplayDifficulties.length > 0)
-			return freeplayDifficulties.copy();
-		if(difficulties != null && difficulties.length > 0)
-			return difficulties.copy();
-		return [];
-	}
-
-	/**
-	 * songSection visibility (song meta only: freeplay | freeplayExtra).
-	 * Empty / null → appears in freeplay (default).
-	 */
-	public function isInSongSection(section:String):Bool
-	{
-		var want:String = section == null ? '' : section.trim().toLowerCase();
-		if(want.length < 1) return true;
-		if(songSection == null || songSection.length < 1)
-			return want == 'freeplay'; // default songs show in freeplay
-
-		for (sec in songSection)
+		var out:Array<String> = [];
+		for (part in value.split(','))
 		{
-			if(sec == null) continue;
-			var cur:String = sec.trim().toLowerCase();
-			if(cur == want) return true;
-			if(want == 'freeplay' && (cur == 'freeplay' || cur == 'fp')) return true;
-			if(want == 'freeplayextra' && (cur == 'freeplayextra' || cur == 'freeplay-extra' || cur == 'extra' || cur == 'extrasongs'))
-				return true;
+			var s:String = StringTools.trim(part);
+			if(s.length > 0) out.push(s);
 		}
-		return false;
+		return out.length > 0 ? out : null;
 	}
 
 	public function isFreeplaySong():Bool
