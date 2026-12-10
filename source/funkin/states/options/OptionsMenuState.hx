@@ -14,12 +14,15 @@ class OptionsMenuState extends MusicBeatState
 		'Graphics',
 		'Visuals',
 		'Gameplay'
+		#if VSLICE_ALLOWED , 'V-Slice Options' #end
 		#if PICO_ALLOWED , 'Pico Engine Options' #end
 		#if TRANSLATIONS_ALLOWED , 'Language Options' #end
 	];
 
 	function openSelectedSubstate(label:String)
 	{
+		if(label != 'Adjust Delay and Combo' && funnyCam != null)
+			funnyCam.visible = persistentUpdate = false;
 		switch(label)
 		{
 			case 'Note Colors': openSubState(new funkin.states.options.data.NotesColorSubState());
@@ -29,14 +32,30 @@ class OptionsMenuState extends MusicBeatState
 			case 'Gameplay': openSubState(new funkin.states.options.data.GameplaySettingsSubState());
 			case 'Adjust Delay and Combo': MusicBeatState.switchState(new funkin.states.options.data.NoteOffsetState());
 			case 'Pico Engine Options': openSubState(new funkin.states.options.data.PicoEngineOptionsSubState());
+			case 'V-Slice Options': openSubState(new funkin.states.options.data.VSliceOtionsSubState());
 			case 'Language Options': openSubState(new funkin.translations.options.LanguageSubState());
 		}
 	}
  
+	private var mainCam:FlxCamera;
+	public static var funnyCam:FlxCamera;
+	private var camFollow:FlxObject;
+	private var camFollowPos:FlxObject;
 	var selectorLeft:Alphabet;
 	var optionsReset:FlxText;
 	override function create()
 	{
+		// P-Slice style: separate camera for the options list, smoothly following selection
+		mainCam = initPsychCamera();
+		funnyCam = new FlxCamera();
+		funnyCam.bgColor.alpha = 0;
+		FlxG.cameras.add(funnyCam, false);
+		camFollow = new FlxObject(0, 0, 1, 1);
+		camFollowPos = new FlxObject(0, 0, 1, 1);
+		add(camFollow);
+		add(camFollowPos);
+		funnyCam.follow(camFollowPos);
+
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence("In Options Menu");
 		#end
@@ -44,6 +63,7 @@ class OptionsMenuState extends MusicBeatState
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.antialiasing = Preferences.data.antialiasing;
 		bg.color = 0xFFea71fd;
+		bg.setGraphicSize(Std.int(bg.width * 1.175));
 		bg.updateHitbox();
 		bg.screenCenter();
 		add(bg);
@@ -56,9 +76,11 @@ class OptionsMenuState extends MusicBeatState
 			var optionText:Alphabet = new Alphabet(0, 0, Language.getPhrase('options_$option', option), true);
 			optionText.screenCenter();
 			optionText.y += (92 * (num - (options.length / 2))) + 45;
+			optionText.cameras = [funnyCam];
 			grpOptions.add(optionText);
 		}
 		selectorLeft = new Alphabet(0, 0, '>', true);
+		selectorLeft.cameras = [funnyCam];
 		add(selectorLeft);
 
 		changeSelection(0, false);
@@ -78,11 +100,16 @@ class OptionsMenuState extends MusicBeatState
 	{
 		super.closeSubState();
 		Preferences.saveSettings();
+		persistentUpdate = true;
+		if(funnyCam != null) funnyCam.visible = true;
 	}
 
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+		var lerpVal:Float = Math.max(0, Math.min(1, elapsed * 7.5));
+		if(camFollowPos != null && camFollow != null)
+			camFollowPos.setPosition(635, FlxMath.lerp(camFollowPos.y, camFollow.y, lerpVal));
 
 		if (controls.UI_UP_P)
 			changeSelection(-1);
@@ -156,6 +183,11 @@ class OptionsMenuState extends MusicBeatState
 			if (item.targetY == 0)
 			{
 				item.alpha = 1;
+				if(camFollow != null)
+				{
+					var thing:Float = grpOptions.members.length > 6 ? grpOptions.members.length * 2 : 0;
+					camFollow.setPosition(635, item.y + 100 - thing);
+				}
 				if(selectorLeft != null)
 				{
 					selectorLeft.x = item.x - 63;
