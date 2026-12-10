@@ -13,9 +13,10 @@ class OptionsMenuState extends MusicBeatState
 		'Adjust Delay and Combo',
 		'Graphics',
 		'Visuals',
-		'Gameplay'
-		#if VSLICE_ALLOWED , 'V-Slice Options' #end
+		'Gameplay',
+		'Chart Editor Options'
 		#if PICO_ALLOWED , 'Pico Engine Options' #end
+		#if VSLICE_ALLOWED , 'V-Slice Options' #end
 		#if TRANSLATIONS_ALLOWED , 'Language Options' #end
 	];
 
@@ -32,8 +33,9 @@ class OptionsMenuState extends MusicBeatState
 			case 'Gameplay': openSubState(new funkin.states.options.data.GameplaySettingsSubState());
 			case 'Adjust Delay and Combo': MusicBeatState.switchState(new funkin.states.options.data.NoteOffsetState());
 			case 'Pico Engine Options': openSubState(new funkin.states.options.data.PicoEngineOptionsSubState());
-			case 'V-Slice Options': openSubState(new funkin.states.options.data.VSliceOtionsSubState());
+			case 'V-Slice Options': openSubState(new funkin.states.options.data.VSliceOptionsSubState());
 			case 'Language Options': openSubState(new funkin.translations.options.LanguageSubState());
+			case 'Chart Editor Options': openSubState(new funkin.states.options.data.ChartEditorOptionsSubState());
 		}
 	}
  
