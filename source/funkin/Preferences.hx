@@ -4,6 +4,7 @@ import funkin.states.TitleMenuState;
 import funkin.utils.windows.Main;
 
 import flixel.util.FlxSave;
+import flixel.util.FlxColor;
 import flixel.input.keyboard.FlxKey;
 import flixel.input.gamepad.FlxGamepadInputID;
 
@@ -12,45 +13,41 @@ import flixel.input.gamepad.FlxGamepadInputID;
 	public var middleScroll:Bool = false;
 	public var opponentStrums:Bool = true;
 	public var framerate:Int = 60;
-	public var fpsDisplay:String = 'FPS Only'; // Pico Engine feature
-	public var debugDisplayBG:Float = 0.6; // Pico Engine feature
+	public var FPSDisplay:String = 'Disabled'; // Pico Engine feature
+	public var FPSOpacity:Float = 0.6; // Pico Engine feature
 	public var flashing:Bool = true;
-	public var autoPause:Bool = true;
+	public var gamePuase:Bool = false;
 	public var antialiasing:Bool = true;
 	public var noteSkin:String = 'Default';
 	public var splashSkin:String = 'Psych';
-	public var Quality:String = 'Low';
-	public var vsync:String = 'Off'; // Pico Engine feature
+	public var QualityType:String = 'High';
 	public var splashAlpha:Float = 0.6;
 	public var shaders:Bool = true;
 	public var cacheOnGPU:Bool = #if !switch false #else true #end;
 	public var camZooms:Bool = true;
-	public var comboCam:String = 'camHud'; // Pico Engine feature By Betadciu Engine
+	public var gamePuase:Bool = true;
+	public var positonsCombo:String = 'Hud'; // Pico Engine feature
 	public var hideHud:Bool = false;
-	public var useCombo:Bool = true; // Pico Engine feature 
-	public var useHoldCover:Bool = false; // Pico Engine feature
-	public var useHoldAnimation:Bool = false; // Pico Engine feature 
-	public var modcharts:Bool = false; // Pico Engine feature
-	public var useCharacterNoteStyle:String = 'Both'; // Pico Engine feature
-	public var devMode:Bool = false; // Pico Engine feature
-	public var showMemory:Bool = false; // Pico Engine feature
-	public var clearMemoryOnSongLoad:Bool = true; // Pico Engine feature
-	public var clearMemoryOnExitSong:Bool = true; // Pico Engine feature
-	public var aggressiveMemory:Bool = false; // Pico Engine feature
-	public var autoGcInterval:Int = 0; // seconds, 0 = off - Pico Engine feature
+	public var maxComboAppear:Bool = false; // Pico Engine feature 
+	public var holdCoverAppear:Bool = false; // Pico Engine feature
+	public var characterNoHoldAnimation:Bool = false; // Pico Engine feature
+	public var useCharactersNoteSkins:String = 'Both'; // Pico Engine feature
+	public var useDevMode:Bool = false; // Pico Engine feature
+	public var addTimeBarColor:Bool = false; // Pico Engine feature
 
 	public var noteOffset:Int = 0;
 	public var arrowRGB:Array<Array<FlxColor>> = [
 		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
 		[0xFF00FFFF, 0xFFFFFFFF, 0xFF1542B7],
 		[0xFF12FA05, 0xFFFFFFFF, 0xFF0A4447],
-		[0xFFF9393F, 0xFFFFFFFF, 0xFF651038]];
+		[0xFFF9393F, 0xFFFFFFFF, 0xFF651038]
+	];
 	public var arrowRGBPixel:Array<Array<FlxColor>> = [
 		[0xFFE276FF, 0xFFFFF9FF, 0xFF60008D],
 		[0xFF3DCAFF, 0xFFF4FFFF, 0xFF003060],
 		[0xFF71E300, 0xFFF6FFE6, 0xFF003100],
-		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
-
+		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]
+	];
 	public var ghostTapping:Bool = true;
 	public var timeBarType:String = 'Disabled';
 	public var scoreZoom:Bool = true;
@@ -58,9 +55,8 @@ import flixel.input.gamepad.FlxGamepadInputID;
 	public var healthBarAlpha:Float = 1;
 	public var hitsoundVolume:Float = 0;
 	public var pauseMusic:String = 'None';
-	public var checkForUpdates:Bool = true;
+	public var engineUpdate:Bool = true;
 	public var comboStacking:Bool = true;
-
 	public var gameplaySettings:Map<String, Dynamic> = [
 		'scrollspeed' => 1.0,
 		'scrolltype' => 'multiplicative', 
@@ -75,9 +71,9 @@ import flixel.input.gamepad.FlxGamepadInputID;
 
 	public var comboOffset:Array<Int> = [0, 0, 0, 0];
 	public var ratingOffset:Int = 0;
-	public var useEpicRankings:Bool = true; // Pico Engine feature
+	public var useEpicRankings:Bool = false; // Pico Engine feature
+	public var changeAccuracy:String = 'Both'; // Pico Engine feature
 	public var ScoreTextAccuracy:String = 'Accuracy'; // Pico Engine feature
-	public var epicRankings:Float = 20.0; // Pico Engine feature
 	public var marvelousWindow:Float = 20.0; // Pico Engine feature
 	public var sickWindow:Float = 45.0;
 	public var goodWindow:Float = 90.0;
@@ -97,11 +93,11 @@ class Preferences
 
 	public static var isLowQuality(get, never):Bool;
 	static function get_isLowQuality():Bool
-		return data.Quality == 'Low';
+		return data.QualityType == 'Low';
 
 	public static var isHighQuality(get, never):Bool;
 	static function get_isHighQuality():Bool
-		return data.Quality == 'High';
+		return data.QualityType == 'High';
 
 	public static var keyBinds:Map<String, Array<FlxKey>> = [
 		'note_up'		=> [W, UP],
@@ -110,10 +106,6 @@ class Preferences
 		'note_right'	=> [D, RIGHT],
 		'mechanic_dodge' => [SPACE], // Pico Engine feature
 		'hey_ui'		=> [Q], // Pico Engine feature
-
-		// CUTSCENE/DIALOGUE SKIPS
-		'accept_cutscene' => [ENTER], // Pico Enigne Feature
-		'key_dialogue' => [Z], // Pico Enigne Feature
 		
 		'ui_up'			=> [W, UP],
 		'ui_left'		=> [A, LEFT],
@@ -132,8 +124,7 @@ class Preferences
 		'reload_state'	=> [F4], // Pico Engine feature
 		'screenshot'    => [F5], // Pico Engine feature
 		'fps_display_toggle' => [F3], // Pico Engine feature
-		'page_up' => [FlxKey.PAGEUP],
-		'page_down' => [FlxKey.PAGEDOWN],
+		'favorites_ui'	=> [F], // Pico Engine feature
 		
 		'master_menu_Key'	=> [E], // Pico Engine feature
 		'debug_1'		=> [SEVEN],
@@ -210,16 +201,16 @@ class Preferences
 
 	public static function toggleFPSDisplay():Void
 	{
-		var index:Int = FPS_DISPLAY_VALUES.indexOf(data.fpsDisplay);
+		var index:Int = FPS_DISPLAY_VALUES.indexOf(data.FPSType);
 		index = FlxMath.wrap(index + 1, 0, FPS_DISPLAY_VALUES.length - 1);
-		data.fpsDisplay = FPS_DISPLAY_VALUES[index];
+		data.FPSType = FPS_DISPLAY_VALUES[index];
 		saveSettings();
 
 		if(Main.fpsVar != null)
 		{
-			Main.fpsVar.visible = (data.fpsDisplay != 'Disabled');
-			Main.fpsVar.updateDebugType(data.fpsDisplay);
-			Main.fpsVar.updateBackgroundAlpha(data.debugDisplayBG);
+			Main.fpsVar.visible = (data.FPSType != 'Disabled');
+			Main.fpsVar.updateDebugType(data.FPSType);
+			Main.fpsVar.updateBackgroundAlpha(data.FPSOpacity);
 		}
 	}
 
@@ -230,13 +221,12 @@ class Preferences
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
 
-		normalizeDebugDisplayBG();
-		normalizeComboCamera();
+		normalizeFPSOpacity();
 		
 		if(Main.fpsVar != null) {
-			Main.fpsVar.visible = (data.fpsDisplay != 'Disabled');
-			Main.fpsVar.updateDebugType(Preferences.data.fpsDisplay);
-			Main.fpsVar.updateBackgroundAlpha(Preferences.data.debugDisplayBG);
+			Main.fpsVar.visible = (data.FPSType != 'Disabled');
+			Main.fpsVar.updateDebugType(data.FPSType);
+			Main.fpsVar.updateBackgroundAlpha(data.FPSOpacity);
 		}
 
 		#if (!html5 && !switch)
@@ -295,23 +285,11 @@ class Preferences
 		}
 	}
 
-	static function normalizeDebugDisplayBG()
+	static function normalizeFPSOpacity()
 	{
-		if(data.debugDisplayBG > 1)
-			data.debugDisplayBG *= 0.01;
-		data.debugDisplayBG = FlxMath.bound(data.debugDisplayBG, 0, 1);
-	}
-
-	static function normalizeComboCamera():Void
-	{
-		var value:Dynamic = Reflect.field(data, 'comboCam');
-		if(Std.isOfType(value, Bool))
-			data.comboCam = value ? 'camGame' : 'camHud';
-		else
-		{
-			var text:String = value != null ? Std.string(value).toLowerCase().trim() : 'camhud';
-			data.comboCam = (text == 'game' || text == 'camgame') ? 'camGame' : 'camHud';
-		}
+		if(data.FPSOpacity > 1)
+			data.FPSOpacity *= 0.01;
+		data.FPSOpacity = FlxMath.bound(data.FPSOpacity, 0, 1);
 	}
 
 	inline public static function getGameplaySetting(name:String, defaultValue:Dynamic = null, ?customDefaultValue:Bool = false):Dynamic
@@ -335,3 +313,8 @@ class Preferences
 		FlxG.sound.volumeUpKeys = turnOn ? TitleMenuState.volumeUpKeys : emptyArray;
 	}
 }
+
+
+/** Backward-compatible alias - old code can still use ClientPrefs.data */
+typedef ClientPrefs = Preferences;
+
