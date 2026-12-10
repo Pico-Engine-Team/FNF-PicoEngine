@@ -1,8 +1,10 @@
 package funkin.states.menus.data;
 
-import funkin.play.Highscore;
-import funkin.play.SongMeta;
-import funkin.play.Rank;
+import funkin.play.data.Rank;
+import funkin.play.components.Highscore;
+import funkin.play.components.SongMeta;
+import funkin.play.data.Difficulty;
+import funkin.play.data.Rank;
 
 import funkin.data.WeekData;
 import funkin.data.objects.HealthIcon;
@@ -24,6 +26,8 @@ class FreeplayMenuState extends MusicBeatState
 	var selector:FlxText;
 	var allowMouse:Bool = true;
 	public static var curSelected:Int = 0;
+	/** When true, skip Freeplay Songs / Extra Songs menu and open last selected song list. */
+	public static var returnToLastSong:Bool = false;
 	var lerpSelected:Float = 0;
 	var curDifficulty:Int = -1;
 	private static var lastDifficultyName:String = Difficulty.getDefault();
@@ -107,13 +111,30 @@ class FreeplayMenuState extends MusicBeatState
 		add(bg);
 		bg.screenCenter();
 
-		createSelectMenu();
+		// Returning from a played/selected song → open freeplay list at last selection
+		if (returnToLastSong)
+		{
+			returnToLastSong = false;
+			inSelectMenu = false;
+			buildFreeplaySongList();
+		}
+		else
+		{
+			createSelectMenu();
+		}
 		super.create();
 	}
 
 	function createSelectMenu():Void
 	{
 		inSelectMenu = true;
+		// Select screen uses a fixed dark color; song list uses each song's freeplayColor from meta
+		if(bg != null)
+		{
+			FlxTween.cancelTweensOf(bg);
+			bg.color = 0xFF353535;
+			intendedColor = bg.color;
+		}
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence("Freeplay Select", "Choosing An Option");
 		#end
@@ -740,6 +761,7 @@ class FreeplayMenuState extends MusicBeatState
 				Paths.freeGraphicsFromMemory();
 			}
 			LoadingScreenMenuState.prepareToSong();
+			FreeplayMenuState.returnToLastSong = true;
 			LoadingScreenMenuState.loadAndSwitchState(new PlayState());
 			#if !SHOW_LOADING_SCREEN FlxG.sound.music.stop(); #end
 			stopMusicPlay = true;

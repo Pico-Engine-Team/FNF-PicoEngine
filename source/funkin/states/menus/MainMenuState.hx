@@ -1,6 +1,5 @@
 package funkin.states.menus;
 
-import funkin.states.editors.EditorsMenus;
 import flixel.FlxObject;
 import flixel.effects.FlxFlicker;
 import lime.app.Application;
@@ -13,28 +12,26 @@ enum MainMenuColumn {
 
 class MainMenuState extends MusicBeatState
 {
-	public static var picoEngineVersion:String = 'v2.26.8 (Pre Release)'; // Pico Engine Version
-	public static var psychEngineVersion:String = '1.0.0'; // Psych Engine Version
-	public static var funkinBaseVersion:String = '0.8.7'; // Base Game Version of Friday Night Funkin'
+	public static var picoEngineVersion:String = '2.26.8 (Pre Release)'; // Version of Pico Engine
+	public static var psychEngineVersion:String = '1.0.4'; // Version of Psych Engine
+	public static var funkinVersion:String = '0.8.6'; // Version of Friday Night Funkin'
 	public static var curSelected:Int = 0;
 	public static var curColumn:MainMenuColumn = CENTER;
 
-	var allowMouse:Bool = true;
+	var allowMouse:Bool = true; // Enable the mouse function in the Main Menu
 	var menuItems:FlxTypedGroup<FlxSprite>;
 	var leftItem:FlxSprite;
 	var rightItem:FlxSprite;
 
-	//Centered/Text options
 	var optionShit:Array<String> = [
 		'story_mode',
 		'freeplay',
-		#if MODS_ALLOWED 'mods', #end
-		'credits'
+		'credits',
+		#if MODS_ALLOWED 'mods' #end
 	];
 
-	var leftOption:String = #if ACHIEVEMENTS_ALLOWED 'achievements' #else null #end;
 	var rightOption:String = 'options';
-
+	var leftOption:String = #if ACHIEVEMENTS_ALLOWED 'achievements' #else null #end;
 	var magenta:FlxSprite;
 	var camFollow:FlxObject;
 
@@ -49,12 +46,10 @@ class MainMenuState extends MusicBeatState
 		Mods.loadTopMod();
 
 		#if DISCORD_ALLOWED
-		// Updating Discord Rich Presence
-		DiscordClient.changePresence("In Main Menu", null);
+		DiscordClient.changePresence("In Main Menu"); // Discord Rich Presence
 		#end
 
 		persistentUpdate = persistentDraw = true;
-
 		var yScroll:Float = 0.25;
 		var bg:FlxSprite = new FlxSprite(-80).loadGraphic(Paths.image('menus/menuBG'));
 		bg.antialiasing = Preferences.data.antialiasing;
@@ -64,7 +59,7 @@ class MainMenuState extends MusicBeatState
 		bg.screenCenter();
 		add(bg);
 
-		camFollow = new FlxObject(0, 0, 1, 1);
+		camFollow = new FlxObject(0,0, 1,1);
 		add(camFollow);
 
 		magenta = new FlxSprite(-80).loadGraphic(Paths.image('menus/menuDesat'));
@@ -96,27 +91,22 @@ class MainMenuState extends MusicBeatState
 		}
 
 		#if mobile
-		var mobileVer:FlxText = new FlxText(12, FlxG.height - 24, 0, "Pico Engine Mobile v" + Application.current.meta.get('version'), 12);
-		mobileVer.scrollFactor.set();
-		mobileVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.GREEN, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(mobileVer);
+		var mobileVersion:FlxText = new FlxText(12, FlxG.height - 18, 16, "Pico Engine Mobile v" + Application.current.meta.get('version'), 12);
+		mobileVersion.scrollFactor.set();
+		mobileVersion.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		add(mobileVersion);
 		#end
 
-		var psychVer:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, "Psych Engine " + psychEngineVersion, 12);
-		var fnfVer:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, 'v${funkinBaseVersion} (Pico Engine ${picoEngineVersion})', 12);
+		var versionText:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, 'v${picoEngineVersion}', 12);
+		versionText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		versionText.scrollFactor.set();
+		add(versionText);
+		changeItem();
 
-		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-
-		psychVer.scrollFactor.set();
-		fnfVer.scrollFactor.set();
-		add(psychVer);
-		add(fnfVer);
 		#if ACHIEVEMENTS_ALLOWED
-		// Unlocks "Freaky on a Friday Night" achievement if it's a Friday and between 18:00 PM and 23:59 PM
 		var leDate = Date.now();
 		if (leDate.getDay() == 5 && leDate.getHours() >= 18)
-			Achievements.unlock('friday_night_play');
+			Achievements.unlock('friday_night_play'); // Achievement Unlocking In Friday Night 18:00 PM - 23:59 PM
 
 		#if MODS_ALLOWED
 		Achievements.reloadList();
@@ -124,7 +114,7 @@ class MainMenuState extends MusicBeatState
 		#end
 
 		#if CHECK_FOR_UPDATES
-		if (showOutdatedWarning && Preferences.data.checkForUpdates && funkin.substates.OutdatedSubState.updateVersion != picoEngineVersion)
+		if (showOutdatedWarning && Preferences.data.engineUpdate && funkin.substates.OutdatedSubState.updateVersion != picoEngineVersion)
 		{
 			persistentUpdate = false;
 			showOutdatedWarning = false;
@@ -142,7 +132,7 @@ class MainMenuState extends MusicBeatState
 		menuItem.animation.addByPrefix('selected', '$name selected', 24, true);
 		menuItem.animation.play('idle');
 		menuItem.updateHitbox();
-		
+
 		menuItem.antialiasing = Preferences.data.antialiasing;
 		menuItem.scrollFactor.set();
 		menuItems.add(menuItem);
@@ -181,7 +171,6 @@ class MainMenuState extends MusicBeatState
 					case RIGHT:
 						selectedItem = rightItem;
 				}
-
 				if(leftItem != null && FlxG.mouse.overlaps(leftItem))
 				{
 					allowMouse = true;
@@ -259,15 +248,14 @@ class MainMenuState extends MusicBeatState
 						curColumn = CENTER;
 						changeItem();
 					}
-			}
+				}
 			if (controls.BACK)
 			{
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
-				MusicBeatState.switchState(new TitleMenuState());
+				MusicBeatState.switchState(new funkin.states.TitleMenuState());
 			}
-
 			if (controls.ACCEPT || (FlxG.mouse.justPressed && allowMouse))
 			{
 				FlxG.sound.play(Paths.sound('confirmMenu'));
@@ -284,11 +272,9 @@ class MainMenuState extends MusicBeatState
 					case CENTER:
 						option = optionShit[curSelected];
 						item = menuItems.members[curSelected];
-
 					case LEFT:
 						option = leftOption;
 						item = leftItem;
-
 					case RIGHT:
 						option = rightOption;
 						item = rightItem;
@@ -321,7 +307,7 @@ class MainMenuState extends MusicBeatState
 								PlayState.stageUI = 'normal';
 							}
 						case 'donate':
-							CoolUtil.browserLoad('https://ninja-muffin24.itch.io/funkin');
+							CoolUtil.browserLoad('https://lucas-sanches.itch.io/pico-funkin');
 							selectedSomethin = false;
 							item.visible = true;
 						default:
@@ -343,7 +329,7 @@ class MainMenuState extends MusicBeatState
 			{
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
-				MusicBeatState.switchState(new EditorsMenus());
+				MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
 			}
 			#end
 		}
