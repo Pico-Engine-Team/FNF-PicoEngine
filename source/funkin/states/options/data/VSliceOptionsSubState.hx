@@ -19,19 +19,25 @@ class VSliceOtionsSubState extends BaseOptionsMenu
 			//BOOL);
 		//addOption(option);
 
-		// var option:Option = new Option('Enable V-Slice health bar',
-			//'If unchecked,\nit will not use the health bar from the base game of Friday Night Funkin'.',
+		//var option:Option = new Option('Enable V-Slice health bar',
+			//'If Checked,\nit will use the health bar from the base Friday Night Funkin'.',
 			//'useVSliceHealthBar',
 			//BOOL);
 		//addOption(option);
 
+		// var option:Option = new Option('Disable Mouse Skin',
+			//'If unchecked,\nit will no longer use the base game Mouse Cursor Skin.',
+			//'useMouseSkin',
+			//BOOL);
+		//addOption(option);
+
 		var option:Option = new Option('Enable Hold Note',
-			'If enabled,\n An Animation showing a "hold" action will appear during a Sustained Note.',
+			'If checked,\na "holding" animation will play during a sustained note after it has been pressed.',
 			'holdCoverAppear',
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('V-Slice Hold Note Animation',
+		var option:Option = new Option('Disable V-Slice Hold Note Animation',
 			'If unchecked,\nCharacters do not perform a V-Slice Style animation.',
 			'characterNoHoldAnimation',
 			BOOL);
