@@ -2,108 +2,116 @@ package funkin.utils;
 
 import openfl.utils.Assets;
 import lime.utils.Assets as LimeAssets;
-#if sys
-import sys.FileSystem;
-import sys.io.File;
-#end
-using StringTools;
 
-class CoolUtil {
-	public static function checkForUpdates(url:String = null):String {
+class CoolUtil
+{
+	public static function checkForUpdates(url:String = null):String
+	{
 		if (url == null || url.length == 0)
-			url = "https://raw.githubusercontent.com/Pico-Engine-Team/FNF-Pico-Engine/refs/heads/master/gitVersion.txt";
-
-		var version:String = '0.0.0';
-		try
+			url = "https://raw.githubusercontent.com/Pico-Engine-Team/FNF-PicoEngine/master/gitVersion.txt";
+		var version:String = funkin.states.menus.MainMenuState.picoEngineVersion.trim();
+		if(Preferences.data.engineUpdate)
 		{
-			if (funkin.states.menus.MainMenuState.PicoVersion != null)
-				version = funkin.states.menus.MainMenuState.PicoVersion.trim();
-		}
-		catch (e:Dynamic) {}
-
-		var check:Bool = false;
-		try
-		{
-			check = Preferences.data != null && Preferences.data.checkForUpdates;
-		}
-		catch (e:Dynamic) {}
-
-		if (check) {
-			trace('Checking For Engine Update...');
+			trace('Checking For New Updates');
 			var http = new haxe.Http(url);
 			http.onData = function (data:String)
 			{
-				if (data == null) return;
 				var newVersion:String = data.split('\n')[0].trim();
-				trace('version online: $newVersion, your version: $version');
-				if (newVersion != version) {
-					trace('versions arent matching! please update');
+				trace('Current Version: ($version), Updated Version, ($newVersion)');
+				if(isNewerVersion(newVersion, version)) {
+					trace('Please, Update to the latest version of the engine');
 					version = newVersion;
+					http.onData = null;
+					http.onError = null;
+					http = null;
 				}
 			}
 			http.onError = function (error) {
 				trace('error: $error');
 			}
-			try http.request() catch (e:Dynamic) {
-				trace('update check failed: $e');
-			}
+			http.request();
 		}
 		return version;
 	}
 
-	inline public static function quantize(f:Float, snap:Float):Float
+	static function isNewerVersion(candidate:String, current:String):Bool
 	{
-		if (snap == 0) return f;
+		var candidateParts:Array<Int> = versionParts(candidate);
+		var currentParts:Array<Int> = versionParts(current);
+		if(candidateParts.length == 0 || currentParts.length == 0) return false;
+
+		for (i in 0...3)
+		{
+			var candidatePart:Int = i < candidateParts.length ? candidateParts[i] : 0;
+			var currentPart:Int = i < currentParts.length ? currentParts[i] : 0;
+			if(candidatePart != currentPart) return candidatePart > currentPart;
+		}
+		return false;
+	}
+
+	static function versionParts(version:String):Array<Int>
+	{
+		var parts:Array<Int> = [];
+		for (part in ~/[^0-9]+/g.split(version))
+		{
+			if(part.length == 0) continue;
+			var value:Null<Int> = Std.parseInt(part);
+			if(value != null) parts.push(value);
+			if(parts.length == 3) break;
+		}
+		return parts;
+	}
+
+	public static function engineUpdate():String
+	{
+		return checkForUpdates();
+	}
+
+	inline public static function quantize(f:Float, snap:Float) 
+	{
 		var m:Float = Math.fround(f * snap);
 		return (m / snap);
 	}
 
-	inline public static function capitalize(text:String):String
-	{
-		if (text == null || text.length < 1) return '';
-		if (text.length == 1) return text.toUpperCase();
+	inline public static function capitalize(text:String)
 		return text.charAt(0).toUpperCase() + text.substr(1).toLowerCase();
-	}
 
 	inline public static function coolTextFile(path:String):Array<String>
 	{
 		var daList:String = null;
 		#if (sys && MODS_ALLOWED)
-		if (path != null && FileSystem.exists(path))
-		{
-			try daList = File.getContent(path) catch (e:Dynamic) {}
-		}
+		if(FileSystem.exists(path)) daList = File.getContent(path);
 		#else
-		if (path != null && Assets.exists(path))
-			daList = Assets.getText(path);
+		if(Assets.exists(path)) daList = Assets.getText(path);
 		#end
 		return daList != null ? listFromString(daList) : [];
 	}
 
 	inline public static function colorFromString(color:String):FlxColor
 	{
-		if (color == null) return FlxColor.WHITE;
 		var hideChars = ~/[\t\n\r]/;
-		var cleaned:String = hideChars.split(color).join('').trim();
-		if (cleaned.startsWith('0x')) cleaned = cleaned.substring(cleaned.length - 6);
+		var color:String = hideChars.split(color).join('').trim();
+		if(color.startsWith('0x')) color = color.substring(color.length - 6);
 
-		var colorNum:Null<FlxColor> = FlxColor.fromString(cleaned);
-		if (colorNum == null) colorNum = FlxColor.fromString('#$cleaned');
+		var colorNum:Null<FlxColor> = FlxColor.fromString(color);
+		if(colorNum == null) colorNum = FlxColor.fromString('#$color');
 		return colorNum != null ? colorNum : FlxColor.WHITE;
 	}
 
 	inline public static function listFromString(string:String):Array<String>
 	{
-		if (string == null) return [];
-		var daList:Array<String> = string.trim().split('\n');
+		var daList:Array<String> = [];
+		daList = string.trim().split('\n');
+
 		for (i in 0...daList.length)
 			daList[i] = daList[i].trim();
+
 		return daList;
 	}
 
 	public static function floorDecimal(value:Float, decimals:Int):Float
 	{
-		if (decimals < 1)
+		if(decimals < 1)
 			return Math.floor(value);
 
 		return Math.floor(value * Math.pow(10, decimals)) / Math.pow(10, decimals);
@@ -111,19 +119,13 @@ class CoolUtil {
 
 	inline public static function dominantColor(sprite:flixel.FlxSprite):Int
 	{
-		if (sprite == null || sprite.pixels == null) return FlxColor.WHITE;
-
 		var countByColor:Map<Int, Int> = [];
-		var fw:Int = sprite.frameWidth;
-		var fh:Int = sprite.frameHeight;
-		if (fw < 1 || fh < 1) return FlxColor.WHITE;
-
-		for (col in 0...fw)
+		for(col in 0...sprite.frameWidth)
 		{
-			for (row in 0...fh)
+			for(row in 0...sprite.frameHeight)
 			{
 				var colorOfThisPixel:FlxColor = sprite.pixels.getPixel32(col, row);
-				if (colorOfThisPixel.alphaFloat > 0.05)
+				if(colorOfThisPixel.alphaFloat > 0.05)
 				{
 					colorOfThisPixel = FlxColor.fromRGB(colorOfThisPixel.red, colorOfThisPixel.green, colorOfThisPixel.blue, 255);
 					var count:Int = countByColor.exists(colorOfThisPixel) ? countByColor[colorOfThisPixel] : 0;
@@ -133,16 +135,17 @@ class CoolUtil {
 		}
 
 		var maxCount = 0;
-		var maxKey:Int = 0;
+		var maxKey:Int = 0; //after the loop this will store the max color
 		countByColor[FlxColor.BLACK] = 0;
-		for (key => count in countByColor)
+		for(key => count in countByColor)
 		{
-			if (count >= maxCount)
+			if(count >= maxCount)
 			{
 				maxCount = count;
 				maxKey = key;
 			}
 		}
+		countByColor = [];
 		return maxKey;
 	}
 
@@ -150,11 +153,12 @@ class CoolUtil {
 	{
 		var dumbArray:Array<Int> = [];
 		for (i in min...max) dumbArray.push(i);
+
 		return dumbArray;
 	}
 
-	inline public static function browserLoad(site:String) {
-		if (site == null || site.length < 1) return;
+	inline public static function browserLoad(site:String) 
+	{
 		#if linux
 		Sys.command('/usr/bin/xdg-open', [site]);
 		#else
@@ -162,17 +166,12 @@ class CoolUtil {
 		#end
 	}
 
-	inline public static function reloadState(?skipTransition:Bool = false) {
-		MusicBeatState.reloadState(skipTransition);
-	}
-
 	inline public static function openFolder(folder:String, absolute:Bool = false) {
 		#if sys
-			if (folder == null) return;
-			if (!absolute) folder = Sys.getCwd() + '$folder';
+			if(!absolute) folder =  Sys.getCwd() + '$folder';
 
 			folder = folder.replace('/', '\\');
-			if (folder.endsWith('/')) folder = folder.substr(0, folder.length - 1);
+			if(folder.endsWith('/')) folder.substr(0, folder.length - 1);
 
 			#if linux
 			var command:String = '/usr/bin/xdg-open';
@@ -188,19 +187,24 @@ class CoolUtil {
 
 	/**
 		Helper Function to Fix Save Files for Flixel 5
+
+		-- EDIT: [November 29, 2023] --
+
+		this function is used to get the save path, period.
+		since newer flixel versions are being enforced anyways.
 		@crowplexus
 	**/
 	@:access(flixel.util.FlxSave.validate)
 	inline public static function getSavePath():String {
 		final company:String = FlxG.stage.application.meta.get('company');
+		// #if (flixel < "5.0.0") return company; #else
 		return '${company}/${flixel.util.FlxSave.validate(FlxG.stage.application.meta.get('file'))}';
+		// #end
 	}
 
 	public static function setTextBorderFromString(text:FlxText, border:String)
 	{
-		if (text == null) return;
-		if (border == null) border = '';
-		switch (border.toLowerCase().trim())
+		switch(border.toLowerCase().trim())
 		{
 			case 'shadow':
 				text.borderStyle = SHADOW;

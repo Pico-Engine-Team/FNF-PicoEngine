@@ -119,7 +119,6 @@ class Paths
 				var grp:Array<Dynamic> = Reflect.getProperty(spr, 'members');
 				if(grp != null)
 				{
-					//trace('is actually a group');
 					for (member in grp)
 					{
 						checkForGraphics(member);
@@ -127,20 +126,15 @@ class Paths
 					return;
 				}
 			}
-
-			//trace('check...');
 			try
 			{
 				var gfx:FlxGraphic = Reflect.getProperty(spr, 'graphic');
 				if(gfx != null)
 				{
 					protectedGfx.push(gfx);
-					//trace('gfx added to the list successfully!');
 				}
 			}
-			//catch(haxe.Exception) {}
 		}
-
 		if (FlxG.state != null)
 		{
 			for (member in FlxG.state.members)
@@ -150,7 +144,6 @@ class Paths
 				for (member in FlxG.state.subState.members)
 					checkForGraphics(member);
 		}
-
 		for (key in currentTrackedAssets.keys())
 		{
 			// if it is not currently contained within the used local assets
@@ -161,7 +154,6 @@ class Paths
 				{
 					destroyGraphic(graphic); // get rid of the graphic
 					currentTrackedAssets.remove(key); // and remove the key from local cache map
-					//trace('deleted $key');
 				}
 			}
 		}
@@ -178,17 +170,17 @@ class Paths
 	static public var currentLevel:String;
 	/**
 	 * When set (e.g. "data/extra-songs"), inst/voices load from:
-	 *   assets/<songAudioRoot>/<song>/song/Inst.ogg
-	 * instead of assets/songs/<song>/song/Inst.ogg
+	 *   assets/<songAudioRoot>/<song>/audio/Inst.ogg
+	 * instead of assets/songs/<song>/audio/Inst.ogg
 	 * Clear with Paths.songAudioRoot = null after leaving extra freeplay.
 	 */
 	public static var songAudioRoot:String = null;
 
 	/**
-	 * Audio suffixes from meta.json (may include leading "-").
+	 * Audio suffixes from metadata.json (may include leading "-").
 	 * Examples: "-pico", "-bf", "-erect"
-	 * Inst → song/Inst-pico.ogg
-	 * Voices → song/Voices-bf.ogg
+	 * Inst → audio/Inst-pico.ogg
+	 * Voices → audio/Voices-bf.ogg
 	 */
 	public static var instSuffix:String = null;
 	public static var vocalsSuffix:String = null;
@@ -306,7 +298,7 @@ class Paths
 
 	/**
 	 * Chart JSON path.
-	 * NEW: assets/songs/<song>/charts/<file>.json
+	 * NEW: assets/songs/<song>/chart/<file>.json  (singular "chart")
 	 * key examples: "bopeebo/bopeebo-hard", "bopeebo/bopeebo"
 	 * parent library folder is "songs" → assets/songs/...
 	 */
@@ -331,7 +323,30 @@ class Paths
 			chartFile = songFolder;
 		}
 
-		// assets/songs/<song>/charts/<file>.json
+		// assets/songs/<song>/chart/<file>.json
+		return getPath(songFolder + '/chart/' + chartFile + '.json', TEXT, 'songs', true);
+	}
+
+	/** Previous Pico path: assets/songs/<song>/charts/<file>.json */
+	inline static public function chartJsonChartsFolder(key:String, ?folder:String)
+	{
+		var clean:String = key == null ? '' : key.replace('\\', '/');
+		while (clean.startsWith('/')) clean = clean.substr(1);
+		if (clean.endsWith('.json'))
+			clean = clean.substr(0, clean.length - 5);
+		var parts:Array<String> = clean.split('/');
+		var songFolder:String;
+		var chartFile:String;
+		if (parts.length >= 2)
+		{
+			songFolder = formatToSongPath(parts[0]);
+			chartFile = formatToSongPath(parts[parts.length - 1]);
+		}
+		else
+		{
+			songFolder = formatToSongPath(clean);
+			chartFile = songFolder;
+		}
 		return getPath(songFolder + '/charts/' + chartFile + '.json', TEXT, 'songs', true);
 	}
 
@@ -403,14 +418,9 @@ class Paths
 		return returnSound('music/$key', modsAllowed);
 
 	/**
-	 * Instrumental — assets/songs/<song>/song/Inst.ogg
-	 * Falls back to assets/songs/<song>/Inst.ogg (legacy Psych)
-	 * If Paths.songAudioRoot is set (extra freeplay): assets/<root>/<song>/song/Inst.ogg
-	 */
-	/**
-	 * Instrumental — assets/songs/<song>/song/Inst.ogg
-	 * With meta instSuffix "-pico" → song/Inst-pico.ogg
-	 * Falls back to assets/songs/<song>/Inst.ogg (legacy)
+	 * Instrumental — assets/songs/<song>/audio/Inst.ogg
+	 * With metadata instSuffix "-pico" → audio/Inst-pico.ogg
+	 * Fallbacks: song/Inst.ogg (older Pico), Inst.ogg (Psych)
 	 * Extra freeplay: Paths.songAudioRoot (e.g. data/extra-songs)
 	 */
 	static public function inst(song:String, ?modsAllowed:Bool = true):Sound
@@ -421,6 +431,9 @@ class Paths
 
 		if (suffix != null && suffix.length > 0)
 		{
+			var audioSuf:String = key + '/audio/Inst' + suffix;
+			if (soundAssetExists(audioSuf, library, modsAllowed))
+				return returnSound(audioSuf, library, modsAllowed);
 			var withSuf:String = key + '/song/Inst' + suffix;
 			if (soundAssetExists(withSuf, library, modsAllowed))
 				return returnSound(withSuf, library, modsAllowed);
@@ -429,6 +442,9 @@ class Paths
 				return returnSound(legacySuf, library, modsAllowed);
 		}
 
+		var audioNested:String = key + '/audio/Inst';
+		if (soundAssetExists(audioNested, library, modsAllowed))
+			return returnSound(audioNested, library, modsAllowed);
 		var nested:String = key + '/song/Inst';
 		if (soundAssetExists(nested, library, modsAllowed))
 			return returnSound(nested, library, modsAllowed);
@@ -436,16 +452,12 @@ class Paths
 	}
 
 	/**
-	 * Voices — assets/songs/<song>/song/Voices.ogg
-	 * Falls back to assets/songs/<song>/Voices.ogg (legacy Psych)
-	 * If Paths.songAudioRoot is set: assets/<root>/<song>/song/Voices.ogg
-	 */
-	/**
-	 * Voices — assets/songs/<song>/song/Voices.ogg
-	 * postfix / meta suffixes already include or omit "-":
+	 * Voices — assets/songs/<song>/audio/Voices.ogg
+	 * postfix / metadata suffixes:
 	 *   vocalPlayerSuffix "-bf" → Voices-bf.ogg
 	 *   vocalsSuffix "-erect" → Voices-erect.ogg
-	 * Call sites may pass "Player"/"Opponent"/"bf"; meta suffixes preferred when set.
+	 * Call sites may pass "Player"/"Opponent"/"bf"; metadata suffixes preferred when set.
+	 * Fallbacks: song/Voices*.ogg, Voices*.ogg
 	 */
 	static public function voices(song:String, postfix:String = null, ?modsAllowed:Bool = true):Sound
 	{
@@ -480,6 +492,9 @@ class Paths
 
 		for (suf in trySuffixes)
 		{
+			var audioNested:String = key + '/audio/Voices' + suf;
+			if (soundAssetExists(audioNested, library, modsAllowed))
+				return returnSound(audioNested, library, modsAllowed, false);
 			var nested:String = key + '/song/Voices' + suf;
 			if (soundAssetExists(nested, library, modsAllowed))
 				return returnSound(nested, library, modsAllowed, false);
@@ -488,6 +503,9 @@ class Paths
 				return returnSound(legacy, library, modsAllowed, false);
 		}
 
+		var audioPlain:String = key + '/audio/Voices';
+		if (soundAssetExists(audioPlain, library, modsAllowed))
+			return returnSound(audioPlain, library, modsAllowed, false);
 		var plain:String = key + '/song/Voices';
 		if (soundAssetExists(plain, library, modsAllowed))
 			return returnSound(plain, library, modsAllowed, false);
@@ -1041,7 +1059,6 @@ class Paths
 					return;
 				}
 			}
-
 			for (i in 0...10)
 			{
 				var st:String = '$i';
@@ -1067,25 +1084,18 @@ class Paths
 					break;
 				}
 			}
-
 			if(!changedImage)
 			{
-				//trace('Changing folderOrImg to FlxGraphic');
 				changedImage = true;
 				folderOrImg = image(originalPath);
 			}
 
 			if(!changedAnimJson)
 			{
-				//trace('found Animation Json');
 				changedAnimJson = true;
 				animationJson = getTextFromFile('images/$originalPath/Animation.json');
 			}
 		}
-
-		//trace(folderOrImg);
-		//trace(spriteJson);
-		//trace(animationJson);
 		spr.loadAtlasEx(folderOrImg, spriteJson, animationJson);
 	}
 	#end
