@@ -1,12 +1,12 @@
 package funkin.utils.windows;
 
+import funkin.Preferences;
+import funkin.play.components.Highscore;
+import funkin.states.TitleMenuState;
 import funkin.utils.Native;
-import funkin.utils.windows.DebugDisplay as FPSCounter;
 import funkin.utils.CoolUtil;
 import funkin.utils.Controls;
-import funkin.data.Preferences;
-import funkin.play.Highscore;
-import funkin.states.TitleMenuState;
+import funkin.utils.windows.DebugDisplay as FPSCounter;
 
 #if desktop
 import funkin.utils.windows.ALSoftConfig;
@@ -14,10 +14,6 @@ import funkin.utils.windows.ALSoftConfig;
 
 #if MODS_ALLOWED
 import funkin.modding.Mods;
-#end
-
-#if android
-import android.content.Context;
 #end
 
 import flixel.graphics.FlxGraphic;
@@ -54,14 +50,13 @@ import sys.io.File;
 #end
 
 #if DISCORD_ALLOWED
-import funkin.utils.api.DiscordAPI as DiscordClient;
+import funkin.utils.api.DiscordAPI.DiscordClient;
 #end
 
 #if ACHIEVEMENTS_ALLOWED
-import funkin.play.Achievements;
+import funkin.states.achievements.data.Achievements;
 #end
 
-// NATIVE API STUFF, YOU CAN IGNORE THIS AND SCROLL //
 #if (linux && !debug)
 @:cppInclude('./external/gamemode_client.h')
 @:cppFileCode('#define GAMEMODE_AUTO')
@@ -77,8 +72,8 @@ class Main extends Sprite
 		skipSplash: true, // if the default flixel splash screen should be skipped
 		startFullscreen: false // if the game should start at fullscreen mode
 	};
-	public static var fpsVar:FPSCounter;
 
+	public static var fpsVar:FPSCounter;
 	public static function main():Void
 	{
 		Lib.current.addChild(new Main());
@@ -90,10 +85,9 @@ class Main extends Sprite
 		#if (cpp && windows)
 		try Native.fixScaling() catch (e:Dynamic) {}
 		#end
-
-		// Credits to MAJigsaw77 (he's the og author for this code)
+	
 		#if android
-		Sys.setCwd(Path.addTrailingSlash(Context.getExternalFilesDir()));
+		Sys.setCwd(Path.addTrailingSlash(lime.system.System.applicationStorageDirectory));
 		#elseif ios
 		Sys.setCwd(lime.system.System.applicationStorageDirectory);
 		#end
@@ -198,9 +192,9 @@ class Main extends Sprite
 		Lib.current.stage.scaleMode = StageScaleMode.NO_SCALE;
 		if (fpsVar != null && Preferences.data != null)
 		{
-			fpsVar.visible = (Preferences.data.fpsDisplay != 'Disabled');
-			fpsVar.updateBackgroundAlpha(Preferences.data.debugDisplayBG);
-			fpsVar.updateDebugType(Preferences.data.fpsDisplay);
+			fpsVar.visible = (Preferences.data.FPSDisplay != 'Disabled');
+			fpsVar.updateBackgroundAlpha(Preferences.data.FPSOpacity);
+			fpsVar.updateDebugType(Preferences.data.FPSDisplay);
 		}
 		#end
 
