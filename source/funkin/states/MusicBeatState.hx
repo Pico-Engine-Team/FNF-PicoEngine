@@ -1,7 +1,7 @@
 package funkin.states;
 
 import funkin.utils.engines.psych.PsychCamera;
-import funkin.stages.BaseStage;
+import funkin.states.stages.components.BaseStage;
 import flixel.FlxState;
 
 class MusicBeatState extends FlxState

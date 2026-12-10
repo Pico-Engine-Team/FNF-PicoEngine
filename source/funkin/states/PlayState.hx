@@ -1,11 +1,12 @@
 package funkin.states;
 
 import funkin.play.Song;
-import funkin.play.SongMeta;
-import funkin.play.Rating;
-import funkin.play.Highscore;
-import funkin.play.Rank;
-import funkin.stages.StageData;
+import funkin.play.components.SongMeta;
+import funkin.play.data.Rating;
+import funkin.play.components.Highscore;
+import funkin.play.data.Difficulty;
+import funkin.play.data.Rank;
+import funkin.states.stages.StageData;
 
 import funkin.data.WeekData;
 import funkin.data.objects.Bar;
@@ -31,8 +32,7 @@ import funkin.states.editors.data.CharacterEditorState;
 import funkin.states.menus.MainMenuState;
 import funkin.states.menus.data.FreeplayMenuState;
 
-import funkin.stages.objects.*;
-import funkin.stages.data.levels.*;
+import funkin.states.stages.components.objects.*;
 
 import funkin.utils.engines.pico.EnginePerformance;
 import funkin.utils.engines.pico.AntiPiracy;
@@ -41,9 +41,21 @@ import lucas.vslice.stages.StagesVslice;
 
 import haxe.Json;
 import flixel.FlxSprite;
+import flixel.util.FlxDestroyUtil;
 import lime.utils.Assets;
 import openfl.utils.Assets as OpenFlAssets;
 import openfl.events.KeyboardEvent;
+
+#if (mobile || TOUCH_CONTROLS_ALLOWED)
+import lucas.mobile.backend.MobileData;
+import lucas.mobile.backend.MobileData.ExtraActions;
+import lucas.mobile.input.MobileInputID;
+import lucas.mobile.objects.Hitbox;
+import lucas.mobile.objects.TouchPad;
+import lucas.mobile.objects.TouchButton;
+import lucas.mobile.objects.MobileControls;
+#end
+
 
 #if !flash
 import openfl.filters.ShaderFilter;
@@ -80,6 +92,7 @@ class PlayState extends MusicBeatState
 	#if HSCRIPT_ALLOWED
 	public var hscriptArray:Array<FunkinHSProgramming> = [];
 	#end
+
 	var modchartXmls:Array<Xml> = [];
 	var modchartXmlPaths:Array<String> = [];
 
@@ -502,7 +515,14 @@ class PlayState extends MusicBeatState
 
 	public var gfSpeed:Int = 1;
 	public var health(default, set):Float = 1;
-	public var combo:Int = 0;
+	public var comboJudgement:Int = 0;
+	// MaxCombo.lua (native, Preferences.data.maxComboAppear)
+	public var maxComboJudgement:Int = 0;
+	public var totalNotesHit:Int = 0;
+	public var totalChartNotes:Int = 0;
+	var comboHudText:FlxText;
+	var hitsHudText:FlxText;
+	var missHudText:FlxText;
 
 	public var healthBar:Bar;
 	public var timeBar:Bar;
@@ -594,6 +614,16 @@ class PlayState extends MusicBeatState
 
 	// Less laggy controls
 	private var keysArray:Array<String>;
+
+	#if (mobile || TOUCH_CONTROLS_ALLOWED)
+	/** P-Slice style mobile controls (hitbox / touch pad). */
+	public var mobileControls:MobileControls;
+	public var hitbox:Hitbox;
+	public var touchPad:TouchPad;
+	public var luaTouchPad:TouchPad;
+	public var camControls:FlxCamera;
+	public var tpadCam:FlxCamera;
+	#end
 	public var songName:String;
 
 	// Callbacks for stages
@@ -773,7 +803,6 @@ class PlayState extends MusicBeatState
 			var stageSongName:String = Song.loadedSongName != null ? Song.loadedSongName : SONG.song;
 			SONG.stage = StageData.vanillaSongStage(Paths.formatToSongPath(stageSongName));
 		}
-
 		curStage = SONG.stage;
 		if(curStage == 'philly_remix' || curStage == 'philly-remix')
 		{
@@ -890,6 +919,7 @@ class PlayState extends MusicBeatState
 			for (scriptSongName in getSongIdVariationCandidates(songName, SONG, storyDifficulty))
 				startModchartNamed('scripts/songs/$scriptSongName/modchart');
 		}
+
 		#end
 			
 		var camPos:FlxPoint = FlxPoint.get(girlfriendCameraOffset[0], girlfriendCameraOffset[1]);
@@ -945,6 +975,9 @@ class PlayState extends MusicBeatState
 		timeBar.screenCenter(X);
 		timeBar.alpha = 0;
 		timeBar.visible = showTime;
+		// TimeBarColor.lua (native, Preferences.data.addTimeBarColor): opponent color, black background
+		if(Preferences.data.addTimeBarColor && dad != null && dad.healthColorArray != null && dad.healthColorArray.length > 2)
+			timeBar.setColors(FlxColor.fromRGB(dad.healthColorArray[0], dad.healthColorArray[1], dad.healthColorArray[2]), FlxColor.BLACK);
 		uiGroup.add(timeBar);
 		uiGroup.add(timeTxt);
 		noteGroup.add(strumLineNotes);
@@ -979,7 +1012,7 @@ class PlayState extends MusicBeatState
 
 		healthBar = new Bar(0, FlxG.height * (!Preferences.data.downScroll ? 0.89 : 0.11), 'ui/healthBar', function() return health, 0, 2);
 		healthBar.screenCenter(X);
-		healthBar.leftToRight = opponentMode; // flip fill when playing as opponent
+		healthBar.leftToRight = false; // icons stay normal; in Opponent Mode hitting notes lowers health, which grows iconP2's side
 		healthBar.scrollFactor.set();
 		healthBar.visible = !Preferences.data.hideHud;
 		healthBar.alpha = Preferences.data.healthBarAlpha;
@@ -1004,6 +1037,23 @@ class PlayState extends MusicBeatState
 		scoreTxt.borderSize = 1.25;
 		scoreTxt.visible = !Preferences.data.hideHud && !showPlayModeText();
 		uiGroup.add(scoreTxt);
+
+		if(Preferences.data.maxComboAppear)
+		{
+			comboHudText = new FlxText(-8, 259, 280, 'Combo: 0 (Max: 0)', 20);
+			comboHudText.setFormat(Paths.font('vcr.ttf'), 20, 0xFFFFF700, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			comboHudText.scrollFactor.set();
+			uiGroup.add(comboHudText);
+			hitsHudText = new FlxText(-8, 289, 280, 'Total Notes Hits: 0 / 0', 20);
+			hitsHudText.setFormat(Paths.font('vcr.ttf'), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			hitsHudText.scrollFactor.set();
+			uiGroup.add(hitsHudText);
+			missHudText = new FlxText(-8, 319, 280, 'Misses: 0', 20);
+			missHudText.setFormat(Paths.font('vcr.ttf'), 20, 0xFF36EAF7, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			missHudText.scrollFactor.set();
+			missHudText.alpha = 0.8;
+			uiGroup.add(missHudText);
+		}
 
 		botplayTxt = new FlxText(400, healthBar.y + 50, FlxG.width - 800, getPlayModeDisplayText(), 32);
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.GREEN);
@@ -1088,6 +1138,26 @@ class PlayState extends MusicBeatState
 		var splash:NoteSplash = new NoteSplash();
 		grpNoteSplashes.add(splash);
 		splash.alpha = 0.000001; //cant make it invisible or it won't allow precaching
+
+
+		#if (mobile || TOUCH_CONTROLS_ALLOWED)
+		try {
+			MobileData.init();
+			// Hitbox (note lanes) — same flow as P-Slice addHitbox()
+			addMobileHitbox(false);
+			if (hitbox != null)
+			{
+				hitbox.visible = true;
+				hitbox.onButtonDown.add(onHintPress);
+				hitbox.onButtonUp.add(onHintRelease);
+			}
+			// Optional pause button touch pad (P-Slice: addTouchPad('NONE','P'))
+			addMobileTouchPad('NONE', 'P');
+			addMobileTouchPadCamera(false);
+		} catch(e:Dynamic) {
+			trace('[PlayState] Mobile controls init failed: ' + e);
+		}
+		#end
 
 		super.create();
 		Paths.clearUnusedMemory();
@@ -2074,57 +2144,86 @@ class PlayState extends MusicBeatState
 
 	public dynamic function updateScoreText()
 	{
-		// Score: 2,000 | Misses: 0 | Accuracy: 100%   OR   Rank: P+
+		// MaxCombo on:  Score: 0 | Accuracy: ? | Rank: N/A (Misses shown in MaxCombo HUD)
+		// MaxCombo off: Score: 0 | Misses: 0 | Accuracy: ? | Rank: N/A
+		//                 Score: 1,900 | Misses: 2 | Accuracy: 98.50% | Rank: P+
+		// Accuracy only:  Score | Misses | Accuracy
+		// Rank only:      Score | Misses | Rank
+		//
+		// Accuracy % uses Psych Engine floorDecimal(ratingPercent * 100, 2)
 		var hideMissesOnScore:Bool = false;
 		try
 		{
-			hideMissesOnScore = Reflect.field(Preferences.data, 'comboEnabled') == true;
+			hideMissesOnScore = Preferences.data.maxComboAppear;
 		}
 		catch(e:Dynamic)
 		{
 			hideMissesOnScore = false;
 		}
 
-		var style:String = 'Accuracy';
+		var style:String = resolveAccuracyStyle();
+		var scoreStr:String = formatSongScore(songScore);
+
+		var hasPlayed:Bool = (totalPlayed != 0);
+		var acc:Float = hasPlayed ? ratingPercent : 0;
+
+		// Psych: CoolUtil.floorDecimal(ratingPercent * 100, 2) → e.g. 98.50
+		var accuracyLabel:String;
+		var rankLabel:String;
+		if (!hasPlayed)
+		{
+			accuracyLabel = 'Accuracy: ?';
+			rankLabel = 'Rank: N/A';
+		}
+		else
+		{
+			var percent:Float = CoolUtil.floorDecimal(acc * 100, 2);
+			accuracyLabel = 'Accuracy: ' + percent + '%';
+			var rankStr:String = Rank.getRank(acc, songMisses);
+			if (rankStr == null || rankStr.length < 1) rankStr = 'N/A';
+			rankLabel = 'Rank: ' + rankStr;
+		}
+
+		var parts:Array<String> = ['Score: ' + scoreStr];
+		if (!instakillOnMiss && !hideMissesOnScore)
+			parts.push('Misses: ' + songMisses);
+
+		if(hideMissesOnScore)
+		{
+			// MaxCombo HUD already shows Misses: Score | Accuracy | Rank
+			parts.push(accuracyLabel);
+			parts.push(rankLabel);
+		}
+		else switch (style)
+		{
+			case 'Rank':
+				parts.push(rankLabel);
+			case 'Accuracy':
+				parts.push(accuracyLabel);
+			default: // Both
+				parts.push(accuracyLabel);
+				parts.push(rankLabel);
+		}
+		scoreTxt.text = parts.join(' | ');
+	}
+
+	/** changeAccuracy / ScoreTextAccuracy → Both | Accuracy | Rank */
+	function resolveAccuracyStyle():String
+	{
 		try
 		{
-			var raw:Dynamic = Reflect.field(Preferences.data, 'ScoreTextAccuracy');
+			var raw:Dynamic = Reflect.field(Preferences.data, 'changeAccuracy');
+			if(raw == null) raw = Reflect.field(Preferences.data, 'ScoreTextAccuracy');
 			if(raw != null)
 			{
 				var s:String = Std.string(raw).trim().toLowerCase();
-				if(s == 'rank') style = 'Rank';
-				else style = 'Accuracy';
+				if(s == 'rank') return 'Rank';
+				if(s == 'accuracy') return 'Accuracy';
+				if(s == 'both') return 'Both';
 			}
 		}
 		catch(e:Dynamic) {}
-
-		var scoreStr:String = formatSongScore(songScore);
-		var acc:Float = (totalPlayed != 0) ? ratingPercent : 0;
-		var accLabel:String;
-		if(style == 'Rank')
-		{
-			var rank:String = Rank.getRank(acc, songMisses);
-			accLabel = 'Rank: ' + rank;
-		}
-		else
-		{
-			// Accuracy: 100% (whole number when possible)
-			var pct:Float = Math.max(0, Math.min(1, acc)) * 100;
-			var accStr:String;
-			if(Math.abs(pct - Math.round(pct)) < 0.05)
-				accStr = Std.string(Math.round(pct));
-			else
-				accStr = Rank.formatAccuracy(acc, 1);
-			accLabel = 'Accuracy: ' + accStr + '%';
-		}
-
-		var tempScore:String;
-		if(!instakillOnMiss && !hideMissesOnScore)
-			tempScore = 'Score: ' + scoreStr + ' | Misses: ' + songMisses + ' | ' + accLabel;
-		else
-			tempScore = 'Score: ' + scoreStr + ' | ' + accLabel;
-
-		scoreTxt.text = tempScore;
+		return 'Both';
 	}
 
 	/** Formats score with thousands separators: 1900 → "1,900" */
@@ -2311,7 +2410,12 @@ class PlayState extends MusicBeatState
 
 		#if DISCORD_ALLOWED
 		// Updating Discord Rich Presence (with Time Left)
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsText, Song.getDisplayName(SONG, SONG.song) + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength);
+		if(autoUpdateRPC) {
+			var songDisplay:String = Song.getDisplayName(SONG, SONG.song);
+			var iconKey:String = (iconP2 != null) ? iconP2.getCharacter() : null;
+			var stateLine:String = DiscordClient.formatSongState(songDisplay, storyDifficultyText, songScore, songMisses, ratingPercent, ratingName);
+			DiscordClient.changePresence(detailsText, stateLine, iconKey, true, songLength);
+		}
 		#end
 		setOnScripts('songLength', songLength);
 		callOnScripts('onSongStart');
@@ -2478,7 +2582,7 @@ class PlayState extends MusicBeatState
 
 				var swagNote:Note = new Note(spawnTime, noteColumn, oldNote);
 				var isAlt: Bool = section.altAnim && !gottaHitNote;
-				swagNote.gfNote = (section.gfSection && gottaHitNote == section.mustHitSection);
+				swagNote.gfNote = false; // GF camera is separate from GF notes/anims
 				swagNote.animSuffix = isAlt ? "-Alt" : "";
 				swagNote.mustPress = gottaHitNote;
 				swagNote.extraStrumIndex = extraIdx;
@@ -2570,6 +2674,14 @@ class PlayState extends MusicBeatState
 		}
 
 		unspawnNotes.sort(sortByTime);
+		totalChartNotes = 0;
+		for (n in unspawnNotes)
+		{
+			if(!n.isSustainNote) totalChartNotes++;
+			// NoteEffects.lua (native, characterNoHoldAnimation): sustains don't restart sing anim
+			else if(Preferences.data.characterNoHoldAnimation) n.noAnimation = true;
+		}
+		updateMaxComboHud();
 		generatedMusic = true;
 	}
 
@@ -2654,7 +2766,9 @@ class PlayState extends MusicBeatState
 		eventNotes.push(subEvent);
 		eventPushed(subEvent);
 		callOnScripts('onModChartPushed', [subEvent.event, subEvent.value1 != null ? subEvent.value1 : '', subEvent.value2 != null ? subEvent.value2 : '', subEvent.strumTime]);
+		#if HSCRIPT_ALLOWED
 		callOnModchartXmlPushed(subEvent);
+		#end
 		callOnScripts('onEventPushed', [subEvent.event, subEvent.value1 != null ? subEvent.value1 : '', subEvent.value2 != null ? subEvent.value2 : '', subEvent.strumTime]);
 	}
 
@@ -2700,6 +2814,15 @@ class PlayState extends MusicBeatState
 
 			strumLineNotes.add(babyArrow);
 			babyArrow.playerPosition();
+			if (opponentMode && Preferences.data.middleScroll)
+			{
+				// Like Codename Engine's centered fields: strumlines keep their sides,
+				// only the controlled side (dad) is centered and the CPU side splits.
+				// Without Middle Scroll, notes stay on their original sides.
+				babyArrow.x += (player == 0) ? 330 : -330;
+				if (i > 1)
+					babyArrow.x += (player == 0) ? -(FlxG.width / 2 + 25) : (FlxG.width / 2 + 25);
+			}
 		}
 	}
 
@@ -2948,7 +3071,10 @@ class PlayState extends MusicBeatState
 		super.onFocusLost();
 		if (!paused && health > 0 && autoUpdateRPC)
 		{
-			DiscordClient.changePresence(detailsPausedText, Song.getDisplayName(SONG, SONG.song) + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			var songDisplay:String = Song.getDisplayName(SONG, SONG.song);
+			var iconKey:String = (iconP2 != null) ? iconP2.getCharacter() : null;
+			var stateLine:String = DiscordClient.formatSongState(songDisplay, storyDifficultyText, songScore, songMisses, ratingPercent, ratingName);
+			DiscordClient.changePresence(detailsPausedText, stateLine, iconKey);
 		}
 	}
 	#end
@@ -2960,10 +3086,16 @@ class PlayState extends MusicBeatState
 		#if DISCORD_ALLOWED
 		if(!autoUpdateRPC) return;
 
+		var songDisplay:String = Song.getDisplayName(SONG, SONG.song);
+		var iconKey:String = (iconP2 != null) ? iconP2.getCharacter() : null;
+		var rankStr:String = (ratingName != null && ratingName.length > 0) ? ratingName : '?';
+		var acc:Float = ratingPercent;
+		var stateLine:String = DiscordClient.formatSongState(songDisplay, storyDifficultyText, songScore, songMisses, acc, rankStr);
+
 		if (showTime)
-			DiscordClient.changePresence(detailsText, Song.getDisplayName(SONG, SONG.song) + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength - Conductor.songPosition - Preferences.data.noteOffset);
+			DiscordClient.changePresence(detailsText, stateLine, iconKey, true, songLength - Conductor.songPosition - Preferences.data.noteOffset);
 		else
-			DiscordClient.changePresence(detailsText, Song.getDisplayName(SONG, SONG.song) + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			DiscordClient.changePresence(detailsText, stateLine, iconKey);
 		#end
 	}
 
@@ -3025,7 +3157,7 @@ class PlayState extends MusicBeatState
 			botplayTxt.alpha = 1 - Math.sin((Math.PI * botplaySine) / 180);
 		}
 
-		if (controls.PAUSE && startedCountdown && canPause)
+		if ((controls.PAUSE#if (mobile || TOUCH_CONTROLS_ALLOWED) || (touchPad != null && touchPad.buttonP != null && touchPad.buttonP.justPressed) || (hitbox != null && hitbox.buttonExtra != null && hitbox.buttonExtra.justPressed)#end#if android || FlxG.android.justReleased.BACK#end) && startedCountdown && canPause)
 		{
 			var ret:Dynamic = callOnScripts('onPause', null, true);
 			if(ret != LuaUtils.Function_Stop) {
@@ -3090,19 +3222,20 @@ class PlayState extends MusicBeatState
 
 			switch(barType)
 			{
-				case 'Song Name':
-					timeTxt.text = Song.getDisplayName(SONG, SONG.song);
 				case 'Default':
-					// Current Combined style: 0:04 / 2:19 (elapsed / total)
+					// Engine default: elapsed / total  →  0:04 / 2:19
 					timeTxt.text = FlxStringUtil.formatTime(elapsedSec, false) + ' / ' + FlxStringUtil.formatTime(totalSec, false);
 				case 'Combined':
-					// Classic: elapsed | time left (Time Elapsed + Time Left)
-					timeTxt.text = FlxStringUtil.formatTime(elapsedSec, false) + ' | ' + FlxStringUtil.formatTime(leftSec, false);
+					// Song Name + (Time Elapsed)  →  Lit Up (0:04)
+					var songTitle:String = Song.getDisplayName(SONG, SONG.song);
+					timeTxt.text = songTitle + ' (' + FlxStringUtil.formatTime(elapsedSec, false) + ')';
 				case 'Percentage':
 					var percent:Int = Math.floor(FlxMath.bound(songPercent, 0, 1) * 100);
 					timeTxt.text = percent + '%';
+				case 'Song Name': // legacy
+					timeTxt.text = Song.getDisplayName(SONG, SONG.song);
 				default:
-					timeTxt.text = FlxStringUtil.formatTime(leftSec, false);
+					timeTxt.text = FlxStringUtil.formatTime(elapsedSec, false) + ' / ' + FlxStringUtil.formatTime(totalSec, false);
 			}
 		}
 
@@ -3122,7 +3255,7 @@ class PlayState extends MusicBeatState
 		// RESET = Quick Game Over Screen
 		if (!Preferences.data.noReset && controls.RESET && canReset && !inCutscene && startedCountdown && !endingSong)
 		{
-			health = 0;
+			health = playsAsBF() ? 0 : ((healthBar != null && healthBar.bounds != null && healthBar.bounds.max != null) ? healthBar.bounds.max : 2);
 			trace("RESET = True");
 		}
 		doDeathCheck();
@@ -3301,7 +3434,12 @@ class PlayState extends MusicBeatState
 		openSubState(new PauseMenuState());
 
 		#if DISCORD_ALLOWED
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsPausedText, Song.getDisplayName(SONG, SONG.song) + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+		if(autoUpdateRPC) {
+			var songDisplay:String = Song.getDisplayName(SONG, SONG.song);
+			var iconKey:String = (iconP2 != null) ? iconP2.getCharacter() : null;
+			var stateLine:String = DiscordClient.formatSongState(songDisplay, storyDifficultyText, songScore, songMisses, ratingPercent, ratingName);
+			DiscordClient.changePresence(detailsPausedText, stateLine, iconKey);
+		}
 		#end
 	}
 
@@ -3513,7 +3651,12 @@ class PlayState extends MusicBeatState
 
 				#if DISCORD_ALLOWED
 				// Game Over doesn't get his its variable because it's only used here
-				if(autoUpdateRPC) DiscordClient.changePresence("Game Over - " + detailsText, Song.getDisplayName(SONG, SONG.song) + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+				if(autoUpdateRPC) {
+					var songDisplay:String = Song.getDisplayName(SONG, SONG.song);
+					var iconKey:String = (iconP2 != null) ? iconP2.getCharacter() : null;
+					var stateLine:String = DiscordClient.formatSongState(songDisplay, storyDifficultyText, songScore, songMisses, ratingPercent, ratingName);
+					DiscordClient.changePresence("Game Over - " + detailsText, stateLine, iconKey);
+				}
 				#end
 				isDead = true;
 				return true;
@@ -3969,20 +4112,31 @@ class PlayState extends MusicBeatState
 		trace('[PlayState] Change Rating Skin → dir=' + ratingSkinDirectory + ' suffix=' + ratingSkinSuffix);
 	}
 
-		public function moveCameraSection(?sec:Null<Int>):Void {
+	public function moveCameraSection(?sec:Null<Int>):Void {
 		if(sec == null) sec = curSection;
 		if(sec < 0) sec = 0;
 
 		if(SONG.notes[sec] == null) return;
 
-		if (gf != null && SONG.notes[sec].gfSection)
+		var section = SONG.notes[sec];
+		var focus:String = 'player';
+		try focus = Song.resolveSectionCamFocus(section) catch(e:Dynamic)
 		{
+			// Fallback without Song helper
+			if(section.gfCam == true || section.gfSection == true) focus = 'gf';
+			else if(section.opponentCam == true || section.mustHitSection != true) focus = 'opponent';
+			else focus = 'player';
+		}
+
+		if(focus == 'gf' && gf != null)
+		{
+			// GF camera only — position, no GF note/anim forcing
 			moveCameraToGirlfriend();
 			callOnScripts('onMoveCamera', ['gf']);
 			return;
 		}
 
-		var isDad:Bool = (SONG.notes[sec].mustHitSection != true);
+		var isDad:Bool = (focus == 'opponent');
 		moveCamera(isDad);
 		if (isDad)
 			callOnScripts('onMoveCamera', ['dad']);
@@ -4094,7 +4248,7 @@ class PlayState extends MusicBeatState
 		#if ACHIEVEMENTS_ALLOWED
 		var beatsWeeks:String = WeekData.getWeekFileName() + '-beat';
 		var weekNoMiss:String = WeekData.getWeekFileName() + '_nomiss';
-		checkForAchievement([beatsWeeks, weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie' #if BASE_GAME_FILES, 'debugger' #end]);
+		checkForAchievement([beatsWeeks, weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie', 'pico_opponent_mode' #if BASE_GAME_FILES, 'debugger' #end]);
 		#end
 
 		var ret:Dynamic = callOnScripts('onEndSong', null, true);
@@ -4254,13 +4408,14 @@ class PlayState extends MusicBeatState
 
 	function comboCameraNormalized():String
 	{
-		var comboCam:String = Std.string(Preferences.data.comboCam).toLowerCase().trim();
-		// New labels
-		if(comboCam == 'combo game' || comboCam == 'camgame' || comboCam == 'game')
+		// New: Preferences.positonsCombo (Disabled | Hud | Game)
+		var raw:Dynamic = null;
+		try { raw = Reflect.field(Preferences.data, 'positonsCombo'); } catch(e:Dynamic) {}
+		var key:String = raw != null ? Std.string(raw).toLowerCase().trim() : 'hud';
+		if(key == 'game' || key == 'combo game' || key == 'camgame' || key == 'camgame')
 			return 'game';
-		if(comboCam == 'disabled' || comboCam == 'none' || comboCam == 'off')
+		if(key == 'disabled' || key == 'none' || key == 'off')
 			return 'disabled';
-		// Combo HUD + legacy
 		return 'hud';
 	}
 
@@ -4282,12 +4437,12 @@ class PlayState extends MusicBeatState
 		comboGroup.cameras = [comboCameraUsesGame() ? camGame : camHUD];
 	}
 
-	private function popUpScore(note:Note = null):Void
+	private function numberScore(note:Note = null):Void
 	{
 		var noteDiff:Float = Math.abs(note.strumTime - Conductor.songPosition + Preferences.data.ratingOffset);
 		getPlayerVocals().volume = 1;
 
-		// Still score/rate when combo camera is Disabled — only hide visuals later
+		// Still score/rate when comboJudgement camera is Disabled — only hide visuals later
 		var hideComboVisuals:Bool = comboCameraDisabled();
 
 		if (!Preferences.data.comboStacking && comboGroup.members.length > 0)
@@ -4377,7 +4532,7 @@ class PlayState extends MusicBeatState
 			comboSpr.y = rating.y + 80;
 		}
 
-		// Scale do combo/rating vem do noteStyle (allowPixel define fallback pixel)
+		// Scale do comboJudgement/rating vem do noteStyle (allowPixel define fallback pixel)
 		var popupScale:Float = !Note.noteStyleUsesPixel() ? 0.7 : daPixelZoom * 0.85;
 		rating.setGraphicSize(Std.int(rating.width * noteStyleUiScale(ratingUiAsset, popupScale)));
 		comboSpr.setGraphicSize(Std.int(comboSpr.width * noteStyleUiScale('combo', popupScale)));
@@ -4390,7 +4545,7 @@ class PlayState extends MusicBeatState
 		if (showCombo)
 			comboGroup.add(comboSpr);
 
-		var separatedScore:String = Std.string(combo).lpad('0', 3);
+		var separatedScore:String = Std.string(comboJudgement).lpad('0', 3);
 		for (i in 0...separatedScore.length)
 		{
 			var digit:Int = Std.parseInt(separatedScore.charAt(i));
@@ -4422,7 +4577,7 @@ class PlayState extends MusicBeatState
 			numScore.visible = !Preferences.data.hideHud && !hideComboVisuals;
 			numScore.antialiasing = noteStyleUiAntialias(numberUiAsset);
 
-			//if (combo >= 10 || combo == 0)
+			//if (comboJudgement >= 10 || comboJudgement == 0)
 			if(showComboNum)
 				comboGroup.add(numScore);
 
@@ -4596,6 +4751,26 @@ class PlayState extends MusicBeatState
 			releaseArray.push(controls.justReleased(key));
 		}
 
+		#if (mobile || TOUCH_CONTROLS_ALLOWED)
+		// Merge hitbox / mobile note lanes into hold/press/release (order: L D U R)
+		if (hitbox != null)
+		{
+			var mobileBtns = [hitbox.buttonLeft, hitbox.buttonDown, hitbox.buttonUp, hitbox.buttonRight];
+			for (i in 0...4)
+			{
+				var b = mobileBtns[i];
+				if (b == null) continue;
+				if (b.pressed) holdArray[i] = true;
+				if (b.justPressed) pressArray[i] = true;
+				if (b.justReleased) releaseArray[i] = true;
+			}
+		}
+		else if (mobileControls != null && mobileControls.hitbox != null)
+		{
+			mobileControls.hitbox.applyToNoteInput(holdArray, pressArray, releaseArray);
+		}
+		#end
+
 		// TO DO: Find a better way to handle controller inputs, this should work for now
 		if(controls.controllerMode && pressArray.contains(true))
 			for (i in 0...pressArray.length)
@@ -4711,18 +4886,19 @@ class PlayState extends MusicBeatState
 			doDeathCheck(true);
 		}
 
-		var lastCombo:Int = combo;
-		combo = 0;
+		var lastCombo:Int = comboJudgement;
+		comboJudgement = 0;
 
 		subtractPlayerHealth(subtract * healthLoss);
 		songScore -= 10;
 		if(!endingSong) songMisses++;
+		updateMaxComboHud();
 		totalPlayed++;
 		RecalculateRating(true);
 
 		// play character anims
 		var char:Character = getPlayerCharacter();
-		if((note != null && note.gfNote) || (SONG.notes[curSection] != null && SONG.notes[curSection].gfSection)) char = gf;
+		if(note != null && note.gfNote) char = gf; // gfCam/gfSection = camera only, not GF anims
 
 		if(char != null && (note == null || !note.noMissAnimation) && char.hasMissAnimations)
 		{
@@ -4787,6 +4963,11 @@ class PlayState extends MusicBeatState
 		var result:Dynamic = callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 
+		if(note.isSustainNote && Preferences.data.characterNoHoldAnimation)
+		{
+			if(note.gfNote) { if(gf != null) gf.holdTimer = 0; }
+			else { var oc:Character = getOpponentCharacter(); if(oc != null) oc.holdTimer = -1; }
+		}
 		if (!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -4858,9 +5039,17 @@ class PlayState extends MusicBeatState
 
 			if (!note.isSustainNote)
 			{
-				combo++;
-				if(combo > 9999) combo = 9999;
-				popUpScore(note);
+				comboJudgement++;
+				if(comboJudgement > 9999) comboJudgement = 9999;
+				if(comboJudgement > maxComboJudgement) maxComboJudgement = comboJudgement;
+				totalNotesHit++;
+				updateMaxComboHud();
+				numberScore(note);
+			}
+			else if(Preferences.data.characterNoHoldAnimation)
+			{
+				if(note.gfNote) { if(gf != null) gf.holdTimer = 0; }
+				else { var pc:Character = getPlayerCharacter(); if(pc != null) pc.holdTimer = 0; }
 			}
 			var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
 			if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
@@ -4914,6 +5103,175 @@ class PlayState extends MusicBeatState
 		grpNoteSplashes.add(splash);
 	}
 
+	
+	#if (mobile || TOUCH_CONTROLS_ALLOWED)
+	/** P-Slice-style hitbox setup (camControls + Hitbox). */
+	public function addMobileHitbox(defaultDrawTarget:Bool = false):Void
+	{
+		if (hitbox != null) return;
+
+		var extraMode:ExtraActions = ExtraActions.NONE;
+		try {
+			if (MobileData.extraActions != null && Preferences.data != null && Reflect.hasField(Preferences.data, 'extraButtons'))
+				extraMode = MobileData.extraActions.get(Preferences.data.extraButtons);
+		} catch(e:Dynamic) {}
+
+		try {
+			hitbox = MobileData.setButtonsColors(new Hitbox(extraMode));
+		} catch(e:Dynamic) {
+			// Fallback ctor variants across P-Slice / lucas.mobile versions
+			try { hitbox = new Hitbox(extraMode); } catch(e2:Dynamic) {
+				try { hitbox = new Hitbox(); } catch(e3:Dynamic) {
+					trace('[PlayState] Hitbox create failed: ' + e3);
+					return;
+				}
+			}
+		}
+
+		camControls = new FlxCamera();
+		camControls.bgColor.alpha = 0;
+		FlxG.cameras.add(camControls, defaultDrawTarget);
+		hitbox.cameras = [camControls];
+		hitbox.visible = false;
+		add(hitbox);
+	}
+
+	public function removeMobileHitbox():Void
+	{
+		if (hitbox != null)
+		{
+			try {
+				hitbox.onButtonDown.remove(onHintPress);
+				hitbox.onButtonUp.remove(onHintRelease);
+			} catch(e:Dynamic) {}
+			remove(hitbox);
+			hitbox = FlxDestroyUtil.destroy(hitbox);
+			hitbox = null;
+		}
+		if (camControls != null)
+		{
+			FlxG.cameras.remove(camControls);
+			camControls = FlxDestroyUtil.destroy(camControls);
+			camControls = null;
+		}
+	}
+
+	public function addMobileTouchPad(DPad:String, Action:String):Void
+	{
+		if (touchPad != null) return;
+		try {
+			touchPad = new TouchPad(DPad, Action);
+			add(touchPad);
+		} catch(e:Dynamic) {
+			trace('[PlayState] TouchPad create failed: ' + e);
+			touchPad = null;
+		}
+	}
+
+	public function addMobileTouchPadCamera(defaultDrawTarget:Bool = false):Void
+	{
+		if (touchPad == null) return;
+		tpadCam = new FlxCamera();
+		tpadCam.bgColor.alpha = 0;
+		FlxG.cameras.add(tpadCam, defaultDrawTarget);
+		touchPad.cameras = [tpadCam];
+	}
+
+	public function removeMobileTouchPad():Void
+	{
+		if (touchPad != null)
+		{
+			remove(touchPad);
+			touchPad = FlxDestroyUtil.destroy(touchPad);
+			touchPad = null;
+		}
+		if (tpadCam != null)
+		{
+			FlxG.cameras.remove(tpadCam);
+			tpadCam = FlxDestroyUtil.destroy(tpadCam);
+			tpadCam = null;
+		}
+	}
+
+	/** Map hitbox button -> note key index (P-Slice onHintPress). */
+	private function onHintPress(button:TouchButton):Void
+	{
+		if (button == null || button.IDs == null || button.IDs.length < 1) return;
+		var buttonCode:Int = -1;
+		try {
+			var id0 = Std.string(button.IDs[0]);
+			if (id0.startsWith('HITBOX') && button.IDs.length > 1)
+				buttonCode = mobileInputIdToNoteIndex(button.IDs[1]);
+			else
+				buttonCode = mobileInputIdToNoteIndex(button.IDs[0]);
+		} catch(e:Dynamic) {}
+		if (buttonCode > -1)
+			keyPressed(buttonCode);
+		callOnScripts('onHintPress', [buttonCode]);
+	}
+
+	private function onHintRelease(button:TouchButton):Void
+	{
+		if (button == null || button.IDs == null || button.IDs.length < 1) return;
+		var buttonCode:Int = -1;
+		try {
+			var id0 = Std.string(button.IDs[0]);
+			if (id0.startsWith('HITBOX') && button.IDs.length > 1)
+				buttonCode = mobileInputIdToNoteIndex(button.IDs[1]);
+			else
+				buttonCode = mobileInputIdToNoteIndex(button.IDs[0]);
+		} catch(e:Dynamic) {}
+		if (buttonCode > -1)
+			keyReleased(buttonCode);
+		callOnScripts('onHintRelease', [buttonCode]);
+	}
+
+	function mobileInputIdToNoteIndex(id:Dynamic):Int
+	{
+		var s = Std.string(id).toUpperCase();
+		if (s.indexOf('LEFT') >= 0 || s.indexOf('NOTE_LEFT') >= 0) return 0;
+		if (s.indexOf('DOWN') >= 0 || s.indexOf('NOTE_DOWN') >= 0) return 1;
+		if (s.indexOf('UP') >= 0 || s.indexOf('NOTE_UP') >= 0) return 2;
+		if (s.indexOf('RIGHT') >= 0 || s.indexOf('NOTE_RIGHT') >= 0) return 3;
+		// numeric enums
+		try {
+			var n:Int = Std.int(id);
+			if (n >= 0 && n <= 3) return n;
+		} catch(e:Dynamic) {}
+		return -1;
+	}
+
+	// --- Lua TouchPad helpers (P-Slice) ---
+	public function makeLuaTouchPad(DPadMode:String, ActionMode:String):Void
+	{
+		if (luaTouchPad != null && members.contains(luaTouchPad)) return;
+		try {
+			luaTouchPad = new TouchPad(DPadMode, ActionMode);
+			if (Preferences.data != null && Reflect.hasField(Preferences.data, 'controlsAlpha'))
+				luaTouchPad.alpha = Preferences.data.controlsAlpha;
+		} catch(e:Dynamic) {
+			trace('[PlayState] makeLuaTouchPad failed: ' + e);
+		}
+	}
+
+	public function addLuaTouchPad():Void
+	{
+		if (luaTouchPad == null || members.contains(luaTouchPad)) return;
+		add(luaTouchPad);
+	}
+
+	public function removeLuaTouchPad():Void
+	{
+		if (luaTouchPad != null)
+		{
+			luaTouchPad.kill();
+			remove(luaTouchPad);
+			luaTouchPad = FlxDestroyUtil.destroy(luaTouchPad);
+			luaTouchPad = null;
+		}
+	}
+	#end
+
 	override function destroy() {
 		if (funkin.modding.scripting.psychlua.CustomSubstate.instance != null)
 		{
@@ -4964,6 +5322,12 @@ class PlayState extends MusicBeatState
 
 		NoteSplash.configs.clear();
 		try { EnginePerformance.onExitSong(); } catch(e:Dynamic) {}
+		
+		#if (mobile || TOUCH_CONTROLS_ALLOWED)
+		removeMobileHitbox();
+		removeMobileTouchPad();
+		removeLuaTouchPad();
+		#end
 		instance = null;
 		super.destroy();
 	}
@@ -5032,14 +5396,32 @@ class PlayState extends MusicBeatState
 		}
 	}
 
+	public function updateMaxComboHud():Void
+	{
+		if(!Preferences.data.maxComboAppear) return;
+		if(comboHudText != null) comboHudText.text = 'Combo: ' + comboJudgement + ' (Max: ' + maxComboJudgement + ')';
+		if(hitsHudText != null) hitsHudText.text = 'Total Notes Hits: ' + totalNotesHit + ' / ' + totalChartNotes;
+		if(missHudText != null)
+		{
+			missHudText.text = 'Misses: ' + songMisses;
+			missHudText.color = songMisses > 0 ? FlxColor.RED : 0xFF36EAF7;
+			missHudText.alpha = songMisses > 0 ? 1 : 0.8;
+		}
+	}
+
 	public function playerDance():Void
 	{
-		var playerCharacter:Character = getPlayerCharacter();
-		if(playerCharacter == null) return;
-
-		var anim:String = playerCharacter.getAnimationName();
-		if(playerCharacter.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * playerCharacter.singDuration && anim.startsWith('sing') && !anim.endsWith('miss'))
-			playerCharacter.dance();
+		// Controlled character, plus BF (CPU) in Opponent Mode: BF has isPlayer=true,
+		// so Character.update never auto-returns him to idle there.
+		var chars:Array<Character> = [getPlayerCharacter()];
+		if(!playsAsBF()) chars.push(getOpponentCharacter());
+		for (char in chars)
+		{
+			if(char == null) continue;
+			var anim:String = char.getAnimationName();
+			if(char.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * char.singDuration && anim.startsWith('sing') && !anim.endsWith('miss'))
+				char.dance();
+		}
 	}
 
 	override function sectionHit()
@@ -5062,10 +5444,20 @@ class PlayState extends MusicBeatState
 				setOnScripts('crochet', Conductor.crochet);
 				setOnScripts('stepCrochet', Conductor.stepCrochet);
 			}
-			setOnScripts('chartMustHitSection', SONG.notes[curSection].mustHitSection);
-			setOnScripts('mustHitSection', SONG.notes[curSection].mustHitSection == playsAsBF());
-			setOnScripts('altAnim', SONG.notes[curSection].altAnim);
-			setOnScripts('gfSection', SONG.notes[curSection].gfSection);
+			var sec = SONG.notes[curSection];
+			var camFocus:String = 'player';
+			try camFocus = Song.resolveSectionCamFocus(sec) catch(e:Dynamic) {
+				if(sec.gfCam == true || sec.gfSection == true) camFocus = 'gf';
+				else if(sec.opponentCam == true || sec.mustHitSection != true) camFocus = 'opponent';
+			}
+			setOnScripts('chartMustHitSection', sec.mustHitSection);
+			setOnScripts('mustHitSection', sec.mustHitSection == playsAsBF());
+			setOnScripts('altAnim', sec.altAnim);
+			setOnScripts('gfSection', sec.gfSection);
+			setOnScripts('playerCam', camFocus == 'player');
+			setOnScripts('opponentCam', camFocus == 'opponent');
+			setOnScripts('gfCam', camFocus == 'gf');
+			setOnScripts('cameraFocus', camFocus);
 		}
 		super.sectionHit();
 
@@ -5113,10 +5505,21 @@ class PlayState extends MusicBeatState
 	}
 
 	#if HSCRIPT_ALLOWED
+	function modchartsEnabled():Bool
+	{
+		// Preferences.modcharts (when present) + metadata useModCharts
+		try
+		{
+			var pref:Dynamic = Reflect.field(Preferences.data, 'modcharts');
+			if(pref == false) return false;
+		}
+		catch(e:Dynamic) {}
+		return true;
+	}
+
 	public function startModchartNamed(scriptBase:String)
 	{
-		if(!Preferences.data.modcharts) return;
-		if(SONG != null && SONG.useModcharts == false) return;
+		if(!modchartsEnabled()) return;
 
 		#if HSCRIPT_ALLOWED
 		startHScriptsNamed('$scriptBase.hx');
@@ -5127,8 +5530,7 @@ class PlayState extends MusicBeatState
 
 	public function startModchartXmlNamed(scriptFile:String):Bool
 	{
-		if(!Preferences.data.modcharts) return false;
-		if(SONG != null && SONG.useModcharts == false) return false;
+		if(!modchartsEnabled()) return false;
 
 		#if MODS_ALLOWED
 		var scriptToLoad:String = Paths.modFolders(scriptFile);
@@ -5159,8 +5561,7 @@ class PlayState extends MusicBeatState
 
 	function callOnModchartXmlPushed(event:EventNote)
 	{
-		if(!Preferences.data.modcharts) return;
-		if(SONG != null && SONG.useModcharts == false) return;
+		if(!modchartsEnabled()) return;
 		if(modchartXmls.length < 1) return;
 
 		for (xml in modchartXmls)
@@ -5482,7 +5883,8 @@ class PlayState extends MusicBeatState
 		setOnScripts('score', songScore);
 		setOnScripts('misses', songMisses);
 		setOnScripts('hits', songHits);
-		setOnScripts('combo', combo);
+		setOnScripts('combo', comboJudgement);
+		setOnScripts('comboJudgement', comboJudgement);
 
 		var ret:Dynamic = callOnScripts('onRecalculateRating', null, true);
 		if(ret != LuaUtils.Function_Stop)
@@ -5504,6 +5906,11 @@ class PlayState extends MusicBeatState
 		setOnScripts('totalPlayed', totalPlayed);
 		setOnScripts('totalNotesHit', totalNotesHit);
 		updateScore(badHit, scoreBop); // score will only update after rating is calculated, if it's a badHit, it shouldn't bounce
+		#if DISCORD_ALLOWED
+		// Keep Discord stats live (Vs Dave style: Score | Misses | Accuracy | Rank)
+		if (autoUpdateRPC && !paused && !isDead)
+			resetRPC(Conductor.songPosition > 0);
+		#end
 	}
 
 	#if ACHIEVEMENTS_ALLOWED
@@ -5547,6 +5954,9 @@ class PlayState extends MusicBeatState
 
 					case 'two_keys':
 						unlock = (!usedPractice && keysPressed.length <= 2);
+
+					case 'pico_opponent_mode':
+						unlock = (opponentMode && !usedPractice);
 
 					case 'toastie':
 						unlock = (!Preferences.data.cacheOnGPU && !Preferences.data.shaders && Preferences.isLowQuality && !Preferences.data.antialiasing);

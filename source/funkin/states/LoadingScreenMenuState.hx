@@ -1,8 +1,8 @@
 package funkin.states;
 
 import funkin.play.Song;
-import funkin.play.SongMeta;
-import funkin.stages.StageData;
+import funkin.play.components.SongMeta;
+import funkin.states.stages.StageData;
 
 import funkin.data.objects.CharactersData as Character;
 import funkin.data.objects.game.note.data.Note;
@@ -212,18 +212,18 @@ class LoadingScreenMenuState extends MusicBeatState
 		else
 		{
 			#if PSYCH_WATERMARKS // PSYCH LOADING SCREEN
-			var bg = new FlxSprite().loadGraphic(Paths.image('menus/backgrounds/menuDesat'));
+			var bg = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 			bg.antialiasing = Preferences.data.antialiasing;
 			bg.setGraphicSize(Std.int(FlxG.width));
 			bg.color = 0xFFD16FFF;
 			bg.updateHitbox();
 			addBehindBar(bg);
-		
+
 			loadingText = new FlxText(520, 600, 400, Language.getPhrase('now_loading', 'Loading A Song', ['...']), 32);
 			loadingText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, LEFT, OUTLINE_FAST, FlxColor.BLACK);
 			loadingText.borderSize = 2;
 			addBehindBar(loadingText);
-		
+
 			logoKey = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/loadingScreen_menu/loadingScreen-icon'));
 			logoKey.antialiasing = Preferences.data.antialiasing;
 			logoKey.scale.set(0.75, 0.75);

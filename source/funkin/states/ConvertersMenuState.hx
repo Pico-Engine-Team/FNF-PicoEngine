@@ -1,7 +1,8 @@
 package funkin.states;
 
 import funkin.play.Song;
-import funkin.stages.StageData;
+import funkin.play.data.Difficulty;
+import funkin.states.stages.StageData;
 import funkin.states.editors.components.VSlice;
 import funkin.states.editors.components.FileDialogHandler;
 import funkin.utils.engines.psych.PsychJsonPrinter;
@@ -12,11 +13,15 @@ import haxe.Exception;
 
 class ConvertersMenuState extends MusicBeatState
 {
+	public static var ConvertersMenuVersion:String = '0.1.1';
 	static inline var PAGE_MAIN:String = 'main';
 	static inline var PAGE_PSYCH:String = 'psych';
 	static inline var PAGE_NIGHTMAREVISION:String = 'nightmarevision';
 	static inline var PAGE_CODENAME:String = 'codename';
 	static inline var PAGE_VSLICE:String = 'vslice';
+	static inline var PAGE_OTHERS:String = 'others';
+	static inline var PAGE_GODOT:String = 'godot';
+	static inline var PAGE_FPS:String = 'fpsplus';
 
 	static inline var SOURCE_PSYCH:String = 'psych';
 	static inline var SOURCE_GODOT:String = 'godot';
@@ -26,9 +31,6 @@ class ConvertersMenuState extends MusicBeatState
 	static inline var SOURCE_FOREVER:String = 'forever';
 	static inline var STAGE_FILTER_ALL:Int = 3;
 
-	public static var ConvertersVersion:String = '0.1.0';
-
-	var bg:FlxSprite;
 	var title:FlxText;
 	var description:FlxText;
 	var statusText:FlxText;
@@ -42,10 +44,9 @@ class ConvertersMenuState extends MusicBeatState
 	override function create()
 	{
 		super.create();
-		FlxG.camera.bgColor = FlxColor.BLACK;
-		bg = new FlxSprite().loadGraphic(Paths.image('menus/backgrounds/menuDesat'));
+		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.scrollFactor.set();
-		bg.color = 0xFF3F4F70;
+		bg.color = 0xFF353535;
 		add(bg);
 
 		title = new FlxText(0, 42, FlxG.width, '', 32);
@@ -63,7 +64,7 @@ class ConvertersMenuState extends MusicBeatState
 		statusText.scrollFactor.set();
 		add(statusText);
 
-		var psychVer:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, 'Converter Menu v${ConvertersVersion}', 12);
+		var psychVer:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, 'Converter Menu v${ConvertersMenuVersion}', 12);
 		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		psychVer.scrollFactor.set();
 		add(psychVer);
@@ -85,7 +86,6 @@ class ConvertersMenuState extends MusicBeatState
 	var helpBg:FlxSprite;
 	var helpText:FlxText;
 	var fullTipText:FlxText;
-
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
@@ -133,19 +133,20 @@ class ConvertersMenuState extends MusicBeatState
 			fullTipText.screenCenter();
 			fullTipText.y -= 60;
 			fullTipText.text = [
-				'CONVERTERS MENU — HELP',
+				'CONVERTERS MENU - HELP',
 				'How to use:',
-				'1. Choose an engine (Psych, NightmareVision, Codename, V-Slice).',
-				'2. Pick Chart / Character / Stage Converter.',
-				'3. Select the source file(s) in the file dialog.',
-				'4. Save the converted JSON where you want.',
+				'1. Main: V-Slice >, Psych Engine >, Codename Engine >, Others >',
+				'2. Others: FPS+ Engine, Godot Engine, Nightmare Vision Engine',
+				'3. Pick Chart / Character / Stage Converter.',
+				'4. Select the source file(s) in the file dialog.',
+				'5. Save the converted JSON where you want.',
 				'',
 				'Controls:',
-				'  UI UP / UI DOWN     — Move selection',
-				'  UI LEFT / UI RIGHT  — Move selection (same)',
-				'  ACCEPT             — Open converter / confirm',
-				'  BACK               — Go back (sub-menu → main → Editors)',
-				'  F1                 — Toggle this help',
+				'  UI UP / UI DOWN     - Move selection',
+				'  UI LEFT / UI RIGHT  - Move selection (same)',
+				'  ACCEPT             - Open converter / confirm',
+				'  BACK               - Go back (sub-menu -> main -> Editors)',
+				'  F1                 - Toggle this help',
 				'',
 				'Tips:',
 				'  Codename charts need chart.json + meta.json.',
@@ -171,18 +172,24 @@ class ConvertersMenuState extends MusicBeatState
 			case PAGE_NIGHTMAREVISION: ['Chart Converter', 'Character Converter', 'Stage Converter'];
 			case PAGE_CODENAME: ['Chart Converter', 'Character Converter', 'Stage Converter'];
 			case PAGE_VSLICE: ['Chart Converter', 'Character Converter', 'Stage Converter'];
-			default: ['Psych Engine', 'NightmareVision Engine', 'Codename Engine', 'VSlice Engine'];
+			case PAGE_GODOT: ['Chart Converter'];
+			case PAGE_FPS: ['Chart Converter', 'Character Converter'];
+			case PAGE_OTHERS: ['FPS+ Engine', 'Godot Engine', 'Nightmare Vision Engine'];
+			// Exact main layout from menu spec
+			default: ['V-Slice >', 'Psych Engine >', 'Codename Engine >', 'Others >'];
 		}
 		title.text = switch(page)
 		{
 			case PAGE_MAIN: 'Converters Menu';
 			case PAGE_PSYCH: 'Psych Engine Converters';
-			case PAGE_NIGHTMAREVISION: 'NightmareVision Engine Converters';
+			case PAGE_NIGHTMAREVISION: 'Nightmare Vision Engine Converters';
 			case PAGE_CODENAME: 'Codename Engine Converters';
-			case PAGE_VSLICE: 'VSlice Engine Converters';
+			case PAGE_VSLICE: 'V-Slice Converters';
+			case PAGE_OTHERS: 'Others';
+			case PAGE_GODOT: 'Godot Engine Converters';
+			case PAGE_FPS: 'FPS+ Engine Converters';
 			default: 'Converters Menu';
 		}
-
 		rebuildMenuItems();
 		changeSelection(0, playSound);
 	}
@@ -238,6 +245,8 @@ class ConvertersMenuState extends MusicBeatState
 				case PAGE_NIGHTMAREVISION: 'Convert one NightmareVision chart JSON.';
 				case PAGE_CODENAME: 'Open Codename chart.json + meta.json, then export one Pico chart JSON.';
 				case PAGE_VSLICE: 'Open a VSlice chart.json + metadata.json, then export chart JSON files.';
+				case PAGE_GODOT: 'Convert one Godot Engine chart JSON into Pico chart format.';
+				case PAGE_FPS: 'Convert an FPS+ (Psych-compatible) chart JSON into Pico chart format.';
 				default: 'Convert a chart JSON.';
 			}
 		}
@@ -249,6 +258,7 @@ class ConvertersMenuState extends MusicBeatState
 				case PAGE_NIGHTMAREVISION: 'Convert a NightmareVision character JSON into Pico character format.';
 				case PAGE_CODENAME: 'Convert one Codename Engine character XML or JSON (anims still use .png + .xml).';
 				case PAGE_VSLICE: 'Convert one Friday Night Funkin V-Slice character JSON.';
+				case PAGE_FPS: 'Convert an FPS+ (Psych-compatible) character JSON into Pico character format.';
 				default: 'Convert a character file.';
 			}
 		}
@@ -265,6 +275,14 @@ class ConvertersMenuState extends MusicBeatState
 
 		return switch(option)
 		{
+			case 'V-Slice >': 'V-Slice chart, character and stage converters.';
+			case 'Psych Engine >': 'Psych Engine chart and character converters.';
+			case 'Codename Engine >': 'Codename Engine chart, character (XML) and stage (XML) converters.';
+			case 'Others >': 'More engines: FPS+, Godot, Nightmare Vision.';
+			case 'FPS+ Engine': 'FPS+ Engine converters (Psych-compatible charts/characters).';
+			case 'Godot Engine': 'Godot Engine chart converter.';
+			case 'Nightmare Vision Engine': 'Nightmare Vision chart, character and stage converters.';
+			// Legacy labels (if any)
 			case 'Psych Engine': 'Psych Engine chart and character converters.';
 			case 'NightmareVision Engine': 'NightmareVision chart, character and stage converters.';
 			case 'Codename Engine': 'Codename Engine chart, character (XML) and stage (XML) converters.';
@@ -278,6 +296,16 @@ class ConvertersMenuState extends MusicBeatState
 		var option = options[curSelected];
 		switch(option)
 		{
+			// Main menu (exact labels from layout)
+			case 'V-Slice >': setPage(PAGE_VSLICE);
+			case 'Psych Engine >': setPage(PAGE_PSYCH);
+			case 'Codename Engine >': setPage(PAGE_CODENAME);
+			case 'Others >': setPage(PAGE_OTHERS);
+			// Others submenu
+			case 'FPS+ Engine': setPage(PAGE_FPS);
+			case 'Godot Engine': setPage(PAGE_GODOT);
+			case 'Nightmare Vision Engine': setPage(PAGE_NIGHTMAREVISION);
+			// Legacy labels (safety)
 			case 'Psych Engine': setPage(PAGE_PSYCH);
 			case 'NightmareVision Engine': setPage(PAGE_NIGHTMAREVISION);
 			case 'Codename Engine': setPage(PAGE_CODENAME);
@@ -289,6 +317,8 @@ class ConvertersMenuState extends MusicBeatState
 					case PAGE_NIGHTMAREVISION: openNightmareVisionChartToPico();
 					case PAGE_CODENAME: openCodenameChartToPico();
 					case PAGE_VSLICE: openVSliceChartToPico();
+					case PAGE_GODOT: openGodotChartToPico();
+					case PAGE_FPS: openPsychChartToPico(); // FPS+ charts are Psych-compatible
 					default: back();
 				}
 			case 'Character Converter':
@@ -298,6 +328,7 @@ class ConvertersMenuState extends MusicBeatState
 					case PAGE_NIGHTMAREVISION: openCharacter(SOURCE_NIGHTMAREVISION);
 					case PAGE_CODENAME: openCharacter(SOURCE_CODENAME);
 					case PAGE_VSLICE: openCharacter(SOURCE_VSLICE);
+					case PAGE_FPS: openCharacter(SOURCE_PSYCH); // FPS+ characters ≈ Psych JSON
 					default: back();
 				}
 			case 'Stage Converter':
@@ -2679,6 +2710,14 @@ class ConvertersMenuState extends MusicBeatState
 	{
 		if(page == PAGE_MAIN)
 			MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
+		else if(page == PAGE_GODOT || page == PAGE_FPS || page == PAGE_NIGHTMAREVISION)
+		{
+			// Nightmare Vision / Godot / FPS+ live under Others
+			// (Nightmare still reachable only via Others now)
+			setPage(PAGE_OTHERS);
+		}
+		else if(page == PAGE_OTHERS)
+			setPage(PAGE_MAIN);
 		else
 			setPage(PAGE_MAIN);
 	}
