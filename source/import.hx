@@ -29,15 +29,15 @@ import funkin.states.MusicBeatState;
 import funkin.states.TitleMenuState;
 import funkin.states.CreditsMenuState;
 import funkin.states.menus.MainMenuState;
-import funkin.states.menus.StoryModeMenuState;
+import funkin.states.menus.data.StoryModeMenuState;
 import funkin.states.options.OptionsMenuState;
 
-import funkin.play.Rank;
-import funkin.play.Difficulty;
-import funkin.play.Conductor;
+import funkin.play.Song;
+import funkin.play.components.Highscore;
+import funkin.play.components.Conductor;
 
-import funkin.stages.BaseStage;
-import funkin.stages.BGSprite;
+import funkin.states.stages.components.BaseStage;
+import funkin.states.stages.components.BGSprite;
 
 import funkin.utils.Controls;
 import funkin.utils.CoolUtil;
