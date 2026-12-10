@@ -38,11 +38,10 @@ class VSliceOtionsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Disable V-Slice Hold Note Animation',
-			'If unchecked,\nCharacters do not perform a V-Slice Style animation.',
+			'If unchecked,\ncharacters will not perform a Psych Engine animation during a sustained note.',
 			'characterNoHoldAnimation',
 			BOOL);
 		addOption(option);
-
 		super();
 	}
 }
