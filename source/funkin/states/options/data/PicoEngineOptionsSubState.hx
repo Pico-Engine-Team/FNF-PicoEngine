@@ -4,8 +4,15 @@ class PicoEngineOptionsSubState extends BaseOptionsMenu
 {
 	public function new()
 	{
-		title = Language.getPhrase("pico_menu", "Pico Engine Settings Menu");
+		title = Language.getPhrase("pico_setting_menu", "Pico Engine Settings Menu");
 		rpcTitle = "Pico Engine Settings Menu";
+
+		var option:Option = new Option('Characters Note Skins',
+			"Change\nthe Characters Note Skins",
+			'useCharactersNoteSkins',
+			STRING,
+			['Both', 'Player', 'Opponent']);
+		addOption(option);
 
 		var option:Option = new Option('Enable Max Combo',
 			'If unchecked,\nthe Max Combo does not appear on screen during gameplay.',
@@ -13,21 +20,15 @@ class PicoEngineOptionsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
-		//var option:Option = new Option('Enable V-Slice Hub',
-			//'If unchecked, the base game's health bar will no longer be used.',
-			//'SliceHub',
-			//BOOL);
-		//addOption(option);
-
 		var option:Option = new Option('Enable Hold Note',
 			'If checked,\nDuring a sustained note the character will not play an animation for it.',
 			'holdCoverAppear',
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('V-Slice Hold Note Animation',
-			'If unchecked,\nCharacters do not perform a V-Slice-style animation.',
-			'characterNoHoldAnimation',
+		var option:Option = new Option('Time Bar Color',
+			'If checked,\nThe time bar uses the opponent character color.',
+			'addTimeBarColor',
 			BOOL);
 		addOption(option);
 

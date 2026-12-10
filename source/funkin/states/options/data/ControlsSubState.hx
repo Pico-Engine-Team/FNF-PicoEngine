@@ -52,7 +52,7 @@ class ControlsSubState extends MusicBeatSubstate
 		[false, 'Down', 'volume_down', 'Volume Down'],
 		[false, 'Mute', 'volume_mute', 'Volume Mute'],
 		[false],
-		[false, 'DEBUG'],
+		[false, 'DEBUG MENU'],
 		[false, 'Editor Menu', 'master_menu_Key', 'Editor Menu Key'],
 		[false, 'Chart', 'debug_1', 'Chart Editor Key'],
 		[false, 'Stage', 'debug_2', 'Stage Editor Key'],
@@ -85,7 +85,7 @@ class ControlsSubState extends MusicBeatSubstate
 		options.push([true]);
 		options.push([true, defaultKey]);
 
-		bg = new FlxSprite().loadGraphic(Paths.image('menus/backgrounds/menuDesat'));
+		bg = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.color = keyboardColor;
 		bg.antialiasing = Preferences.data.antialiasing;
 		bg.screenCenter();

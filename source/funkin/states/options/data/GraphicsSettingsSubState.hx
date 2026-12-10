@@ -17,7 +17,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		boyfriend.visible = false;
 
 
-		var option:Option = new Option('Quality Type.',
+		var option:Option = new Option('Quality Type',
 			"Change,\nthe Quality Type",
 			'QualityType',
 			STRING,
@@ -46,7 +46,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 
 		#if !html5
 		var option:Option = new Option('Framerate',
-			"Quite Self Explanatory",
+			"Self-Explanatory, Right?",
 			'framerate',
 			INT);
 		addOption(option);

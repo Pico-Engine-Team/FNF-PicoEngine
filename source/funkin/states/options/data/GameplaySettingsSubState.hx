@@ -21,7 +21,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Disable Opponent Notes',
-			'If unchecked,\nopponent notes get hidden.',
+			'If unchecked,\nOpponent Notes Get Hidden.',
 			'opponentStrums',
 			BOOL);
 		addOption(option);
@@ -33,29 +33,28 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 		
 		var option:Option = new Option('Game Auto Pause',
-			"If checked,\nthe game automatically pauses if the screen isn't on focus.",
+			"If checked,\nthe Game Automatically pauses if the screen isn't on focus.",
 			'gamePuase',
 			BOOL);
 		addOption(option);
 		option.onChange = onChangeAutoPause;
 
 		var option:Option = new Option('Disable Reset Button',
-			"If checked,\nPressing Reset won't do anything.",
+			"If unchecked,\nthe Reset Button will cause you to die during a song..",
 			'noReset',
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Sustains as One Note',
+		var option:Option = new Option('Sustains As One Note',
 			"If checked,\nHold Notes can't be pressed if you miss,\nand count as a single Hit/Miss.\nUncheck this if you prefer the old Input System.",
 			'guitarHeroSustains',
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Characters Note Skins',
-			"Change,\nthe characters NoteSkins",
-			'useNoteSkins',
-			STRING,
-			['Both', 'Player', 'Opponent']);
+		var option:Option = new Option('Use Marvelous Judgement',
+			'If checked,\n add Marvelous as a bonus judgement above Sick.',
+			'useEpicRankings',
+			BOOL);
 		addOption(option);
 
 		var option:Option = new Option('Accuracy Style',
@@ -63,12 +62,6 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'changeAccuracy',
 			STRING,
 			['Both', 'Accuracy', 'Rank']);
-		addOption(option);
-
-		var option:Option = new Option('Use Marvelous Judgement',
-			'If checked,\n add Marvelous as a bonus judgement above Sick! Judgement.',
-			'useEpicRankings',
-			BOOL);
 		addOption(option);
 
 		var option:Option = new Option('Hitsound Volume',
