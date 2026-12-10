@@ -1,11 +1,10 @@
 package funkin.utils.windows;
 
+import funkin.Preferences;
 import funkin.states.PlayState;
 import funkin.states.MusicBeatState;
 import funkin.states.menus.MainMenuState;
-
-import funkin.data.Preferences;
-import funkin.play.Conductor;
+import funkin.play.components.Conductor;
 
 import openfl.Lib;
 import openfl.display.BitmapData;
@@ -77,9 +76,9 @@ class DebugDisplay extends Sprite
 		{
 			if (Preferences.data != null)
 			{
-				if (Preferences.data.fpsDisplay != null)
-					updateDebugType(Preferences.data.fpsDisplay);
-				updateBackgroundAlpha(Preferences.data.debugDisplayBG);
+				if (Preferences.data.FPSDisplay != null)
+					updateDebugType(Preferences.data.FPSDisplay);
+				updateBackgroundAlpha(Preferences.data.FPSOpacity);
 			}
 		}
 		catch (e:Dynamic) {}
@@ -95,8 +94,6 @@ class DebugDisplay extends Sprite
 	}
 
 	var deltaTimeout:Float = 0.0;
-
-	// Event Handlers
 	private override function __enterFrame(deltaTime:Float):Void
 	{
 		final now:Float = haxe.Timer.stamp() * 1000;
@@ -117,7 +114,7 @@ class DebugDisplay extends Sprite
 
 		if (underlay != null && leftText != null)
 		{
-			if (Preferences.data != null && (Preferences.data.fpsDisplay == "FPS Only" || Preferences.data.fpsDisplay == "FPS and Memory"))
+			if (Preferences.data != null && (Preferences.data.FPSDisplay == "FPS Only" || Preferences.data.FPSDisplay == "FPS and Memory"))
 				underlay.width = leftText.width + 3;
 			else
 				underlay.width = 370;
@@ -187,8 +184,8 @@ class DebugDisplay extends Sprite
 		var version:String = '';
 		try
 		{
-			if (MainMenuState.PicoVersion != null)
-				version = MainMenuState.PicoVersion;
+			if (MainMenuState.picoEngineVersion != null)
+				version = MainMenuState.picoEngineVersion;
 		}
 		catch (e:Dynamic) {}
 
@@ -205,9 +202,9 @@ class DebugDisplay extends Sprite
 			case 'FPS Only':
 				leftText.text = 'FPS: $currentFPS';
 			case 'FPS and Memory':
-				leftText.text = 'FPS: $currentFPS\nPico Engine v${version}\n${ramText}';
+				leftText.text = 'FPS: $currentFPS\n${ramText}\nPico Engine v${version}';
 			case 'Everything':
-				leftText.text = 'FPS: $currentFPS\nPico Engine v${version}\nState: ${stateName}\n${ramText}\n${gpuStr}';
+				leftText.text = 'FPS: $currentFPS\n${ramText}\n${gpuStr}\nState: ${stateName}nPico Engine v${version}';
 			default:
 				leftText.text = 'FPS: $currentFPS';
 		}
