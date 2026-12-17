@@ -1,7 +1,7 @@
 package funkin.states.stages.components.cutscenes;
 
 import funkin.data.cutscenes.CutsceneHandler;
-import funkin.stages.data.weekend1.StageWeekEnd1;
+import funkin.states.stages.data.weekend1.StageWeekEnd1;
 
 class DarnellStart
 {    
