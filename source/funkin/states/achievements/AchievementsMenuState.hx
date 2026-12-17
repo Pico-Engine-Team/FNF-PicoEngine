@@ -1,10 +1,10 @@
 package funkin.states.achievements;
 
-import flixel.FlxObject;
-import flixel.util.FlxSort;
 import funkin.data.objects.Bar;
 
-#if ACHIEVEMENTS_ALLOWED
+import flixel.FlxObject;
+import flixel.util.FlxSort;
+
 /**
  * Achievements menu split into pages (like Credits categories):
  *   0 = Psych Engine Achievements
@@ -23,6 +23,8 @@ import funkin.data.objects.Bar;
  *   Q / E or SHIFT+LEFT/RIGHT → change page
  *   BACK          → exit
  */
+
+#if ACHIEVEMENTS_ALLOWED
 class AchievementsMenuState extends MusicBeatState
 {
 	public var curSelected:Int = 0;
@@ -42,7 +44,6 @@ class AchievementsMenuState extends MusicBeatState
 	var camFollow:FlxObject;
 	var selectionBox:FlxSprite;
 	var listBox:FlxSprite;
-
 	var MAX_PER_ROW:Int = 4;
 
 	public static final PAGE_IDS:Array<String> = ['psych', 'pico', 'default'];
@@ -54,7 +55,7 @@ class AchievementsMenuState extends MusicBeatState
 		Paths.clearUnusedMemory();
 
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("Achievements Menu", null);
+		DiscordClient.changePresence("In Achievements Menu");
 		#end
 
 		// Full list once
@@ -73,7 +74,7 @@ class AchievementsMenuState extends MusicBeatState
 		camFollow = new FlxObject(0, 0, 1, 1);
 		add(camFollow);
 
-		var menuBG:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menus/backgrounds/menuBGBlue'));
+		var menuBG:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menus/menuBGBlue'));
 		menuBG.antialiasing = Preferences.data.antialiasing;
 		menuBG.setGraphicSize(Std.int(menuBG.width * 1.1));
 		menuBG.updateHitbox();
@@ -87,7 +88,7 @@ class AchievementsMenuState extends MusicBeatState
 		pageText.scrollFactor.set();
 		add(pageText);
 
-		pageHintText = new FlxText(0, 52, FlxG.width, 'Q / E  or  SHIFT + LEFT / RIGHT  to change page', 14);
+		pageHintText = new FlxText(0, 52, FlxG.width, 'Press Q/E to Change Page', 14);
 		pageHintText.setFormat(Paths.font("vcr.ttf"), 14, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		pageHintText.borderSize = 1;
 		pageHintText.scrollFactor.set();
@@ -127,7 +128,6 @@ class AchievementsMenuState extends MusicBeatState
 		progressTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		progressTxt.scrollFactor.set();
 		progressTxt.borderSize = 2;
-
 		add(progressBar);
 		add(progressTxt);
 		add(descText);
@@ -150,7 +150,6 @@ class AchievementsMenuState extends MusicBeatState
 			else if(Reflect.hasField(data, 'engine') && Reflect.field(data, 'engine') != null)
 				raw = Std.string(Reflect.field(data, 'engine'));
 		}
-
 		if(raw != null)
 		{
 			raw = raw.trim().toLowerCase();
@@ -213,7 +212,7 @@ class AchievementsMenuState extends MusicBeatState
 			if(option.unlocked)
 			{
 				#if MODS_ALLOWED Mods.currentModDirectory = option.mod; #end
-				var image:String = 'achievements/' + option.name;
+				var image:String = 'menus/achievements_menu/' + option.name;
 				if(Paths.fileExists('images/$image-pixel.png', IMAGE))
 				{
 					graphic = Paths.image('$image-pixel');
@@ -221,9 +220,9 @@ class AchievementsMenuState extends MusicBeatState
 				}
 				else graphic = Paths.image(image);
 
-				if(graphic == null) graphic = Paths.image('unknownMod');
+				if(graphic == null) graphic = Paths.image('menus/mods_menu/unknownMod');
 			}
-			else graphic = Paths.image('achievements/lockedachievement');
+			else graphic = Paths.image('menus/achievements_menu/locked_achievement');
 
 			var spr:FlxSprite = new FlxSprite(0, Math.floor(i / MAX_PER_ROW) * 180).loadGraphic(graphic);
 			spr.scrollFactor.x = 0;
@@ -255,14 +254,13 @@ class AchievementsMenuState extends MusicBeatState
 			listBox.screenCenter(X);
 			listBox.y = 70;
 		}
-
-		_changeSelection();
+		changeSelection();
 	}
 
 	function changePage(delta:Int):Void
 	{
 		if(PAGE_IDS.length < 2) return;
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 		rebuildPage(curPage + delta);
 	}
 
@@ -316,7 +314,7 @@ class AchievementsMenuState extends MusicBeatState
 						if(curRow < oldRow) curSelected += rowSize;
 						else curSelected -= rowSize;
 					}
-					_changeSelection();
+					changeSelection();
 				}
 
 				if(pageOptions.length > MAX_PER_ROW)
@@ -331,7 +329,7 @@ class AchievementsMenuState extends MusicBeatState
 						if(next >= 0 && next < pageOptions.length)
 						{
 							curSelected = next;
-							_changeSelection();
+							changeSelection();
 						}
 					}
 				}
@@ -345,18 +343,16 @@ class AchievementsMenuState extends MusicBeatState
 		if(controls.BACK)
 		{
 			goingBack = true;
-			FlxG.sound.play(Paths.sound('cancelMenu'));
-			MusicBeatState.switchState(new MainMenuState());
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
+			MusicBeatState.switchState(new funkin.states.menus.MainMenuState());
 		}
-
 		super.update(elapsed);
 	}
-
-	function _changeSelection()
+	function changeSelection()
 	{
 		if(pageOptions.length < 1)
 		{
-			nameText.text = 'No achievements in this category';
+			nameText.text = 'No Achievements in Category';
 			descText.text = 'Switch page with Q / E';
 			progressBar.visible = false;
 			progressTxt.visible = false;
@@ -365,7 +361,7 @@ class AchievementsMenuState extends MusicBeatState
 		}
 
 		curSelected = FlxMath.wrap(curSelected, 0, pageOptions.length - 1);
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 
 		var option:Dynamic = pageOptions[curSelected];
 		nameText.text = option.displayName;
@@ -392,13 +388,14 @@ class AchievementsMenuState extends MusicBeatState
 		}
 	}
 }
+
 #else
 class AchievementsMenuState extends MusicBeatState
 {
 	override function create()
 	{
 		super.create();
-		MusicBeatState.switchState(new MainMenuState());
+		MusicBeatState.switchState(new funkin.states.menus.MainMenuState());
 	}
 }
 #end

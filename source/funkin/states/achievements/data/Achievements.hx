@@ -5,24 +5,18 @@ import haxe.Exception;
 import haxe.Json;
 
 #if LUA_ALLOWED
-import funkin.modding.scripting.FunkinLuaProgramming;
+import funkin.modding.scripting.LuaProgramming;
 #end
 
-typedef Achievement =
-{
+typedef Achievement = {
 	var name:String;
 	var description:String;
 	@:optional var hidden:Bool;
 	@:optional var maxScore:Float;
 	@:optional var maxDecimals:Int;
 
-	/**
-	 * Menu page category for AchievementsMenuState:
-	 * "psych" | "pico" | "default"
-	 */
-	@:optional var category:String;
+	@:optional var category:String; // New categories for achievements
 
-	// handled automatically
 	@:optional var mod:String;
 	@:optional var ID:Int;
 }
@@ -34,9 +28,11 @@ enum abstract AchievementOp(String)
 	var ADD = 'add';
 }
 
-class Achievements {
+class Achievements
+{
 	public static function init()
 	{
+		// Psych Engine Normal Achievements
 		createAchievement('friday_night_play',		{name: "Freaky on a Friday Night", description: "Play on a Friday... Night.", hidden: true, category: "psych"});
 		createAchievement('ur_bad',					{name: "What a Funkin' Disaster!", description: "Complete a Song with a rating lower than 20%.", category: "psych"});
 		createAchievement('ur_good',				{name: "Perfectionist", description: "Complete a Song with a rating of 100%.", category: "psych"});
@@ -46,25 +42,33 @@ class Achievements {
 		createAchievement('toastie',				{name: "Toaster Gamer", description: "Have you tried to run the game on a toaster?", category: "psych"});
 		createAchievement('roadkill_enthusiast',	{name: "Roadkill Enthusiast", description: "Watch the Henchmen die 50 times.", maxScore: 50, maxDecimals: 0, category: "psych"});
 		createAchievement('debugger',				{name: "Debugger", description: "Beat the \"Test\" Stage from the Chart Editor.", hidden: true, category: "psych"});
+
+		// Psych Engine Loading Screen Achievement
 		#if (TITLE_SCREEN_EASTER_EGG || PSYCH_WATERMARKS)
 		createAchievement('pessy_easter_egg',		{name: "Engine Gal Pal", description: "Teehee, you found me~!", hidden: true, category: "psych"});
 		#end
 
-		createAchievement('pico_first_play',		{name: "Pico Starter", description: "Play a song on Pico Engine.", category: "pico"});
-		createAchievement('pico_opponent_mode',		{name: "Role Reversal", description: "Clear a song in Opponent Mode.", category: "pico"});
-		createAchievement('pico_rank_s',			{name: "S Rank Sweep", description: "Get an S Rank or higher on any song.", category: "pico"});
-		createAchievement('pico_custom_notes',		{name: "Style Points", description: "Play a song using a custom noteStyle.", category: "pico"});
+		// Pico Engine Achievements
+		createAchievement('opponent_mode_play',		{name: "Role Reversal", description: "Clear a song in Opponent Mode.", category: "pico"});
+		createAchievement('make_one_rank_s',		{name: "Congratulations on an S Rank!", description: "Complete a song with Rank S.", category: "pico"});
+		createAchievement('wee1_beat',              {name: "Completed Week 1", description: "Played in Week 1.", category: "pico"}); // New Achievement
+		createAchievement('wee2_beat',              {name: "Completed Week 2", description: "Played in Week 2.", category: "pico"}); // New Achievement
+		createAchievement('wee3_beat',              {name: "Completed Week 3", description: "Played in Week 3.", category: "pico"}); // New Achievement
+		createAchievement('wee4_beat',              {name: "Completed Week 4", description: "Played in Week 4.", category: "pico"}); // New Achievement
+		createAchievement('wee5_beat',              {name: "Completed Week 5", description: "Played in Week 5.", category: "pico"}); // New Achievement
+		createAchievement('wee6_beat',              {name: "Completed Week 6", description: "Played in Week 6.", category: "pico"}); // New Achievement
+		createAchievement('wee7_beat',              {name: "Completed Week 7", description: "Played in Week 7.", category: "pico"}); // New Achievement
+		//createAchievement('completed_all_the_weeks', {name: "Ccompleted_all_the_weeks", description: "Played all Game Weeks.", maxScore: 9, maxDecimals: 0, hidden: true category: "pico"}); // New Achievement
 
-		// ----- Default Achievements (weeks / base story) -----
-		createAchievement('week1_nomiss',			{name: "She Calls Me Daddy Too", description: "Beat Week 1 on Hard with no Misses.", category: "default"});
-		createAchievement('week2_nomiss',			{name: "No More Tricks", description: "Beat Week 2 on Hard with no Misses.", category: "default"});
-		createAchievement('week3_nomiss',			{name: "Call Me The Hitman", description: "Beat Week 3 on Hard with no Misses.", category: "default"});
-		createAchievement('week4_nomiss',			{name: "Lady Killer", description: "Beat Week 4 on Hard with no Misses.", category: "default"});
-		createAchievement('week5_nomiss',			{name: "Missless Christmas", description: "Beat Week 5 on Hard with no Misses.", category: "default"});
-		createAchievement('week6_nomiss',			{name: "Highscore!!", description: "Beat Week 6 on Hard with no Misses.", category: "default"});
-		createAchievement('week7_nomiss',			{name: "God Effing Damn It!", description: "Beat Week 7 on Hard with no Misses.", category: "default"});
-		createAchievement('weekend1_nomiss',		{name: "Just a Friendly Sparring", description: "Beat Weekend 1 on Hard with no Misses.", category: "default"});
-
+		// Psych Engine Weeks Achievements
+		createAchievement('week1_nomiss',			{name: "She Calls Me Daddy Too", description: "Beat Week 1 on Hard with no Misses.", category: "psych"});
+		createAchievement('week2_nomiss',			{name: "No More Tricks", description: "Beat Week 2 on Hard with no Misses.", category: "psych"});
+		createAchievement('week3_nomiss',			{name: "Call Me The Hitman", description: "Beat Week 3 on Hard with no Misses.", category: "psych"});
+		createAchievement('week4_nomiss',			{name: "Lady Killer", description: "Beat Week 4 on Hard with no Misses.", category: "psych"});
+		createAchievement('week5_nomiss',			{name: "Missless Christmas", description: "Beat Week 5 on Hard with no Misses.", category: "psych"});
+		createAchievement('week6_nomiss',			{name: "Highscore!!", description: "Beat Week 6 on Hard with no Misses.", category: "psych"});
+		createAchievement('week7_nomiss',			{name: "God Effing Damn It!", description: "Beat Week 7 on Hard with no Misses.", category: "psych"});
+		createAchievement('weekend1_nomiss',		{name: "Just a Friendly Sparring", description: "Beat Weekend 1 on Hard with no Misses.", category: "psych"});
 		_originalLength = _sortID + 1;
 	}
 
@@ -75,6 +79,7 @@ class Achievements {
 
 	public static function get(name:String):Achievement
 		return achievements.get(name);
+
 	public static function exists(name:String):Bool
 		return achievements.exists(name);
 
@@ -310,7 +315,7 @@ class Achievements {
 		{
 			if(!achievements.exists(name))
 			{
-				FunkinLuaProgramming.luaTrace('getAchievementScore: Couldnt find achievement: $name', false, false, FlxColor.RED);
+				LuaProgramming.luaTrace('getAchievementScore: Couldnt find achievement: $name', false, false, FlxColor.RED);
 				return -1;
 			}
 			return getScore(name);
@@ -319,7 +324,7 @@ class Achievements {
 		{
 			if(!achievements.exists(name))
 			{
-				FunkinLuaProgramming.luaTrace('setAchievementScore: Couldnt find achievement: $name', false, false, FlxColor.RED);
+				LuaProgramming.luaTrace('setAchievementScore: Couldnt find achievement: $name', false, false, FlxColor.RED);
 				return -1;
 			}
 			return setScore(name, value, saveIfNotUnlocked);
@@ -328,7 +333,7 @@ class Achievements {
 		{
 			if(!achievements.exists(name))
 			{
-				FunkinLuaProgramming.luaTrace('addAchievementScore: Couldnt find achievement: $name', false, false, FlxColor.RED);
+				LuaProgramming.luaTrace('addAchievementScore: Couldnt find achievement: $name', false, false, FlxColor.RED);
 				return -1;
 			}
 			return addScore(name, value, saveIfNotUnlocked);
@@ -337,7 +342,7 @@ class Achievements {
 		{
 			if(!achievements.exists(name))
 			{
-				FunkinLuaProgramming.luaTrace('unlockAchievement: Couldnt find achievement: $name', false, false, FlxColor.RED);
+				LuaProgramming.luaTrace('unlockAchievement: Couldnt find achievement: $name', false, false, FlxColor.RED);
 				return null;
 			}
 			return unlock(name);
@@ -346,7 +351,7 @@ class Achievements {
 		{
 			if(!achievements.exists(name))
 			{
-				FunkinLuaProgramming.luaTrace('isAchievementUnlocked: Couldnt find achievement: $name', false, false, FlxColor.RED);
+				LuaProgramming.luaTrace('isAchievementUnlocked: Couldnt find achievement: $name', false, false, FlxColor.RED);
 				return null;
 			}
 			return isUnlocked(name);
