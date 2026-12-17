@@ -1,0 +1,35 @@
+{
+	"stage_directory": "week1",
+	"default_cameraZoom": 1,
+	"camera_ScrollSpeed": 1,
+	"ratingsOffsets": [100, 100],
+
+	"characters": {
+		"bf": {
+			"positionOffsets": [770, 80],
+			"cameraPosition": [-150, 0]
+		},
+		"gf": {
+			"positionOffsets": [280, 150],
+			"cameraPosition": [0, 0],
+			"Girlfriend_Hide": false
+		},
+		"dad": {
+			"positionOffsets": [-250, 90],
+			"cameraPosition": [150, 0]
+		}
+	},
+
+	"preload": {
+		"images/erect/backDark": 3,
+		"images/erect/crowd": 2,
+		"images/erect/brightLightSmall": 2,
+		"images/erect/bg": 3,
+		"images/erect/server": 3,
+		"images/erect/lightgreen": 2,
+		"images/erect/lightred": 2,
+		"images/erect/orangeLight": 2,
+		"images/erect/lights": 3,
+		"images/erect/lightAbove": 2
+	}
+}

@@ -1,0 +1,37 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/bf/death/bf-dead",
+  "gameOverSound": "fnf_loss_sfx",
+  "gameOverLoop": "gameOver",
+  "gameOverEnd": "gameOverEnd",
+  "flip_x": true,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthBar": [49, 176, 209],
+  "healthIcon": "face",
+  "offsets": [0, 350],
+  "cameraOffsets": [0, 0],
+  "animations": [
+    {
+      "name": "firstDeath",
+      "prefix": "deathStart",
+      "offsets": [37, 11],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "deathLoop",
+      "prefix": "deathLoop",
+      "offsets": [37, 5],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "deathConfirm",
+      "prefix": "deathConfirm",
+      "offsets": [37, 69],
+      "frameIndices": [],
+      "frameRate": 24
+    }
+  ]
+}
