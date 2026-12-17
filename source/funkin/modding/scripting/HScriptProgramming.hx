@@ -6,7 +6,7 @@ import funkin.modding.scripting.psychlua.CustomSubstate;
 import flixel.FlxBasic;
 
 #if LUA_ALLOWED
-import funkin.modding.scripting.FunkinLuaProgramming;
+import funkin.modding.scripting.LuaProgramming;
 #end
 
 #if HSCRIPT_ALLOWED
@@ -25,31 +25,31 @@ typedef HScriptInfos = {
 	#end
 }
 
-class FunkinHSProgramming extends Iris
+class HScriptProgramming extends Iris
 {
 	public var filePath:String;
 	public var modFolder:String;
 	public var returnValue:Dynamic;
 
 	#if LUA_ALLOWED
-	public var parentLua:FunkinLuaProgramming;
-	public static function initHaxeModule(parent:FunkinLuaProgramming)
+	public var parentLua:LuaProgramming;
+	public static function initHaxeModule(parent:LuaProgramming)
 	{
 		if(parent.hscript == null)
 		{
 			trace('initializing haxe interp for: ${parent.scriptName}');
-			parent.hscript = new FunkinHSProgramming(parent);
+			parent.hscript = new HScriptProgramming(parent);
 		}
 	}
 
-	public static function initHaxeModuleCode(parent:FunkinLuaProgramming, code:String, ?varsToBring:Any = null)
+	public static function initHaxeModuleCode(parent:LuaProgramming, code:String, ?varsToBring:Any = null)
 	{
-		var hs:FunkinHSProgramming = try parent.hscript catch (e) null;
+		var hs:HScriptProgramming = try parent.hscript catch (e) null;
 		if(hs == null)
 		{
 			trace('initializing haxe interp for: ${parent.scriptName}');
 			try {
-				parent.hscript = new FunkinHSProgramming(parent, code, varsToBring);
+				parent.hscript = new HScriptProgramming(parent, code, varsToBring);
 			}
 			catch(e:IrisError) {
 				var pos:HScriptInfos = cast {fileName: parent.scriptName, isLua: true};
@@ -151,7 +151,8 @@ class FunkinHSProgramming extends Iris
 	}
 
 	var varsToBring(default, set):Any = null;
-	override function preset() {
+	override function preset()
+	{
 		super.preset();
 
 		#if sys
@@ -170,14 +171,14 @@ class FunkinHSProgramming extends Iris
 		set('FlxTween', flixel.tweens.FlxTween);
 		set('FlxEase', flixel.tweens.FlxEase);
 		set('FlxColor', CustomFlxColor);
-		set('Countdown', funkin.stages.BaseStage.Countdown);
+		set('Countdown', funkin.states.stages.components.BaseStage.Countdown);
 		set('PlayState', funkin.states.PlayState);
 		set('Paths', funkin.utils.Paths);
-		set('Conductor', funkin.play.Conductor);
-		set('Preferences', funkin.data.Preferences);
+		set('Conductor', funkin.play.components.Conductor);
+		set('Preferences', funkin.Preferences);
 
 		#if ACHIEVEMENTS_ALLOWED
-		set('Achievements', funkin.play.Achievements);
+		set('Achievements', funkin.states.achievements.data.Achievements);
 		#end
 
 		set('Character', funkin.data.objects.CharactersData);
@@ -330,11 +331,11 @@ class FunkinHSProgramming extends Iris
 						Lua_helper.add_callback(script.lua, name, func);
 			}
 
-			FunkinLuaProgramming.customFunctions.set(name, func);
+			LuaProgramming.customFunctions.set(name, func);
 		});
 
 		// this one was tested
-		set('createCallback', function(name:String, func:Dynamic, ?funk:FunkinLuaProgramming = null)
+		set('createCallback', function(name:String, func:Dynamic, ?funk:LuaProgramming = null)
 		{
 			if(funk == null) funk = parentLua;
 			
@@ -376,7 +377,8 @@ class FunkinHSProgramming extends Iris
 	}
 
 	#if LUA_ALLOWED
-	public static function implement(funk:FunkinLuaProgramming) {
+	public static function implement(funk:LuaProgramming) 
+	{
 		funk.addLocalCallback("runHaxeCode", function(codeToRun:String, ?varsToBring:Any = null, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null):Dynamic {
 			initHaxeModuleCode(funk, codeToRun, varsToBring);
 			if (funk.hscript != null)
@@ -438,8 +440,8 @@ class FunkinHSProgramming extends Iris
 			catch (e:IrisError) {
 				Iris.error(Printer.errorToString(e, false), pos);
 			}
-			FunkinLuaProgramming.lastCalledScript = funk;
-			if (FunkinLuaProgramming.getBool('luaDebugMode') && FunkinLuaProgramming.getBool('luaDeprecatedWarnings'))
+			LuaProgramming.lastCalledScript = funk;
+			if (LuaProgramming.getBool('luaDebugMode') && LuaProgramming.getBool('luaDeprecatedWarnings'))
 				Iris.warn("addHaxeLibrary is deprecated! Import classes through \"import\" in HScript!", pos);
 		});
 	}
@@ -621,7 +623,8 @@ class CustomInterp extends crowplexus.hscript.Interp
 class HScript
 {
 	#if LUA_ALLOWED
-	public static function implement(funk:FunkinLuaProgramming) {
+	public static function implement(funk:LuaProgramming) 
+	{
 		funk.addLocalCallback("runHaxeCode", function(codeToRun:String, ?varsToBring:Any = null, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null):Dynamic {
 			PlayState.instance.addTextToDebug('HScript is not supported on this platform!', FlxColor.RED);
 			return null;
