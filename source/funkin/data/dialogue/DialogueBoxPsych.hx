@@ -152,6 +152,8 @@ class DialogueBoxPsych extends FlxSpriteGroup
 	var curCharacter:String = "";
 
 	var pauseJustClosed:Bool = false;
+	/** Set by PlayState when the window loses focus (pausable dialogue, V-Slice style). */
+	public var forcePause:Bool = false;
 	var staticDialList:Array<DialogueLine> = [];
 
 	// var charPositionList:Array<String> = ['left', 'center', 'right'];
@@ -208,8 +210,8 @@ class DialogueBoxPsych extends FlxSpriteGroup
 		daText = activeStyle.initText();
 		add(daText);
 
-		var text:String = 'Press BACK to Skip';
-		try text = Language.getPhrase('dialogue_skip', 'Press BACK to Skip') catch (e:Dynamic) {}
+		var text:String = 'Press PAUSE to Pause';
+		try text = Language.getPhrase('dialogue_pause', 'Press PAUSE to Pause') catch (e:Dynamic) {}
 		skipText = new FlxText(FlxG.width - 320, FlxG.height - 30, 300, text, 16);
 		skipText.setFormat(null, 16, FlxColor.WHITE, RIGHT, OUTLINE_FAST, FlxColor.BLACK);
 		skipText.borderSize = 2;
@@ -317,17 +319,23 @@ class DialogueBoxPsych extends FlxSpriteGroup
 			#end
 			#if TOUCH_CONTROLS_ALLOWED
 			try {
-				var st = MusicBeatState.getState();
+				var st = PlayState.instance;
 				if (st != null && st.touchPad != null && st.touchPad.buttonP != null && st.touchPad.buttonP.justPressed)
 					back = true;
 			} catch (e:Dynamic) {}
 			#end
 			try { if (Controls.instance != null && Controls.instance.BACK) back = true; } catch (e:Dynamic) {}
+			// V-Slice: the PAUSE key pauses the dialogue (advance is a separate key)
+			var pauseKey:Bool = forcePause;
+			forcePause = false;
+			try { if (Controls.instance != null && Controls.instance.PAUSE) pauseKey = true; } catch (e:Dynamic) {}
 
+			// ACCEPT or the Dialogue Accept bind (DIALOGUE_SKIP) advances;
+			// single bool so equal binds don't advance twice in one frame
 			var accept:Bool = false;
-			try { if (Controls.instance != null && Controls.instance.ACCEPT) accept = true; } catch (e:Dynamic) {}
+			try { if (Controls.instance != null && (Controls.instance.ACCEPT || Controls.instance.DIALOGUE_SKIP)) accept = true; } catch (e:Dynamic) {}
 
-			if (back && !pauseJustClosed && !dialogueEnded)
+			if ((back || pauseKey) && !pauseJustClosed && !dialogueEnded)
 			{
 				var game = PlayState.instance;
 				if (game == null)
@@ -338,6 +346,7 @@ class DialogueBoxPsych extends FlxSpriteGroup
 				else
 				{
 					FlxG.camera.followLerp = 0;
+					game.paused = true;
 					FlxG.state.persistentUpdate = false;
 					FlxG.state.persistentDraw = true;
 					if (FlxG.sound.music != null)
@@ -367,12 +376,19 @@ class DialogueBoxPsych extends FlxSpriteGroup
 								if (FlxG.sound.music != null)
 									try FlxG.sound.music.resume() catch (e:Dynamic) {}
 							case NOTHING:
+								if (FlxG.sound.music != null)
+									try FlxG.sound.music.resume() catch (e:Dynamic) {}
 							case RESTART:
 								if (FlxG.sound.music != null)
 									try FlxG.sound.music.resume() catch (e:Dynamic) {}
 								dialogueList.dialogue = staticDialList.copy();
 								currentText = 0;
-								startNextDialog();
+								lastCharacter = -1;
+								dialogueEnded = false;
+								if (box != null) box.visible = true;
+								for (char in arrayCharacters)
+									if (char != null) char.alpha = 0.00001;
+								startNextDialog(true);
 								try FlxG.sound.play(Paths.sound(activeStyle.closeSound), activeStyle.closeVolume) catch (e:Dynamic) {}
 						}
 					});
@@ -530,8 +546,9 @@ class DialogueBoxPsych extends FlxSpriteGroup
 						catch (e:Dynamic) {}
 					}
 				}
-				if (finishThing != null)
+				if (finishThing != null && !finishCalled)
 				{
+					finishCalled = true;
 					try finishThing() catch (e:Dynamic) {}
 				}
 				kill();
@@ -540,9 +557,14 @@ class DialogueBoxPsych extends FlxSpriteGroup
 		super.update(elapsed_real);
 	}
 
+	var finishCalled:Bool = false;
+
 	function skipDialogue()
 	{
+		if (dialogueEnded) return;
 		dialogueEnded = true;
+		// Dialogue was seen/skipped: never reopen it from startCountdown()
+		PlayState.seenCutscene = true;
 		activeStyle.playBoxAnim(activeStyle.last_position, 'CLOSE_FINISH', lastBoxType);
 		if (daText != null)
 		{
@@ -553,6 +575,8 @@ class DialogueBoxPsych extends FlxSpriteGroup
 		if (skipText != null) skipText.visible = false;
 		if (FlxG.sound.music != null)
 		{
+			// Music was paused by the pause menu; resume so the fade-out can run
+			try FlxG.sound.music.resume() catch (e:Dynamic) {}
 			try FlxG.sound.music.fadeOut(1, 0, function(_) {
 				if (FlxG.sound.music != null) FlxG.sound.music.stop();
 			}) catch (e:Dynamic) {}
@@ -560,7 +584,6 @@ class DialogueBoxPsych extends FlxSpriteGroup
 		#if LEGACY_PSYCH
 		var game = PlayState.instance;
 		game.camGame.follow(game.camFollowPos, LOCKON, 1);
-		PlayState.seenCutscene = true;
 		game.psychDialogue = null;
 		#end
 	}
