@@ -1,6 +1,6 @@
 package funkin.states.stages.data.week3;
 
-import funkin.stages.objects.levels.week3.*;
+import funkin.states.stages.components.objects.levels.week3.*;
 import funkin.data.objects.CharactersData as Character;
 
 class StageWeek3 extends BaseStage
@@ -19,7 +19,7 @@ class StageWeek3 extends BaseStage
 
 	override function create()
 	{
-		if(Preferences.data.Quality == 'Low')
+		if(Preferences.isLowQuality)
 		{
 			var bg:BGSprite = new BGSprite('philly/sky', -100, 0, 0.1, 0.1);
 			add(bg);
@@ -37,7 +37,7 @@ class StageWeek3 extends BaseStage
 		add(phillyWindow);
 		phillyWindow.alpha = 0;
 
-		if(Preferences.data.Quality == 'Low')
+		if(Preferences.isLowQuality)
 		{
 			var streetBehind:BGSprite = new BGSprite('philly/behindTrain', -40, 50);
 			add(streetBehind);
@@ -179,7 +179,7 @@ class StageWeek3 extends BaseStage
 						phillyStreet.color = color;
 
 					case 2: // spawn particles
-						if(Preferences.data.Quality != 'Low')
+						if(!Preferences.isLowQuality)
 						{
 							var particlesNum:Int = FlxG.random.int(8, 12);
 							var width:Float = (2000 / particlesNum);

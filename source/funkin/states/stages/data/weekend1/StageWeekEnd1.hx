@@ -1,6 +1,6 @@
 package funkin.states.stages.data.weekend1;
 
-import funkin.stages.objects.levels.weekend1.SpraycanAtlasSprite;
+import funkin.states.stages.components.objects.levels.weekend1.SpraycanAtlasSprite;
 import funkin.data.cutscenes.CutsceneHandler;
 import funkin.data.cutscenes.VideoCutscene;
 import funkin.data.objects.game.note.data.Note;
@@ -8,7 +8,7 @@ import funkin.data.shaders.RainShader;
 
 import funkin.states.PauseMenuState;
 import funkin.states.GameOverState;
-import funkin.stages.cutscenes.DarnellStart;
+import funkin.states.stages.components.cutscenes.DarnellStart;
 
 import lucas.vslice.VsliceOptions;
 import openfl.filters.ShaderFilter;

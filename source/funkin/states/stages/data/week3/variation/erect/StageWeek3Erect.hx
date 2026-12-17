@@ -1,6 +1,6 @@
 package funkin.states.stages.data.week3.variation.erect;
 
-import funkin.stages.objects.*;
+import funkin.states.stages.components.objects.*;
 import funkin.utils.engines.vslice.VsliceOptions;
 import funkin.utils.engines.vslice.shaders.AdjustColorShader;
 

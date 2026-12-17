@@ -2,7 +2,7 @@ package funkin.states.stages.data.week6;
 
 import funkin.states.GameOverState;
 import funkin.data.dialogue.DialogueBox;
-import funkin.stages.objects.levels.week6.BackgroundGirls;
+import funkin.states.stages.components.objects.levels.week6.BackgroundGirls;
 
 import openfl.utils.Assets as OpenFlAssets;
 

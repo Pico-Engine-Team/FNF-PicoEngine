@@ -1,6 +1,6 @@
 package funkin.states.stages.data.week5;
 
-import funkin.stages.objects.levels.week5.MallCrowd;
+import funkin.states.stages.components.objects.levels.week5.MallCrowd;
 
 class StageWeek5 extends BaseStage
 {

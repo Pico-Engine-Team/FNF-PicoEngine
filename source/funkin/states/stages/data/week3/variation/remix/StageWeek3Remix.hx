@@ -1,7 +1,7 @@
 package funkin.states.stages.data.week3.variation.remix;
 
 import funkin.data.objects.CharactersData as Character;
-import funkin.stages.objects.levels.week3.PhillyRemixLights;
+import funkin.states.stages.components.objects.levels.week3.PhillyRemixLights;
 
 // Stage By Godot Engine
 class StageWeek3Remix extends BaseStage

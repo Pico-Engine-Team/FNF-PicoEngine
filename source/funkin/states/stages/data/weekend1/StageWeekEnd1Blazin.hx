@@ -4,8 +4,8 @@ import funkin.states.GameOverState;
 import funkin.data.shaders.RainShader;
 import funkin.data.objects.game.note.data.Note;
 
-import funkin.stages.objects.ABotSpeaker;
-import funkin.stages.objects.levels.weekend1.characters.*;
+import funkin.states.stages.components.objects.ABotSpeaker;
+import funkin.states.stages.components.objects.levels.weekend1.characters.*;
 
 import openfl.filters.ShaderFilter;
 import flixel.addons.display.FlxTiledSprite;

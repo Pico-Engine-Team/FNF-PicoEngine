@@ -1,6 +1,6 @@
 package funkin.states.stages.data.week4;
 
-import funkin.stages.objects.levels.week4.BackgroundDancer;
+import funkin.states.stages.components.objects.levels.week4.BackgroundDancer;
 
 enum HenchmenKillState {
 	WAIT;
@@ -30,7 +30,7 @@ class StageWeek4 extends BaseStage
 		var skyBG:BGSprite = new BGSprite('limo/limoSunset', -120, -50, 0.1, 0.1);
 		add(skyBG);
 
-		if(Preferences.data.Quality == 'Low') {
+		if(Preferences.isLowQuality) {
 			limoMetalPole = new BGSprite('gore/metalPole', -500, 220, 0.4, 0.4);
 			add(limoMetalPole);
 
@@ -85,7 +85,7 @@ class StageWeek4 extends BaseStage
 	var limoSpeed:Float = 0;
 	override function update(elapsed:Float)
 	{
-		if(Preferences.data.Quality == 'Low') {
+		if(Preferences.isLowQuality) {
 			grpLimoParticles.forEach(function(spr:BGSprite) {
 				if(spr.animation.curAnim.finished) {
 					spr.kill();
@@ -169,7 +169,7 @@ class StageWeek4 extends BaseStage
 
 	override function beatHit()
 	{
-		if(Preferences.data.Quality == 'Low') {
+		if(Preferences.isLowQuality) {
 			grpLimoDancers.forEach(function(dancer:BackgroundDancer)
 			{
 				dancer.dance();
@@ -249,7 +249,7 @@ class StageWeek4 extends BaseStage
 
 	function killHenchmen():Void
 	{
-		if(Preferences.data.Quality == 'Low') {
+		if(Preferences.isLowQuality) {
 			if(limoKillingState == WAIT) {
 				limoMetalPole.x = -400;
 				limoMetalPole.visible = true;

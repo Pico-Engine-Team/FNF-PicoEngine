@@ -1,7 +1,7 @@
 package funkin.states.stages.data.week7;
 
 import funkin.states.GameOverState;
-import funkin.stages.objects.levels.week7.*;
+import funkin.states.stages.components.objects.levels.week7.*;
 
 import funkin.data.cutscenes.CutsceneHandler;
 import funkin.data.objects.CharactersData as Character;
@@ -23,7 +23,7 @@ class StageWeek7 extends BaseStage
 		tankBricks.updateHitbox();
 		add(tankBricks);
 
-		if(Preferences.data.Quality != 'Low')
+		if(!Preferences.isLowQuality)
 		{
 			var clouds:BGSprite = new BGSprite('tankClouds', FlxG.random.int(-700, -100), FlxG.random.int(-20, 20), 0.1, 0.1);
 			clouds.active = true;
@@ -46,7 +46,7 @@ class StageWeek7 extends BaseStage
 		ruins.updateHitbox();
 		add(ruins);
 
-		if(Preferences.data.Quality != 'Low')
+		if(!Preferences.isLowQuality)
 		{
 			var smokeLeft:BGSprite = new BGSprite('smokeLeft', -200, -100, 0.4, 0.4, ['SmokeBlurLeft'], true);
 			add(smokeLeft);
@@ -71,11 +71,11 @@ class StageWeek7 extends BaseStage
 
 		foregroundSprites = new FlxTypedGroup<BGSprite>();
 		foregroundSprites.add(new BGSprite('tank0', -500, 650, 1.7, 1.5, ['fg']));
-		if(Preferences.data.Quality != 'Low') foregroundSprites.add(new BGSprite('tank1', -300, 750, 2, 0.2, ['fg']));
+		if(!Preferences.isLowQuality) foregroundSprites.add(new BGSprite('tank1', -300, 750, 2, 0.2, ['fg']));
 		foregroundSprites.add(new BGSprite('tank2', 450, 940, 1.5, 1.5, ['foreground']));
-		if(Preferences.data.Quality != 'Low') foregroundSprites.add(new BGSprite('tank4', 1300, 900, 1.5, 1.5, ['fg']));
+		if(!Preferences.isLowQuality) foregroundSprites.add(new BGSprite('tank4', 1300, 900, 1.5, 1.5, ['fg']));
 		foregroundSprites.add(new BGSprite('tank5', 1620, 700, 1.5, 1.5, ['fg']));
-		if(Preferences.data.Quality != 'Low')  foregroundSprites.add(new BGSprite('tank3', 1300, 1200, 3.5, 2.5, ['fg']));
+		if(!Preferences.isLowQuality)  foregroundSprites.add(new BGSprite('tank3', 1300, 1200, 3.5, 2.5, ['fg']));
 
 		// Default GFs
 		if(songName == 'stress') setDefaultGF('pico-speaker');
@@ -98,7 +98,7 @@ class StageWeek7 extends BaseStage
 	override function createPost()
 	{
 		add(foregroundSprites);
-		if(Preferences.data.Quality != 'Low')
+		if(!Preferences.isLowQuality)
 		{
 			for (daGf in gfGroup)
 			{
@@ -130,7 +130,7 @@ class StageWeek7 extends BaseStage
 	override function beatHit() everyoneDance();
 	function everyoneDance()
 	{
-		if(Preferences.data.Quality != 'Low' && tankWatchtower != null)
+		if(!Preferences.isLowQuality && tankWatchtower != null)
 			tankWatchtower.dance();
 		foregroundSprites.forEach(function(spr:BGSprite)
 		{
