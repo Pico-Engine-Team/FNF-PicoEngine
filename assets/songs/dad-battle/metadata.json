@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf",
+			"girlfriend": "gf",
+			"opponent": "dad"
+		},
+		"song_Path": {
+			"songName": "dad-battle",
+			"DisplayName": "Dad Battle"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "mainStage",
+		"noteStyle": "funkin",
+		"freeplayIcon": "dad",
+		"freeplayColor": ["AF66CE"],
+		"Player-Vocals": ["bf"],
+		"Opponent-Vocals": ["dad"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}

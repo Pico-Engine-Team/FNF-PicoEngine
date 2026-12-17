@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf",
+			"girlfriend": "gf",
+			"opponent": "none"
+		},
+		"song_Path": {
+			"songName": "tutorial",
+			"DisplayName": "Tutorial"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "mainStage",
+		"noteStyle": "funkin",
+		"freeplayIcon": "gf",
+		"freeplayColor": ["A5004D"],
+		"Player-Vocals": ["bf"],
+		"Opponent-Vocals": ["gf"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}
