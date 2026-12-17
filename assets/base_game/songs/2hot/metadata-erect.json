@@ -1,0 +1,21 @@
+{
+    "meta_dataAssts": {
+      "meta_characters": {
+        "player": "pico-playable",
+        "girlfriend": "nene",
+        "opponent": "darnell"
+},
+    "song_Path": {
+       "DisplayName": "2hot Erect"
+},
+  "playData": {
+    "songDifficulties": ["erect", "nightmare"],
+    "stage": "phillyStreetsErect",
+    "noteStyle": "funkin",
+    "instSuffix": "-erect",
+    "vocalsSuffix": "-erect",
+    "Opponent-VocalsSuffix": ["darnell-erect"],
+    "Player-VocalsSuffix": ["pico-playable-erect"]
+    }
+  }
+}

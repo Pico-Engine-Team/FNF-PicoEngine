@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf",
+			"girlfriend": "gf",
+			"opponent": "pico"
+		},
+		"song_Path": {
+			"songName": "blammed",
+			"DisplayName": "Blammed"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "phillyTrain",
+		"noteStyle": "funkin",
+		"freeplayIcon": "pico",
+		"freeplayColor": ["B7D855"],
+		"Player-Vocals": ["bf"],
+		"Opponent-Vocals": ["pico"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}
