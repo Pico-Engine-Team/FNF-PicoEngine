@@ -81,9 +81,9 @@ class CoolUtil
 		var daList:String = null;
 		#if (sys && MODS_ALLOWED)
 		if(FileSystem.exists(path)) daList = File.getContent(path);
-		#else
-		if(Assets.exists(path)) daList = Assets.getText(path);
 		#end
+		// Fallback: build assets (base_game renamed to assets/), e.g. WeeksList.txt
+		if(daList == null && Assets.exists(path)) daList = Assets.getText(path);
 		return daList != null ? listFromString(daList) : [];
 	}
 

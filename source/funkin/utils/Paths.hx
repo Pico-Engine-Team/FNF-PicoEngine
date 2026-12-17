@@ -41,26 +41,88 @@ class Paths
 			dumpExclusions.push(key);
 	}
 
-	public static var dumpExclusions:Array<String> = ['assets/shared/music/menu/freakyMenu.$SOUND_EXT'];
-	// haya I love you for the base cache dump I took to the max
+	public static var dumpExclusions:Array<String> = ['assets/shared/music/menus/main_menu/freakyMenu.$SOUND_EXT'];
+
+	/**
+	 * Preload one build asset image by its full build path
+	 * (e.g. assets/shared/images/logo.png, assets/pico_assets/ui/noteSkins/x.png)
+	 * into the tracked graphic cache, protected from clearUnusedMemory.
+	 * Returns true when the image is cached afterwards.
+	 */
+	public static function preloadBitmapFile(fullPath:String):Bool
+	{
+		if(fullPath == null || fullPath.length < 1) return false;
+		// Paths.image() keys are relative to assets/shared/
+		var key:String = StringTools.startsWith(fullPath, 'assets/shared/')
+			? fullPath.substr('assets/shared/'.length) : fullPath;
+		if(currentTrackedAssets.exists(key))
+		{
+			excludeAsset(key);
+			return true;
+		}
+		try
+		{
+			if(!OpenFlAssets.exists(fullPath, IMAGE)) return false;
+			var bitmap:BitmapData = OpenFlAssets.getBitmapData(fullPath);
+			if(bitmap == null) return false;
+			var graph:FlxGraphic = FlxGraphic.fromBitmapData(bitmap, false, key);
+			graph.persist = true;
+			graph.destroyOnNoUse = false;
+			currentTrackedAssets.set(key, graph);
+			excludeAsset(key);
+			return true;
+		}
+		catch(e:Dynamic) return false;
+	}
+
+	/** Preload one build asset sound by full build path into the sound cache. */
+	public static function preloadSoundFile(fullPath:String):Bool
+	{
+		if(fullPath == null || fullPath.length < 1) return false;
+		if(currentTrackedSounds.exists(fullPath))
+		{
+			excludeAsset(fullPath);
+			return true;
+		}
+		try
+		{
+			if(!OpenFlAssets.exists(fullPath, SOUND)) return false;
+			var snd:Sound = OpenFlAssets.getSound(fullPath);
+			if(snd == null) return false;
+			currentTrackedSounds.set(fullPath, snd);
+			excludeAsset(fullPath);
+			return true;
+		}
+		catch(e:Dynamic) return false;
+	}
+
+	/** Warm the OpenFL text cache for one build asset (json/xml/txt). */
+	public static function preloadTextFile(fullPath:String):Bool
+	{
+		if(fullPath == null || fullPath.length < 1) return false;
+		try
+		{
+			if(!OpenFlAssets.exists(fullPath, TEXT)) return false;
+			return OpenFlAssets.getText(fullPath) != null;
+		}
+		catch(e:Dynamic) return false;
+	}
 	public static function clearUnusedMemory()
 	{
-		// clear non local assets in the tracked assets list
+		// Set lookup instead of Array.contains inside the loop (was O(n^2)
+		// with hundreds of tracked assets on every menu/song switch).
+		var localSet:Map<String, Bool> = new Map();
+		for (k in localTrackedAssets) localSet.set(k, true);
 		for (key in currentTrackedAssets.keys())
 		{
-			// if it is not currently contained within the used local assets
-			if (!localTrackedAssets.contains(key) && !dumpExclusions.contains(key))
+			if (!localSet.exists(key) && !dumpExclusions.contains(key))
 			{
 				destroyGraphic(currentTrackedAssets.get(key)); // get rid of the graphic
 				currentTrackedAssets.remove(key); // and remove the key from local cache map
 			}
 		}
-
-		// run the garbage collector for good measure lmfao
 		System.gc();
 	}
-
-	// define the locally tracked assets
 	public static var localTrackedAssets:Array<String> = [];
 	public static var tempFramesCache:Map<String, FlxAtlasFrames> = [];
 
@@ -75,9 +137,11 @@ class Paths
 		}
 
 		// clear all sounds that are cached
+		var localSet:Map<String, Bool> = new Map();
+		for (k in localTrackedAssets) localSet.set(k, true);
 		for (key => asset in currentTrackedSounds)
 		{
-			if (!localTrackedAssets.contains(key) && !dumpExclusions.contains(key) && asset != null)
+			if (!localSet.exists(key) && !dumpExclusions.contains(key) && asset != null)
 			{
 				Assets.cache.clear(key);
 				currentTrackedSounds.remove(key);
@@ -423,7 +487,7 @@ class Paths
 	 * Fallbacks: song/Inst.ogg (older Pico), Inst.ogg (Psych)
 	 * Extra freeplay: Paths.songAudioRoot (e.g. data/extra-songs)
 	 */
-	static public function inst(song:String, ?modsAllowed:Bool = true):Sound
+	static public function inst(song:String, ?modsAllowed:Bool = true, ?beepOnNull:Bool = true):Sound
 	{
 		var key:String = formatToSongPath(song);
 		var library:String = (songAudioRoot != null && songAudioRoot.length > 0) ? songAudioRoot : 'songs';
@@ -448,7 +512,15 @@ class Paths
 		var nested:String = key + '/song/Inst';
 		if (soundAssetExists(nested, library, modsAllowed))
 			return returnSound(nested, library, modsAllowed);
-		return returnSound(key + '/Inst', library, modsAllowed);
+		var legacy:String = key + '/Inst';
+		if (soundAssetExists(legacy, library, modsAllowed))
+			return returnSound(legacy, library, modsAllowed);
+		// Inst missing must NOT become the Flixel beep in gameplay: the beep
+		// ends instantly, onComplete fires and the song finishes at 0:00.
+		trace('[Paths.inst] Inst nao encontrado: assets/' + library + '/' + key + '/audio/Inst.' + SOUND_EXT
+			+ ' (nem song/Inst, nem Inst solto). Confira se a musica entrou na build'
+			+ ' (base_game com BASE_GAME_FILES) e se a pasta e songs/<musica>/audio/.');
+		return beepOnNull ? returnSound(legacy, library, modsAllowed) : null;
 	}
 
 	/**
@@ -591,10 +663,10 @@ class Paths
 	{
 		var path:String = getPath(key, TEXT, null, !ignoreMods);
 		#if sys
-		return (FileSystem.exists(path)) ? File.getContent(path) : null;
-		#else
-		return (OpenFlAssets.exists(path, TEXT)) ? Assets.getText(path) : null;
+		if(FileSystem.exists(path)) return File.getContent(path);
 		#end
+		// Build assets (base_game is renamed to assets/): disk copy may not exist
+		return (OpenFlAssets.exists(path, TEXT)) ? Assets.getText(path) : null;
 	}
 
 	inline static public function font(key:String)
@@ -753,6 +825,8 @@ class Paths
 			#if sys
 			if(FileSystem.exists(file))
 				currentTrackedSounds.set(file, Sound.fromFile(file));
+			else if(OpenFlAssets.exists(file, SOUND))
+				currentTrackedSounds.set(file, OpenFlAssets.getSound(file));
 			#else
 			if(OpenFlAssets.exists(file, SOUND))
 				currentTrackedSounds.set(file, OpenFlAssets.getSound(file));
@@ -807,20 +881,37 @@ class Paths
 	inline static public function modsListFile():String
 		return 'content/modsList.txt';
 
+	// Positive-hit cache: getPath() calls modFolders() for almost every
+	// asset, and each call stat()s the disk once per enabled mod. Only
+	// existing mod files are cached (keyed by active mod set), so a file
+	// created later in the session is still found on the next lookup.
+	static var modFolderCache:Map<String, String> = new Map();
+
 	static public function modFolders(key:String)
 	{
+		var cacheKey:String = Mods.currentModDirectory + '|' + Mods.getGlobalMods().join(',') + '|' + key;
+		var cached:String = modFolderCache.get(cacheKey);
+		if(cached != null)
+			return cached;
+
 		if(Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
 		{
 			var fileToCheck:String = mods(Mods.currentModDirectory + '/' + key);
 			if(FileSystem.exists(fileToCheck))
+			{
+				modFolderCache.set(cacheKey, fileToCheck);
 				return fileToCheck;
+			}
 		}
 
 		for(mod in Mods.getGlobalMods())
 		{
 			var fileToCheck:String = mods(mod + '/' + key);
 			if(FileSystem.exists(fileToCheck))
+			{
+				modFolderCache.set(cacheKey, fileToCheck);
 				return fileToCheck;
+			}
 		}
 		return mods(key);
 	}
