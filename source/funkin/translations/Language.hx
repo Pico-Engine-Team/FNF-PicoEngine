@@ -4,7 +4,8 @@ using StringTools;
 
 class Language
 {
-	public static var defaultLangName:String = 'United States (USA)';
+	public static var defaultLangName:String = 'Ingles (USA)';
+
 	#if TRANSLATIONS_ALLOWED
 	private static var phrases:Map<String, String> = [];
 	#end
@@ -74,7 +75,6 @@ class Language
 			phrases.set(key, value.substring(n + 1, endQuote).replace('\\n', '\n'));
 			hasPhrases = true;
 		}
-
 		if (!hasPhrases)
 		{
 			try
@@ -125,7 +125,6 @@ class Language
 				str = str.replace(token, value != null ? Std.string(value) : '');
 			}
 		}
-
 		return str;
 	}
 
@@ -154,11 +153,13 @@ class Language
 	public static function addLuaCallbacks(lua:State)
 	{
 		if (lua == null) return;
-		Lua_helper.add_callback(lua, "getTranslationPhrase", function(key:String, ?defaultPhrase:String, ?values:Array<Dynamic> = null) {
+		Lua_helper.add_callback(lua, "getTranslationPhrase", function(key:String, ?defaultPhrase:String, ?values:Array<Dynamic> = null)
+		{
 			return getPhrase(key, defaultPhrase, values);
 		});
 
-		Lua_helper.add_callback(lua, "getFileTranslation", function(key:String) {
+		Lua_helper.add_callback(lua, "getFileTranslation", function(key:String) 
+		{
 			return getFileTranslation(key);
 		});
 	}

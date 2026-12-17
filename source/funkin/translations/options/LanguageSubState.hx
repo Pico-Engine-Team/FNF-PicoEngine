@@ -20,11 +20,10 @@ class LanguageSubState extends MusicBeatSubstate
 	public function new()
 	{
 		super();
-
 		var bg = new FlxSprite();
 		try
 		{
-			bg.loadGraphic(Paths.image('menus/backgrounds/menuDesat'));
+			bg.loadGraphic(Paths.image('menus/menuDesat'));
 		}
 		catch (e:Dynamic)
 		{
@@ -201,12 +200,12 @@ class LanguageSubState extends MusicBeatSubstate
 				MusicBeatState.resetState();
 			}
 			else close();
-			try { FlxG.sound.play(Paths.sound('cancelMenu')); } catch (e:Dynamic) {}
+			try { FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound')); } catch (e:Dynamic) {}
 		}
 
 		if (controls.ACCEPT && languages.length > 0)
 		{
-			try { FlxG.sound.play(Paths.sound('confirmMenu'), 0.6); } catch (e:Dynamic) {}
+			try { FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'), 0.6); } catch (e:Dynamic) {}
 			if (curSelected >= 0 && curSelected < languages.length)
 			{
 				try
@@ -232,7 +231,7 @@ class LanguageSubState extends MusicBeatSubstate
 			lang.alpha = 0.6;
 			if (num == curSelected) lang.alpha = 1;
 		}
-		try { FlxG.sound.play(Paths.sound('scrollMenu'), 0.6); } catch (e:Dynamic) {}
+		try { FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6); } catch (e:Dynamic) {}
 	}
 	#else
 	public function new()
