@@ -12,7 +12,6 @@ import funkin.states.menus.components.MusicPlayer;
 
 import funkin.substates.ResetScoreSubState;
 import funkin.substates.GameplayChangersSubState;
-import funkin.utils.engines.pico.EnginePerformance;
 
 import flixel.math.FlxMath;
 import flixel.text.FlxText.FlxTextBorderStyle;
@@ -59,8 +58,9 @@ class FreeplayMenuState extends MusicBeatState
 	var player:MusicPlayer;
 
 	var optionShit:Array<String> = [
-		'Freeplay Songs',
-		'Extra Songs'
+		'Story Mode',
+		'Freeplay Menu',
+		'Freeplay Extra Menu'
 	];
 
 	var inSelectMenu:Bool = true;
@@ -84,7 +84,6 @@ class FreeplayMenuState extends MusicBeatState
 
 	override function create()
 	{
-		try { EnginePerformance.flushPendingCleanup(); } catch(e:Dynamic) {}
 		
 		persistentUpdate = true;
 		try Paths.songAudioRoot = null catch(e:Dynamic) {}
@@ -141,7 +140,7 @@ class FreeplayMenuState extends MusicBeatState
 
 		if (titleText == null)
 		{
-			titleText = new Alphabet(0, 60, 'Freeplay Menu Songs', true);
+			titleText = new Alphabet(0, 60, 'Freeplay Menu', true);
 			titleText.screenCenter(X);
 			add(titleText);
 		}
@@ -195,7 +194,7 @@ class FreeplayMenuState extends MusicBeatState
 		if (menuItems == null || menuItems.length < 1)
 			return;
 
-		if (playSound) FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if (playSound) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 		selectCurSelected = FlxMath.wrap(selectCurSelected + change, 0, optionShit.length - 1);
 
 		for (i in 0...menuItems.length)
@@ -214,12 +213,17 @@ class FreeplayMenuState extends MusicBeatState
 		FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
 		switch (optionShit[selectCurSelected])
 		{
-			case 'Freeplay Songs':
+			case 'Story Mode':
 				hideSelectMenu();
 				inSelectMenu = false;
 				if (!freeplayBuilt) buildFreeplaySongList();
 				else showFreeplaySongList();
-			case 'Extra Songs':
+			case 'Freeplay Menu':
+				hideSelectMenu();
+				inSelectMenu = false;
+				if (!freeplayBuilt) buildFreeplaySongList();
+				else showFreeplaySongList();
+			case 'Freeplay Extra Menu':
 				#if PICO_ALLOWED
 				MusicBeatState.switchState(new funkin.states.menus.components.FreeplayExtraSongsMenuState());
 				#else
@@ -229,6 +233,36 @@ class FreeplayMenuState extends MusicBeatState
 				else showFreeplaySongList();
 				#end
 		}
+	}
+
+
+	// Codename-style data/config/freeplaySonglist.txt: one song per line, # = comment.
+	// If present, it decides which songs show and in what order.
+	function applyFreeplaySonglistTxt():Void
+	{
+		try
+		{
+			var text:String = null;
+			for (path in ['data/config/freeplaySonglist.txt', 'config/freeplaySonglist.txt', 'freeplaySonglist.txt'])
+			{
+				try { if (Paths.fileExists(path, TEXT)) { text = Paths.getTextFromFile(path); break; } } catch(e:Dynamic) {}
+			}
+			if (text == null) return;
+			var order:Array<String> = [];
+			for (line in text.split('\n'))
+			{
+				var name:String = line.trim();
+				if (name.length < 1 || name.startsWith('#')) continue;
+				order.push(name.toLowerCase());
+			}
+			if (order.length < 1) return;
+			var sorted:Array<FreeplaySongData> = [];
+			for (name in order)
+				for (song in songs)
+					if (song.songName.toLowerCase() == name && !sorted.contains(song)) sorted.push(song);
+			if (sorted.length > 0) songs = sorted;
+		}
+		catch(e:Dynamic) {}
 	}
 
 	function showFreeplaySongList():Void
@@ -302,6 +336,7 @@ class FreeplayMenuState extends MusicBeatState
 			}
 		}
 		Mods.loadTopMod();
+		applyFreeplaySonglistTxt();
 
 		// Snapshot + mod directory filter list (Psych Online < ALL > style)
 		allSongs = songs.copy();
@@ -578,7 +613,7 @@ class FreeplayMenuState extends MusicBeatState
 
 				if(FlxG.mouse.wheel != 0)
 				{
-					FlxG.sound.play(Paths.sound('scrollMenu'), 0.2);
+					FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.2);
 					changeSelection(-shiftMult * FlxG.mouse.wheel, false);
 				}
 			}
@@ -760,9 +795,9 @@ class FreeplayMenuState extends MusicBeatState
 				trace('CHANGED MOD DIRECTORY, RELOADING STUFF');
 				Paths.freeGraphicsFromMemory();
 			}
-			LoadingScreenMenuState.prepareToSong();
+			LoadingScreenState.prepareToSong();
 			FreeplayMenuState.returnToLastSong = true;
-			LoadingScreenMenuState.loadAndSwitchState(new PlayState());
+			LoadingScreenState.loadAndSwitchState(new PlayState());
 			#if !SHOW_LOADING_SCREEN FlxG.sound.music.stop(); #end
 			stopMusicPlay = true;
 
@@ -775,7 +810,7 @@ class FreeplayMenuState extends MusicBeatState
 		{
 			persistentUpdate = false;
 			openSubState(new ResetScoreSubState(songs[curSelected].songName, curDifficulty, songs[curSelected].songCharacter, songs[curSelected].week, true));
-			FlxG.sound.play(Paths.sound('scrollMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 		}
 
 		updateTexts(elapsed);
@@ -792,7 +827,7 @@ class FreeplayMenuState extends MusicBeatState
 			#else
 			var character:Dynamic = Json.parse(Assets.getText(path));
 			#end
-			return character.vocals_file;
+			return null; // vocals via metadata
 		}
 		catch (e:Dynamic) {}
 		return null;
@@ -833,8 +868,7 @@ class FreeplayMenuState extends MusicBeatState
 		songData.cycleVariation(change);
 		songData.applyVariationMeta();
 		refreshSongListItem(curSelected);
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
-		// Meta difficulties may change per variation
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 		applySongMetaDifficultyList(songData);
 		if(curDifficulty >= Difficulty.list.length)
 			curDifficulty = Difficulty.list.length - 1;
@@ -842,7 +876,6 @@ class FreeplayMenuState extends MusicBeatState
 		changeDiff();
 	}
 
-	/** Update alphabet text + icon + bg color for one freeplay entry */
 	function refreshSongListItem(index:Int):Void
 	{
 		if(index < 0 || index >= songs.length) return;
@@ -946,7 +979,7 @@ class FreeplayMenuState extends MusicBeatState
 			return;
 
 		curSelected = FlxMath.wrap(curSelected + change, 0, songs.length - 1);
-		if(playSound) FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if(playSound) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 
 		var newColor:Int = songs[curSelected].color;
 		if(newColor != intendedColor)
@@ -1100,9 +1133,9 @@ class FreeplayMenuState extends MusicBeatState
 	{
 		super.destroy();
 
-		FlxG.autoPause = Preferences.data.autoPause;
+		FlxG.autoPause = Preferences.data.gameAutoPuase;
 		if (FlxG.sound.music != null && !FlxG.sound.music.playing && !stopMusicPlay)
-			FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+			FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 	}
 
 
@@ -1301,7 +1334,7 @@ class FreeplayMenuState extends MusicBeatState
 			return;
 		}
 		curModDirectoryIndex = FlxMath.wrap(curModDirectoryIndex + change, 0, modDirectoryList.length - 1);
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 		applyModDirectoryFilter(true);
 		updateModDirectoryLabel();
 	}
@@ -1567,10 +1600,13 @@ class FreeplaySongData
 		else if(meta.opponent != null && meta.opponent.trim().length > 0 && asBase)
 			songCharacter = meta.opponent.trim();
 
-		color = SongMeta.parseFreeplayColor(meta.freeplayColor, color);
+		// MetaDefault (metadata not found) must not override the week color
+		if(meta.loadedPath != 'MetaDefault')
+			color = SongMeta.parseFreeplayColor(meta.freeplayColor, color);
 
-		if(meta.difficulties != null && meta.difficulties.length > 0)
-			difficulties = meta.difficulties.copy();
+		var fpDiffs:Array<String> = meta.getFreeplayDifficulties();
+		if(fpDiffs != null && fpDiffs.length > 0)
+			difficulties = fpDiffs;
 
 		if(asBase)
 		{

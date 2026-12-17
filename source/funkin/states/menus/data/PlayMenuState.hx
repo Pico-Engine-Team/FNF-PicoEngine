@@ -157,7 +157,7 @@ class PlayMenuState extends MusicBeatState
 			{
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				MusicBeatState.switchState(new MainMenuState());
 			}
 
@@ -218,7 +218,7 @@ class PlayMenuState extends MusicBeatState
 	{
 		curSelected = FlxMath.wrap(curSelected + change, 0, options.length - 1);
 		if (playSound)
-			FlxG.sound.play(Paths.sound('scrollMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 
 		for (i in 0...cards.length)
 		{

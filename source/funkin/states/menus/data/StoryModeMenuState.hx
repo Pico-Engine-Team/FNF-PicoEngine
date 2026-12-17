@@ -1,8 +1,10 @@
 package funkin.states.menus.data;
 
 import funkin.data.WeekData;
-import funkin.play.Highscore;
-import funkin.stages.StageData;
+import funkin.play.components.Highscore;
+import funkin.play.components.SongMeta;
+import funkin.play.data.Difficulty;
+import funkin.states.stages.StageData;
 
 import funkin.states.menus.components.MenuItem;
 import funkin.states.menus.components.MenuCharacter;
@@ -15,12 +17,12 @@ import flixel.graphics.FlxGraphic;
 
 class StoryModeMenuState extends MusicBeatState
 {
-	public static var weekCompleted:Map<String, Bool> = new Map<String, Bool>();
 	private static var lastDifficultyName:String = '';
+	public static var weekCompleted:Map<String, Bool> = new Map<String, Bool>();
 	private static var lastDifficultyByWeek:Map<String, String> = new Map<String, String>();
 	private static var curWeek:Int = 0;
 
-	var scoreText:FlxText;
+	var levelText:FlxText;
 	var curDifficulty:Int = 1;
 	var txtWeekTitle:FlxText;
 	var bgSprite:FlxSprite;
@@ -35,7 +37,6 @@ class StoryModeMenuState extends MusicBeatState
 	var leftArrow:FlxSprite;
 	var rightArrow:FlxSprite;
 	var loadedWeeks:Array<WeekData> = [];
-
 	override function create()
 	{
 		Paths.clearStoredMemory();
@@ -51,26 +52,23 @@ class StoryModeMenuState extends MusicBeatState
 
 		if(WeekData.weeksList.length < 1)
 		{
-			FlxTransitionableState.skipNextTransIn = true;
 			persistentUpdate = false;
-			MusicBeatState.switchState(new funkin.states.ErrorState("NO LEVELS ADDED FOR STORY MODE\n\nPress ACCEPT to go to the Week Editor Menu.\nPress BACK to return to Main Menu.",
+			FlxTransitionableState.skipNextTransIn = true;
+			MusicBeatState.switchState(new funkin.states.ErrorState("NO WEEKS ADDED FOR STORY MODE\n\nPress ACCEPT to go to the Week Editor Menu.\nPress BACK to return to Main Menu.",
 			function() MusicBeatState.switchState(new funkin.states.editors.data.WeekEditorState()),
 			function() MusicBeatState.switchState(new funkin.states.menus.MainMenuState())));
 			return;
 		}
 		if(curWeek >= WeekData.weeksList.length) curWeek = 0;
 
-		scoreText = new FlxText(10, 10, 0, Language.getPhrase('week_score', 'SCORE: {1}', [lerpScore]), 36);
-		scoreText.setFormat(Paths.font("vcr.ttf"), 32);
+		levelText = new FlxText(10, 10, 0, Language.getPhrase('levels_score', 'HIGHSCORE: ({1})', [lerpScore]), 36);
+		levelText.setFormat(Paths.font("vcr.ttf"), 32);
 
 		txtWeekTitle = new FlxText(FlxG.width * 0.7, 10, 0, "", 32);
 		txtWeekTitle.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, RIGHT);
 		txtWeekTitle.alpha = 0.7;
 
-		var ui_tex = Paths.getSparrowAtlas('menus/storymode_menu/ui/Menu_UI');
-		if(ui_tex == null) ui_tex = Paths.getSparrowAtlas('menus/storymode_menu//Menu_UI');
-		if(ui_tex == null) ui_tex = Paths.getSparrowAtlas('campaign_menu_UI_assets');
-		if(ui_tex == null) ui_tex = Paths.getSparrowAtlas('menus/storymode_menu/Menu_UI');
+		var ui_tex = Paths.getSparrowAtlas('menus/storymode_menu/ui/menu_ui');
 		var bgYellow:FlxSprite = new FlxSprite(0, 56).makeGraphic(FlxG.width, 386, 0xFFF9CF51);
 		bgSprite = new FlxSprite(0, 56);
 
@@ -101,11 +99,7 @@ class StoryModeMenuState extends MusicBeatState
 				weekThing.targetY = itemTargetY;
 				itemTargetY += Math.max(weekThing.height, 110) + 10;
 				grpWeekText.add(weekThing);
-
 				weekThing.screenCenter(X);
-				// weekThing.updateHitbox();
-
-				// Needs an offset thingie
 				if (isLocked)
 				{
 					var lock:FlxSprite = new FlxSprite(weekThing.width + 10 + weekThing.x);
@@ -120,7 +114,7 @@ class StoryModeMenuState extends MusicBeatState
 					{
 						lock.makeGraphic(32, 32, 0xFF888888);
 					}
-					lock.ID = num; // index in loadedWeeks / grpWeekText
+					lock.ID = num;
 					grpLocks.add(lock);
 				}
 				num++;
@@ -194,16 +188,16 @@ class StoryModeMenuState extends MusicBeatState
 		txtTracklist.font = Paths.font("vcr.ttf");
 		txtTracklist.color = 0xFFe55777;
 		add(txtTracklist);
-		add(scoreText);
+		add(levelText);
 		add(txtWeekTitle);
 
 		changeWeek();
 		changeDifficulty();
-
 		super.create();
 	}
 
-	override function closeSubState() {
+	override function closeSubState()
+	{
 		persistentUpdate = true;
 		changeWeek();
 		super.closeSubState();
@@ -215,7 +209,7 @@ class StoryModeMenuState extends MusicBeatState
 		{
 			if (controls.BACK && !movedBack && !selectedWeek)
 			{
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				movedBack = true;
 				MusicBeatState.switchState(new funkin.states.menus.MainMenuState());
 			}
@@ -226,8 +220,6 @@ class StoryModeMenuState extends MusicBeatState
 		{
 			lerpScore = Math.floor(FlxMath.lerp(intendedScore, lerpScore, Math.exp(-elapsed * 30)));
 			if(Math.abs(intendedScore - lerpScore) < 10) lerpScore = intendedScore;
-	
-			scoreText.text = Language.getPhrase('week_score', 'SCORE: {1}', [lerpScore]);
 		}
 		if (!movedBack && !selectedWeek)
 		{
@@ -235,20 +227,20 @@ class StoryModeMenuState extends MusicBeatState
 			if (controls.UI_UP_P)
 			{
 				changeWeek(-1);
-				FlxG.sound.play(Paths.sound('scrollMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 				changeDiff = true;
 			}
 
 			if (controls.UI_DOWN_P)
 			{
 				changeWeek(1);
-				FlxG.sound.play(Paths.sound('scrollMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 				changeDiff = true;
 			}
 
 			if(FlxG.mouse.wheel != 0)
 			{
-				FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 				changeWeek(-FlxG.mouse.wheel);
 				changeDifficulty();
 			}
@@ -274,7 +266,6 @@ class StoryModeMenuState extends MusicBeatState
 			{
 				persistentUpdate = false;
 				openSubState(new ResetScoreSubState('', curDifficulty, '', curWeek));
-				//FlxG.sound.play(Paths.sound('scrollMenu'));
 			}
 			else if (controls.ACCEPT)
 				selectWeek();
@@ -282,7 +273,7 @@ class StoryModeMenuState extends MusicBeatState
 
 		if (controls.BACK && !movedBack && !selectedWeek)
 		{
-			FlxG.sound.play(Paths.sound('cancelMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
 			movedBack = true;
 			MusicBeatState.switchState(new funkin.states.menus.MainMenuState());
 		}
@@ -319,7 +310,7 @@ class StoryModeMenuState extends MusicBeatState
 			var songArray:Array<String> = PlayState.buildStoryPlaylist(loadedWeeks[curWeek]);
 			if(songArray.length < 1)
 			{
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
 				return;
 			}
 
@@ -333,7 +324,9 @@ class StoryModeMenuState extends MusicBeatState
 
 				PlayState.storyDifficulty = curDifficulty;
 
-				PlayState.loadSongWithVariationFallback(PlayState.storyPlaylist[0], null, curDifficulty, false);
+				var firstVar:String = PlayState.getStorySongVariation(PlayState.storyPlaylist[0]);
+				var firstHint:Dynamic = firstVar.length > 0 ? { songVariation: firstVar, variation: firstVar, song: PlayState.storyPlaylist[0] } : null;
+				PlayState.loadSongWithVariationFallback(PlayState.storyPlaylist[0], cast firstHint, curDifficulty, firstVar.length > 0);
 				PlayState.campaignScore = 0;
 				PlayState.campaignMisses = 0;
 			}
@@ -359,7 +352,7 @@ class StoryModeMenuState extends MusicBeatState
 			}
 
 			var directory = StageData.forceNextDirectory;
-			LoadingScreenMenuState.loadNextDirectory();
+			LoadingScreenState.loadNextDirectory();
 			StageData.forceNextDirectory = directory;
 
 			@:privateAccess
@@ -368,11 +361,11 @@ class StoryModeMenuState extends MusicBeatState
 				trace('CHANGED MOD DIRECTORY, RELOADING STUFF');
 				Paths.freeGraphicsFromMemory();
 			}
-			LoadingScreenMenuState.prepareToSong();
+			LoadingScreenState.prepareToSong();
 			new FlxTimer().start(1, function(tmr:FlxTimer)
 			{
 				#if !SHOW_LOADING_SCREEN FlxG.sound.music.stop(); #end
-				LoadingScreenMenuState.loadAndSwitchState(new PlayState(), true);
+				LoadingScreenState.loadAndSwitchState(new PlayState(), true);
 				funkin.states.menus.data.FreeplayMenuState.destroyFreeplayVocals();
 			});
 			
@@ -380,7 +373,7 @@ class StoryModeMenuState extends MusicBeatState
 			DiscordClient.loadModRPC();
 			#end
 		}
-		else FlxG.sound.play(Paths.sound('cancelMenu'));
+		else FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
 	}
 
 	function changeDifficulty(change:Int = 0):Void
@@ -481,6 +474,21 @@ class StoryModeMenuState extends MusicBeatState
 		PlayState.storyWeek = curWeek;
 
 		Difficulty.loadFromWeek(leWeek, false);
+		// Story Mode: songStoryDifficulties from first song's metadata
+		try
+		{
+			var storySongs:Array<String> = PlayState.buildStoryPlaylist(leWeek);
+			if(storySongs.length > 0)
+			{
+				var storyMeta = SongMeta.load(Paths.formatToSongPath(storySongs[0]));
+				if(storyMeta != null)
+				{
+					var storyDiffs:Array<String> = storyMeta.getStoryDifficulties();
+					if(storyDiffs != null && storyDiffs.length > 0) Difficulty.list = storyDiffs;
+				}
+			}
+		}
+		catch(e:Dynamic) {}
 		difficultySelectors.visible = unlocked;
 
 		curDifficulty = getWeekDifficultyIndex(leWeek);
