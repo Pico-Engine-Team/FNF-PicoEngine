@@ -10,7 +10,7 @@ class ExitConfirmationPrompt extends Prompt
 		{
 			FlxG.mouse.visible = false;
 			MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
-			FlxG.sound.playMusic(Paths.music('freakyMenu'));
+			FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 			if(finishCallback != null) finishCallback();
 		}, 'Exit');
 	}

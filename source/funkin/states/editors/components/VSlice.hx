@@ -1,7 +1,7 @@
 package funkin.states.editors.components;
 
 import funkin.play.Song;
-import funkin.play.Difficulty;
+import funkin.play.data.Difficulty;
 
 import flixel.math.FlxMath;
 import flixel.util.FlxSort;
@@ -228,7 +228,6 @@ class VSlice
 				}
 				sectionData.push(sec);
 			}
-
 			var noteSec:Int = 0;
 			var time:Float = 0;
 			for (note in notes)
@@ -242,13 +241,13 @@ class VSlice
 				if(sectionData[noteSec] != null)
 					sectionData[noteSec].sectionNotes.push(psychNote);
 			}
-
-			var swagSong:SwagSong = {
+			var swagSong:SwagSong =
+			{
 				song: metadata.songName,
 				notes: sectionData,
 				events: [],
 				bpm: songBpm,
-				needsVoices: true, //There's no value on V-Slice to identify if there are vocals as it checks automatically
+				needsVoices: true,
 				speed: scrollSpeed,
 				offset: 0,
 
@@ -258,14 +257,13 @@ class VSlice
 				stage: stage,
 				format: 'psych_v1_convert'
 			}
-
 			Reflect.setField(swagSong, 'artist', metadata.artist);
 			Reflect.setField(swagSong, 'charter', metadata.charter);
-			Reflect.setField(swagSong, 'generatedBy', 'Pico Engine v${MainMenuState.PicoVersion} - Chart V-Slice Converter');
+			Reflect.setField(swagSong, 'generatedBy', 'Friday Night Funkin - Pico Engine v${MainMenuState.picoEngineVersion} - Chart VSlice Import');
 			songDifficulties.set(diff, swagSong);
 		}
-		var pack:PsychPackage = {difficulties: songDifficulties, events: null};
 
+		var pack:PsychPackage = {difficulties: songDifficulties, events: null};
 		var fileEvents:Array<Dynamic> = [];
 		var remainingEvents:Array<Dynamic> = allEvents.filter((event:Dynamic) -> !focusCameraEvents.contains(event));
 		if(remainingEvents.length > 0)
@@ -326,7 +324,7 @@ class VSlice
 		}
 
 		var notes:Array<VSliceNote> = [];
-		var generatedBy:String = 'Friday Night Funkin - ${MainMenuState.FunkinVersion}';
+		var generatedBy:String = 'Friday Night Funkin - ${MainMenuState.funkinVersion}';
 		var timeChanges:Array<VSliceTimeChange> = [];
 		
 		var time:Float = 0;
@@ -380,7 +378,7 @@ class VSlice
 		else if(Reflect.hasField(songData, 'composer')) composer = Reflect.field(songData, 'composer');
 		
 		var charter:String = 'Unknown';
-		if(Reflect.hasField(songData, 'charter')) composer = Reflect.field(songData, 'charter');
+		if(Reflect.hasField(songData, 'charter')) charter = Reflect.field(songData, 'charter');
 
 		// Has to add all difficulties or it might crash on V-Slice's Freeplay
 		var diffs:Array<String> = null;
@@ -462,7 +460,6 @@ class VSlice
 			mustHitSection: true,
 		};
 	}
-
 	static function sortByTime(Obj1:Dynamic, Obj2:Dynamic):Int
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1.t, Obj2.t);
 }

@@ -265,8 +265,8 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 		outputTxt.text = txt;
 		outputTime = 3;
 		
-		if(isError) FlxG.sound.play(Paths.sound('cancelMenu'), 0.4);
-		else FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if(isError) FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 0.4);
+		else FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 	}
 	
 	override function destroy()
