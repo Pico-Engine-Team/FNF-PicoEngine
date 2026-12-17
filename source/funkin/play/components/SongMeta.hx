@@ -72,6 +72,7 @@ class SongMeta
 	public var storyDifficulties:Array<String> = null;
 	/** Freeplay only (freeplay_difficulty) */
 	public var freeplayDifficulties:Array<String> = null;
+	public var songFreeplayExtraDificuldades:Array<String> = null;
 	/**
 	 * Where this song is listed: freeplay | freeplayExtra
 	 * (like weekSection, but song-only — no storymode here)
@@ -87,6 +88,13 @@ class SongMeta
 	function get_pauseSong():String return pauseSongMenu;
 	function set_pauseSong(v:String):String return pauseSongMenu = v;
 	public var useModcharts:Null<Bool> = null;
+	public var useMiddlescroll:Null<Bool> = null;
+	public var enableCutscene:Null<Bool> = null;
+	public var enableDialogues:Null<Bool> = null;
+	public var introDialogue:String = null;
+	public var endDialogue:String = null;
+	public var introCutscene:String = null;
+	public var endCutscene:String = null;
 	public var freeplayIcon:String = null;
 	/**
 	 * Freeplay tint as "#RRGGBB" after load.
@@ -121,6 +129,70 @@ class SongMeta
 	 *   2) metadata.json
 	 * Variation fields overlay base meta when both exist.
 	 */
+	// Session cache: Freeplay/Story/PlayState load the same metadata many
+	// times (once per song in the list, again on select, again in gameplay).
+	// Key includes folder + variation + extra flag + active mod, so switching
+	// mods never serves another mod's metadata. Callers get a clone, so
+	// editing a returned meta (Chart Editor) never pollutes the cache.
+	static var loadCache:Map<String, SongMeta> = new Map();
+
+	public static function clearLoadCache():Void
+	{
+		loadCache.clear();
+	}
+
+	static function loadCacheKey(folder:String, extraFreeplay:Bool, variationKey:String):String
+	{
+		var modKey:String = '';
+		#if MODS_ALLOWED
+		try modKey = Mods.currentModDirectory + '|' + Mods.getGlobalMods().join(',') catch(e:Dynamic) {}
+		#end
+		return folder + '|' + (extraFreeplay ? 'extra' : 'normal') + '|'
+			+ (variationKey != null ? variationKey : '') + '|' + modKey;
+	}
+
+	public function clone():SongMeta
+	{
+		var c:SongMeta = new SongMeta();
+		c.songFileName = songFileName;
+		c.displayName = displayName;
+		c.artist = artist;
+		c.charter = charter;
+		c.album = album;
+		c.stage = stage;
+		c.noteStyle = noteStyle;
+		c.player = player;
+		c.opponent = opponent;
+		c.girlfriend = girlfriend;
+		c.difficulties = difficulties != null ? difficulties.copy() : null;
+		c.storyDifficulties = storyDifficulties != null ? storyDifficulties.copy() : null;
+		c.freeplayDifficulties = freeplayDifficulties != null ? freeplayDifficulties.copy() : null;
+		c.songFreeplayExtraDificuldades = songFreeplayExtraDificuldades != null ? songFreeplayExtraDificuldades.copy() : null;
+		c.songSection = songSection != null ? songSection.copy() : null;
+		c.variations = variations != null ? variations.copy() : null;
+		c.songVariation = songVariation;
+		c.pauseSongMenu = pauseSongMenu;
+		c.useModcharts = useModcharts;
+		c.useMiddlescroll = useMiddlescroll;
+		c.enableCutscene = enableCutscene;
+		c.enableDialogues = enableDialogues;
+		c.introDialogue = introDialogue;
+		c.endDialogue = endDialogue;
+		c.introCutscene = introCutscene;
+		c.endCutscene = endCutscene;
+		c.freeplayIcon = freeplayIcon;
+		c.freeplayColor = freeplayColor;
+		c.playerVocals = playerVocals;
+		c.opponentVocals = opponentVocals;
+		c.instSuffix = instSuffix;
+		c.vocalsSuffix = vocalsSuffix;
+		c.vocalPlayerSuffix = vocalPlayerSuffix;
+		c.vocalOpponentSuffix = vocalOpponentSuffix;
+		c.loadedFormat = loadedFormat;
+		c.loadedPath = loadedPath;
+		return c;
+	}
+
 	public static function load(songFolder:String, ?formatOverride:String = null, ?extraFreeplay:Bool = false, ?variation:String = null):SongMeta
 	{
 		// metadata.json is mandatory (FNF / Codename style): JSON only, no .txt.
@@ -132,6 +204,10 @@ class SongMeta
 			return MetaDefault(songFolder);
 
 		var variationKey:String = normalizeVariationKey(variation);
+		var cacheKey:String = loadCacheKey(folder, extraFreeplay, variationKey);
+		var cached:SongMeta = loadCache.get(cacheKey);
+		if(cached != null)
+			return cached.clone();
 		var baseMeta:SongMeta = loadJson(folder, extraFreeplay, null);
 		var variationMeta:SongMeta = variationKey != null ? loadJson(folder, extraFreeplay, variationKey) : null;
 
@@ -149,7 +225,8 @@ class SongMeta
 			baseMeta.loadedPath = variationMeta.loadedPath;
 			baseMeta.loadedFormat = variationMeta.loadedFormat;
 		}
-		return baseMeta;
+		loadCache.set(cacheKey, baseMeta);
+		return baseMeta.clone();
 	}
 
 	/**
@@ -181,6 +258,9 @@ class SongMeta
 		meta.vocalOpponentSuffix = normalizeVocalToken(meta.opponentVocals);
 		meta.pauseSongMenu = 'pauseSongMenu/default/breakfast';
 		meta.useModcharts = false;
+		meta.useMiddlescroll = false;
+		meta.enableCutscene = false;
+		meta.enableDialogues = false;
 		meta.loadedFormat = FORMAT_JSON;
 		meta.loadedPath = 'MetaDefault';
 		return meta;
@@ -194,9 +274,13 @@ class SongMeta
 		// copy back, keeping loaded path/format of the real file
 		var path:String = meta.loadedPath;
 		var format:String = meta.loadedFormat;
+		var realColor:String = meta.freeplayColor;
 		overlayMeta(meta, filled);
 		meta.loadedPath = path;
 		meta.loadedFormat = format;
+		// No freeplayColor in the real file stays null, so Freeplay keeps the
+		// week color instead of always showing the MetaDefault BF blue.
+		meta.freeplayColor = realColor;
 	}
 
 	/** "Pico" / "pico" / "meta-pico" → "pico" */
@@ -230,12 +314,20 @@ class SongMeta
 		if(overlay.difficulties != null) base.difficulties = overlay.difficulties;
 		if(overlay.storyDifficulties != null) base.storyDifficulties = overlay.storyDifficulties;
 		if(overlay.freeplayDifficulties != null) base.freeplayDifficulties = overlay.freeplayDifficulties;
+		if(overlay.songFreeplayExtraDificuldades != null) base.songFreeplayExtraDificuldades = overlay.songFreeplayExtraDificuldades;
 		if(overlay.songSection != null) base.songSection = overlay.songSection;
 		// keep base songVariations list unless overlay explicitly sets it
 		if(overlay.variations != null) base.variations = overlay.variations;
 		if(overlay.songVariation != null) base.songVariation = overlay.songVariation;
 		if(overlay.pauseSongMenu != null) base.pauseSongMenu = overlay.pauseSongMenu;
 		if(overlay.useModcharts != null) base.useModcharts = overlay.useModcharts;
+		if(overlay.useMiddlescroll != null) base.useMiddlescroll = overlay.useMiddlescroll;
+		if(overlay.enableCutscene != null) base.enableCutscene = overlay.enableCutscene;
+		if(overlay.enableDialogues != null) base.enableDialogues = overlay.enableDialogues;
+		if(overlay.introDialogue != null) base.introDialogue = overlay.introDialogue;
+		if(overlay.endDialogue != null) base.endDialogue = overlay.endDialogue;
+		if(overlay.introCutscene != null) base.introCutscene = overlay.introCutscene;
+		if(overlay.endCutscene != null) base.endCutscene = overlay.endCutscene;
 		if(overlay.freeplayIcon != null) base.freeplayIcon = overlay.freeplayIcon;
 		if(overlay.freeplayColor != null) base.freeplayColor = overlay.freeplayColor;
 		if(overlay.playerVocals != null) base.playerVocals = overlay.playerVocals;
@@ -289,6 +381,8 @@ class SongMeta
 		// NEW layout
 		try list.push(Paths.getPath(folder + '/' + fileName, TEXT, 'songs', true)) catch(e:Dynamic) {}
 		list.push('assets/songs/' + folder + '/' + fileName);
+		list.push('assets/base_game/songs/' + folder + '/' + fileName);
+		list.push('assets/base_game/shared/songs/' + folder + '/' + fileName);
 
 		// Extra freeplay
 		try list.push(Paths.getPath('extra-songs/' + folder + '/' + fileName, TEXT, 'data', true)) catch(e:Dynamic) {}
@@ -328,6 +422,17 @@ class SongMeta
 				return sys.io.File.getContent(full);
 		}
 		catch(e:Dynamic) {}
+		#end
+		// Build asset first: base_game/songs is renamed to assets/songs in the
+		// build, so an old disk copy in assets/songs must not shadow the
+		// updated metadata (freeplayColor) that came from base_game.
+		try
+		{
+			if(openfl.utils.Assets.exists(path))
+				return openfl.utils.Assets.getText(path);
+		}
+		catch(e:Dynamic) {}
+		#if MODS_ALLOWED
 		try
 		{
 			if(sys.FileSystem.exists(path))
@@ -335,18 +440,24 @@ class SongMeta
 		}
 		catch(e:Dynamic) {}
 		#end
-		try
-		{
-			if(openfl.utils.Assets.exists(path))
-				return openfl.utils.Assets.getText(path);
-		}
-		catch(e:Dynamic) {}
-		try
-		{
-			return Paths.getTextFromFile(path);
-		}
-		catch(e:Dynamic) {}
 		return null;
+	}
+
+	static function readCutsceneDialogues(meta:SongMeta, data:Dynamic):Void
+	{
+		if(data == null) return;
+		if(meta.useMiddlescroll == null) meta.useMiddlescroll = boolField(data, ['useMiddlescroll', 'useMiddleScroll']);
+		var cd:Dynamic = Reflect.field(data, 'cutscene_dialogues');
+		if(cd == null) cd = Reflect.field(data, 'cutsceneDialogues');
+		if(cd != null)
+		{
+			if(meta.enableCutscene == null) meta.enableCutscene = boolField(cd, ['enable-cutscene', 'enableCutscene']);
+			if(meta.enableDialogues == null) meta.enableDialogues = boolField(cd, ['enable-dialogues', 'enableDialogues']);
+			if(meta.introDialogue == null) meta.introDialogue = strField(cd, ['introDialogue', 'intro']);
+			if(meta.endDialogue == null) meta.endDialogue = strField(cd, ['endDialogue', 'end']);
+			if(meta.introCutscene == null) meta.introCutscene = strField(cd, ['introCutscene', 'cutscene', 'introVideo']);
+			if(meta.endCutscene == null) meta.endCutscene = strField(cd, ['endCutscene', 'endVideo']);
+		}
 	}
 
 	/** Parse flat Pico metadata.json or V-Slice-like nested JSON. */
@@ -362,6 +473,7 @@ class SongMeta
 		meta.album = strField(data, ['album']);
 		meta.pauseSongMenu = strField(data, ['PauseSongMenu', 'pauseSongMenu', 'pauseSong', 'pauseMusic']);
 		meta.useModcharts = boolField(data, ['useModcharts', 'useModCharts']);
+		readCutsceneDialogues(meta, data);
 		meta.freeplayIcon = strField(data, ['freeplayIcon', 'icon']);
 		meta.freeplayColor = freeplayColorField(data, ['freeplayColor', 'color']);
 		meta.instSuffix = strField(data, ['instSuffix', 'instrumentalSuffix']);
@@ -431,9 +543,11 @@ class SongMeta
 			if(meta.difficulties == null)
 				meta.difficulties = stringArrayField(playData, ['songDifficulties', 'chart_Difficulties', 'difficulties']);
 			if(meta.storyDifficulties == null)
-				meta.storyDifficulties = stringArrayField(playData, ['storymode_difficulty', 'storyDifficulties', 'story_difficulty']);
+				meta.storyDifficulties = stringArrayField(playData, ['songStoryDifficulties', 'storymode_difficulty', 'storyDifficulties', 'story_difficulty']);
 			if(meta.freeplayDifficulties == null)
-				meta.freeplayDifficulties = stringArrayField(playData, ['freeplay_difficulty', 'freeplayDifficulties', 'freeplay_diffs']);
+				meta.freeplayDifficulties = stringArrayField(playData, ['songFreeplayDifficulties', 'freeplay_difficulty', 'freeplayDifficulties', 'freeplay_diffs']);
+			if(meta.songFreeplayExtraDificuldades == null)
+				meta.songFreeplayExtraDificuldades = stringArrayField(playData, ['songFreeplayExtraDificuldades', 'songFreeplayExtraDifficulties']);
 			if(meta.difficulties == null && meta.freeplayDifficulties != null)
 				meta.difficulties = meta.freeplayDifficulties.copy();
 			else if(meta.difficulties == null && meta.storyDifficulties != null)
@@ -447,6 +561,7 @@ class SongMeta
 			if(meta.freeplayIcon == null) meta.freeplayIcon = strField(playData, ['freeplayIcon', 'icon']);
 			if(meta.freeplayColor == null) meta.freeplayColor = freeplayColorField(playData, ['freeplayColor', 'color']);
 			if(meta.useModcharts == null) meta.useModcharts = boolField(playData, ['useModcharts', 'useModCharts']);
+			readCutsceneDialogues(meta, playData);
 			if(meta.pauseSongMenu == null) meta.pauseSongMenu = strField(playData, ['PauseSongMenu', 'pauseSongMenu', 'pauseSong', 'pauseMusic']);
 			// Vocals character ids (Player-Vocals / Opponent-Vocals arrays or strings)
 			if(meta.playerVocals == null)
@@ -483,9 +598,9 @@ class SongMeta
 		if(meta.opponent == null) meta.opponent = strField(data, ['opponent', 'player2', 'dad']);
 		if(meta.girlfriend == null) meta.girlfriend = strField(data, ['girlfriend', 'gfVersion', 'gf']);
 		if(meta.storyDifficulties == null)
-			meta.storyDifficulties = stringArrayField(data, ['storymode_difficulty', 'storyDifficulties']);
+			meta.storyDifficulties = stringArrayField(data, ['songStoryDifficulties', 'storymode_difficulty', 'storyDifficulties']);
 		if(meta.freeplayDifficulties == null)
-			meta.freeplayDifficulties = stringArrayField(data, ['freeplay_difficulty', 'freeplayDifficulties']);
+			meta.freeplayDifficulties = stringArrayField(data, ['songFreeplayDifficulties', 'freeplay_difficulty', 'freeplayDifficulties']);
 		if(meta.songSection == null)
 			meta.songSection = stringArrayField(data, ['songSection', 'song_section', 'section']);
 		if(meta.difficulties == null) meta.difficulties = stringArrayField(data, ['chart_Difficulties', 'difficulties']);
@@ -676,6 +791,9 @@ class SongMeta
 		var play:Dynamic = {};
 		var diffs:Array<String> = difficulties != null ? difficulties : (freeplayDifficulties != null ? freeplayDifficulties : storyDifficulties);
 		if(diffs != null && diffs.length > 0) Reflect.setField(play, 'songDifficulties', diffs);
+		if(storyDifficulties != null && storyDifficulties.length > 0) Reflect.setField(play, 'songStoryDifficulties', storyDifficulties);
+		if(freeplayDifficulties != null && freeplayDifficulties.length > 0) Reflect.setField(play, 'songFreeplayDifficulties', freeplayDifficulties);
+		if(songFreeplayExtraDificuldades != null && songFreeplayExtraDificuldades.length > 0) Reflect.setField(play, 'songFreeplayExtraDificuldades', songFreeplayExtraDificuldades);
 		if(variations != null && variations.length > 0) Reflect.setField(play, 'songVariations', variations);
 		if(stage != null) Reflect.setField(play, 'stage', stage);
 		if(noteStyle != null) Reflect.setField(play, 'noteStyle', noteStyle);
@@ -691,6 +809,15 @@ class SongMeta
 			Reflect.setField(play, 'Opponent-Vocals', [opponentVocals]);
 		if(pauseSongMenu != null) Reflect.setField(play, 'PauseSongMenu', pauseSongMenu);
 		if(useModcharts != null) Reflect.setField(play, 'useModCharts', useModcharts);
+		if(useMiddlescroll != null) Reflect.setField(play, 'useMiddlescroll', useMiddlescroll);
+		var cd:Dynamic = {};
+		Reflect.setField(cd, 'enable-cutscene', enableCutscene == true);
+		Reflect.setField(cd, 'enable-dialogues', enableDialogues == true);
+		if(introDialogue != null) Reflect.setField(cd, 'introDialogue', introDialogue);
+		if(endDialogue != null) Reflect.setField(cd, 'endDialogue', endDialogue);
+		if(introCutscene != null) Reflect.setField(cd, 'introCutscene', introCutscene);
+		if(endCutscene != null) Reflect.setField(cd, 'endCutscene', endCutscene);
+		Reflect.setField(play, 'cutscene_dialogues', cd);
 		if(freeplayIcon != null) Reflect.setField(play, 'freeplayIcon', freeplayIcon);
 		if(freeplayColor != null) Reflect.setField(play, 'freeplayColor', freeplayColor);
 		if(songSection != null) Reflect.setField(play, 'songSection', songSection);
@@ -935,6 +1062,7 @@ class SongMeta
 		if(Std.isOfType(raw, Array))
 		{
 			var arr:Array<Dynamic> = cast raw;
+			if(arr.length == 1) return normalizeFreeplayColor(arr[0]);
 			if(arr.length < 3) return null;
 			var r:Int = Std.int(Std.parseFloat(Std.string(arr[0])));
 			var g:Int = Std.int(Std.parseFloat(Std.string(arr[1])));
