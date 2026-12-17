@@ -3,8 +3,8 @@ package funkin.substates;
 import funkin.data.WeekData;
 import funkin.data.objects.HealthIcon;
 
-import funkin.play.Highscore;
-import funkin.play.Difficulty;
+import funkin.play.data.Difficulty;
+import funkin.play.components.Highscore;
 
 import funkin.utils.Paths;
 import flixel.FlxSubState;
@@ -131,13 +131,13 @@ class ResetScoreSubState extends MusicBeatSubstate
 
 		if (controls.UI_LEFT_P || controls.UI_RIGHT_P)
 		{
-			try { FlxG.sound.play(Paths.sound('scrollMenu'), 1); } catch (e:Dynamic) {}
+			try { FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 1); } catch (e:Dynamic) {}
 			onYes = !onYes;
 			updateOptions();
 		}
 		if (controls.BACK)
 		{
-			try { FlxG.sound.play(Paths.sound('cancelMenu'), 1); } catch (e:Dynamic) {}
+			try { FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 1); } catch (e:Dynamic) {}
 			close();
 		}
 		else if (controls.ACCEPT)
@@ -167,7 +167,7 @@ class ResetScoreSubState extends MusicBeatSubstate
 					trace('[ResetScoreSubState] reset failed: ' + e);
 				}
 			}
-			try { FlxG.sound.play(Paths.sound('cancelMenu'), 1); } catch (e:Dynamic) {}
+			try { FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 1); } catch (e:Dynamic) {}
 			close();
 		}
 		super.update(elapsed);

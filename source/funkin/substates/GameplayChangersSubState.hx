@@ -169,7 +169,7 @@ class GameplayChangersSubState extends MusicBeatSubstate
 		{
 			close();
 			try { Preferences.saveSettings(); } catch (e:Dynamic) {}
-			try { FlxG.sound.play(Paths.sound('cancelMenu')); } catch (e:Dynamic) {}
+			try { FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound')); } catch (e:Dynamic) {}
 		}
 
 		if (nextAccept <= 0 && curOption != null)
@@ -179,7 +179,7 @@ class GameplayChangersSubState extends MusicBeatSubstate
 			{
 				if (controls.ACCEPT)
 				{
-					try { FlxG.sound.play(Paths.sound('scrollMenu')); } catch (e:Dynamic) {}
+					try { FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound')); } catch (e:Dynamic) {}
 					curOption.setValue((curOption.getValue() == true) ? false : true);
 					curOption.change();
 					reloadCheckboxes();
@@ -268,7 +268,7 @@ class GameplayChangersSubState extends MusicBeatSubstate
 							}
 							updateTextFrom(curOption);
 							curOption.change();
-							try { FlxG.sound.play(Paths.sound('scrollMenu')); } catch (e:Dynamic) {}
+							try { FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound')); } catch (e:Dynamic) {}
 						}
 						else if (curOption.type != STRING)
 						{
@@ -345,7 +345,7 @@ class GameplayChangersSubState extends MusicBeatSubstate
 					}
 					leOption.change();
 				}
-				try { FlxG.sound.play(Paths.sound('cancelMenu')); } catch (e:Dynamic) {}
+				try { FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound')); } catch (e:Dynamic) {}
 				reloadCheckboxes();
 			}
 		}
@@ -356,7 +356,8 @@ class GameplayChangersSubState extends MusicBeatSubstate
 		super.update(elapsed);
 	}
 
-	function updateTextFrom(option:GameplayOption) {
+	function updateTextFrom(option:GameplayOption) 
+	{
 		if (option == null) return;
 		var text:String = option.displayFormat != null ? option.displayFormat : '%v';
 		var val:Dynamic = option.getValue();
@@ -368,7 +369,7 @@ class GameplayChangersSubState extends MusicBeatSubstate
 	function clearHold()
 	{
 		if (holdTime > 0.5)
-			try { FlxG.sound.play(Paths.sound('scrollMenu')); } catch (e:Dynamic) {}
+			try { FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound')); } catch (e:Dynamic) {}
 
 		holdTime = 0;
 	}
@@ -390,7 +391,7 @@ class GameplayChangersSubState extends MusicBeatSubstate
 			if (text.ID == curSelected)
 				text.alpha = 1;
 		}
-		try { FlxG.sound.play(Paths.sound('scrollMenu')); } catch (e:Dynamic) {}
+		try { FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound')); } catch (e:Dynamic) {}
 	}
 
 	function reloadCheckboxes() {
