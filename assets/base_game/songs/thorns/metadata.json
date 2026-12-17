@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf-pixel",
+			"girlfriend": "gf-pixel",
+			"opponent": "senpai"
+		},
+		"song_Path": {
+			"songName": "thorns",
+			"DisplayName": "Thorns"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "schoolEvil",
+		"noteStyle": "pixel",
+		"freeplayIcon": "spirit",
+		"freeplayColor": ["FFAA6F"],
+		"Player-Vocals": ["bf-pixel"],
+		"Opponent-Vocals": ["spirit"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast-pixel",
+		"useModCharts": false
+	}
+}

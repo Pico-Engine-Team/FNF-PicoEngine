@@ -1,0 +1,31 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf",
+			"girlfriend": "gf",
+			"opponent": "bf-opponent"
+		},
+		"cutscene_dialogues": {
+			"enable-cutscene": false,
+			"enable-dialogues": false,
+			"introDialogue": "songs/musica/dialogue.json",
+			"endDialogue": "songs/musica/dialogue.json"
+		},
+		"song_Path": {
+			"songName": "test",
+			"DisplayName": "Test Song"
+		}
+	},
+	"playData": {
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "mainStage",
+		"noteStyle": "funkin",
+		"freeplayIcon": "bf",
+		"freeplayColor": ["B7D855"],
+		"Player-Vocals": ["bf"],
+		"Opponent-Vocals": ["bf-opponent"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false,
+		"useMiddlescroll": false
+	}
+}
