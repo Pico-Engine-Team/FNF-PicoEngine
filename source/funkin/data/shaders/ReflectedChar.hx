@@ -1,6 +1,6 @@
 package funkin.data.shaders;
 
-import funkin.data.objects.game.characters.Character;
+import funkin.data.objects.CharactersData as Character;
 import flixel.system.FlxAssets.FlxShader;
 
 class ReflectedChar extends Character

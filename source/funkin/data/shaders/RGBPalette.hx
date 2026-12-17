@@ -1,9 +1,10 @@
 package funkin.data.shaders;
 
-import funkin.data.objects.game.notes.config.Note;
+import funkin.data.objects.game.note.data.Note;
 import flixel.system.FlxAssets.FlxShader;
 
-class RGBPalette {
+class RGBPalette
+{
 	public var shader(default, null):RGBPaletteShader = new RGBPaletteShader();
 	public var r(default, set):FlxColor;
 	public var g(default, set):FlxColor;
@@ -58,7 +59,6 @@ class RGBPalette {
 	}
 }
 
-// automatic handler for easy usability
 class RGBShaderReference
 {
 	public var r(default, set):FlxColor;
@@ -131,7 +131,8 @@ class RGBShaderReference
 	}
 }
 
-class RGBPaletteShader extends FlxShader {
+class RGBPaletteShader extends FlxShader
+{
 	@:glFragmentHeader('
 		#pragma header
 		
