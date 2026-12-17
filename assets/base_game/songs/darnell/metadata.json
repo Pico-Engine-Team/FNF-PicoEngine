@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "pico-playable",
+			"girlfriend": "nene",
+			"opponent": "darnell"
+		},
+		"song_Path": {
+			"songName": "darnell",
+			"DisplayName": "Darnell"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "phillyStreets",
+		"noteStyle": "funkin",
+		"freeplayIcon": "darnell",
+		"freeplayColor": ["715EAE"],
+		"Player-Vocals": ["pico-playable"],
+		"Opponent-Vocals": ["darnell"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}
