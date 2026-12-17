@@ -34,7 +34,7 @@ import funkin.modding.scripting.psychlua.LuaUtils;
 import funkin.modding.scripting.psychlua.LuaUtils.LuaTweenOptions;
 
 #if HSCRIPT_ALLOWED
-import funkin.modding.scripting.FunkinHSProgramming;
+import funkin.modding.scripting.HScriptProgramming;
 #end
 
 import funkin.modding.scripting.psychlua.DebugLuaText;
@@ -49,7 +49,7 @@ import sys.io.File;
 #end
 using StringTools;
 
-class FunkinLuaProgramming
+class LuaProgramming
 {
 	public var lua:State = null;
 	public var camTarget:FlxCamera;
@@ -58,7 +58,7 @@ class FunkinLuaProgramming
 	public var closed:Bool = false;
 
 	#if HSCRIPT_ALLOWED
-	public var hscript:FunkinHSProgramming = null;
+	public var hscript:HScriptProgramming = null;
 	#end
 
 	public var callbacks:Map<String, Dynamic> = new Map<String, Dynamic>();
@@ -222,7 +222,7 @@ class FunkinLuaProgramming
 		set('maxComboAppear', prefs != null ? prefs.maxComboAppear : false);
 		set('holdCoverAppear', prefs != null ? prefs.holdCoverAppear : false);
 		set('characterNoHoldAnimation', prefs != null ? prefs.characterNoHoldAnimation : false);
-		set('useCharactersNoteSkins', prefs != null ? prefs.useCharacterNoteStyle : true);
+		set('useCharactersNoteSkins', prefs != null ? prefs.useCharactersNoteSkins : true);
 
 		// build target (windows, mac, linux, etc.)
 		set('buildTarget', LuaUtils.getBuildTarget());
@@ -321,7 +321,7 @@ class FunkinLuaProgramming
 							return;
 						}
 
-				new FunkinLuaProgramming(luaPath);
+				new LuaProgramming(luaPath);
 				return;
 			}
 			luaTrace("addLuaScript: Script doesn't exist!", false, false, FlxColor.RED);
@@ -402,7 +402,7 @@ class FunkinLuaProgramming
 			Song.loadFromJson(poop, name);
 			PlayState.storyDifficulty = difficultyNum;
 			FlxG.state.persistentUpdate = false;
-			LoadingScreenMenuState.loadAndSwitchState(new PlayState());
+			LoadingScreenState.loadAndSwitchState(new PlayState());
 
 			FlxG.sound.music.pause();
 			FlxG.sound.music.volume = 0;
@@ -797,7 +797,7 @@ class FunkinLuaProgramming
 
 			#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 
-			FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+			FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 			PlayState.changedDifficulty = false;
 			PlayState.chartingMode = false;
 			game.transitioning = true;
@@ -1574,7 +1574,7 @@ class FunkinLuaProgramming
 			{
 				if(this.modFolder == null)
 				{
-					FunkinLuaProgramming.luaTrace('getModSetting: Argument #2 is null and script is not inside a packed Mod folder!', false, false, FlxColor.RED);
+					LuaProgramming.luaTrace('getModSetting: Argument #2 is null and script is not inside a packed Mod folder!', false, false, FlxColor.RED);
 					return null;
 				}
 				modName = this.modFolder;
@@ -1597,7 +1597,7 @@ class FunkinLuaProgramming
 		#if DISCORD_ALLOWED DiscordClient.addLuaCallbacks(lua); #end
 		#if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
 		#if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
-		FunkinHSProgramming.implement(this);
+		HScriptProgramming.implement(this);
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 		ReflectionFunctions.implement(this);
 		TextFunctions.implement(this);
@@ -1632,19 +1632,20 @@ class FunkinLuaProgramming
 				return;
 			}
 			if(isString) scriptName = 'unknown';
-		} catch(e:Dynamic) {
+		} catch(e:Dynamic) 
+		{
 			trace(e);
 			return;
 		}
 		trace('lua file loaded succesfully:' + scriptName);
-
 		call('onCreate', []);
 	}
 
 	// Main
 	public var lastCalledFunction:String = '';
-	public static var lastCalledScript:FunkinLuaProgramming = null;
-	public function call(func:String, args:Array<Dynamic>):Dynamic {
+	public static var lastCalledScript:LuaProgramming = null;
+	public function call(func:String, args:Array<Dynamic>):Dynamic 
+	{
 		if(closed) return LuaUtils.Function_Continue;
 
 		lastCalledFunction = func;
@@ -1897,7 +1898,6 @@ class FunkinLuaProgramming
 				if(found)
 				{
 					runtimeShaders.set(name, [frag, vert]);
-					//trace('Found shader $name!');
 					return true;
 				}
 			}
