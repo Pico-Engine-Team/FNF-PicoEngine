@@ -909,7 +909,7 @@ class Mods
 			clean = clean.substr(1);
 		for (p in clean.split('.'))
 		{
-			var n:Int = Std.parseInt(p);
+			var n:Null<Int> = Std.parseInt(p);
 			out.push(n != null ? n : 0);
 		}
 		if(out.length < 1) out.push(0);

@@ -1,7 +1,7 @@
 package funkin.modding;
 
 import funkin.modding.Mods;
-import funkin.states.menus.freeplay.FreeplayMenuState;
+import funkin.states.menus.data.FreeplayMenuState;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -21,8 +21,18 @@ import flixel.graphics.FlxGraphic;
 import openfl.display.BitmapData;
 import openfl.geom.Rectangle;
 
+using StringTools;
+
+#if sys
+import sys.FileSystem;
+#end
+
+#if DISCORD_ALLOWED
+import funkin.utils.api.DiscordAPI;
+#end
+
 /**
- * V-Slice Mods Menu
+ * Codename-style Mods Menu
  * Layout: DISABLED (left) | ENABLED (right)
  * Title: CHOOSE YOUR MODS
  * Bottom: OPEN MOD FOLDER + DONE
@@ -81,7 +91,12 @@ class ModsMenuState extends MusicBeatState
 		FlxG.mouse.visible = true;
 
 		modsList = Mods.parseList();
-		Mods.loadTopMod();
+		if (modsList == null)
+			modsList = { enabled: [], disabled: [], all: [] };
+		if (modsList.enabled == null) modsList.enabled = [];
+		if (modsList.disabled == null) modsList.disabled = [];
+		if (modsList.all == null) modsList.all = [];
+		try { Mods.loadTopMod(); } catch (e:Dynamic) {}
 
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence("In the Mods Menu", "Choose Your Mods");
@@ -98,17 +113,24 @@ class ModsMenuState extends MusicBeatState
 
 		// Soft character / decor on the right (optional art)
 		charArt = new FlxSprite(FlxG.width - 420, 40);
-		var artPath:String = Paths.image('menus/mods/modsMenuArt');
-		if (artPath != null && Paths.fileExists('images/menus/mods/modsMenuArt.png', IMAGE))
+		if (Paths.fileExists('images/menus/mods/modsMenuArt.png', IMAGE)
+			|| Paths.fileExists('images/menus/mods/modsMenuArt', IMAGE))
 		{
-			charArt.loadGraphic(artPath);
-			charArt.antialiasing = antialiasingPref();
-			charArt.setGraphicSize(0, Std.int(FlxG.height * 0.95));
-			charArt.updateHitbox();
-			charArt.x = FlxG.width - charArt.width - 10;
-			charArt.y = FlxG.height - charArt.height;
-			charArt.alpha = 0.85;
-			add(charArt);
+			try
+			{
+				charArt.loadGraphic(Paths.image('menus/mods/modsMenuArt'));
+				charArt.antialiasing = antialiasingPref();
+				charArt.setGraphicSize(0, Std.int(FlxG.height * 0.95));
+				charArt.updateHitbox();
+				charArt.x = FlxG.width - charArt.width - 10;
+				charArt.y = FlxG.height - charArt.height;
+				charArt.alpha = 0.85;
+				add(charArt);
+			}
+			catch (e:Dynamic)
+			{
+				charArt.visible = false;
+			}
 		}
 		else
 		{
@@ -219,16 +241,16 @@ class ModsMenuState extends MusicBeatState
 	{
 		try
 		{
-			#if (Preferences)
-			return Preferences.data.antialiasing;
-			#else
-			return ClientPrefs.data.antialiasing;
-			#end
+			if (Preferences.data != null)
+				return Preferences.data.antialiasing;
 		}
-		catch (e:Dynamic)
+		catch (e:Dynamic) {}
+		try
 		{
-			try return ClientPrefs.data.antialiasing catch (e2:Dynamic) return true;
+			return ClientPrefs.data.antialiasing;
 		}
+		catch (e2:Dynamic) {}
+		return true;
 	}
 
 	function rebuildCards():Void
@@ -327,7 +349,7 @@ class ModsMenuState extends MusicBeatState
 			if (enabledCards.length < 1) return;
 			curEnabled = FlxMath.wrap(curEnabled + delta, 0, enabledCards.length - 1);
 		}
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.5);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.5);
 		refreshSelectionVisuals();
 	}
 
@@ -342,7 +364,7 @@ class ModsMenuState extends MusicBeatState
 		if (focusColumn == 1 && enabledCards.length < 1 && disabledCards.length > 0)
 			focusColumn = 0;
 
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 		refreshSelectionVisuals();
 	}
 
@@ -412,7 +434,7 @@ class ModsMenuState extends MusicBeatState
 		#else
 		trace('[ModsMenu] Open folder not available on this target');
 		#end
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.5);
+		FlxG.sound.play(Paths.sound('scrolmenus/main_menu/scroll_menu_soundlMenu'), 0.5);
 	}
 
 	function saveTxt():Void
@@ -425,7 +447,7 @@ class ModsMenuState extends MusicBeatState
 	function doneAndExit():Void
 	{
 		saveTxt();
-		FlxG.sound.play(Paths.sound('cancelMenu'));
+		FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 
 		if (waitingToRestart || modsDirty)
 		{
@@ -442,12 +464,7 @@ class ModsMenuState extends MusicBeatState
 			}
 			catch (e:Dynamic)
 			{
-				try
-				{
-					TitleState.initialized = false;
-					TitleState.closedState = false;
-				}
-				catch (e2:Dynamic) {}
+				trace('[ModsMenu] Failed to reset TitleMenuState state: ' + e);
 			}
 			if (FlxG.sound.music != null) FlxG.sound.music.fadeOut(0.3);
 			if (FreeplayMenuState.vocals != null)
@@ -471,19 +488,26 @@ class ModsMenuState extends MusicBeatState
 	{
 		super.update(elapsed);
 
-		if (controls.BACK)
+		if (controls != null)
 		{
-			doneAndExit();
-			return;
+			if (controls.BACK)
+			{
+				doneAndExit();
+				return;
+			}
+
+			if (controls.UI_UP_P) changeSelection(-1);
+			if (controls.UI_DOWN_P) changeSelection(1);
+			if (controls.UI_LEFT_P) switchColumn(-1);
+			if (controls.UI_RIGHT_P) switchColumn(1);
+
+			if (controls.ACCEPT || FlxG.keys.justPressed.SPACE)
+				toggleSelectedMod();
 		}
-
-		if (controls.UI_UP_P) changeSelection(-1);
-		if (controls.UI_DOWN_P) changeSelection(1);
-		if (controls.UI_LEFT_P) switchColumn(-1);
-		if (controls.UI_RIGHT_P) switchColumn(1);
-
-		if (controls.ACCEPT || FlxG.keys.justPressed.SPACE)
+		else if (FlxG.keys.justPressed.SPACE)
+		{
 			toggleSelectedMod();
+		}
 
 		// Mouse: click cards
 		if (FlxG.mouse.justPressed)
@@ -508,7 +532,7 @@ class ModsMenuState extends MusicBeatState
 					{
 						curDisabled = i;
 						refreshSelectionVisuals();
-						FlxG.sound.play(Paths.sound('scrollMenu'), 0.5);
+						FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.5);
 					}
 					hit = true;
 					break;
@@ -528,7 +552,7 @@ class ModsMenuState extends MusicBeatState
 						{
 							curEnabled = i;
 							refreshSelectionVisuals();
-							FlxG.sound.play(Paths.sound('scrollMenu'), 0.5);
+							FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.5);
 						}
 						hit = true;
 						break;
@@ -693,4 +717,3 @@ class PillButton extends FlxSpriteGroup
 			onClick();
 	}
 }
-'''
