@@ -1,0 +1,23 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "pico-playable-blazin",
+			"girlfriend": "nene",
+			"opponent": "darnell-blazin"
+		},
+		"song_Path": {
+			"songName": "blazin",
+			"DisplayName": "blazin'"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "phillyStreets",
+		"noteStyle": "funkin",
+		"freeplayIcon": "darnell",
+		"freeplayColor": ["715EAE"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}

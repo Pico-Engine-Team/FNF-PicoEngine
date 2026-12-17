@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf-christmas",
+			"girlfriend": "gf-christmas",
+			"opponent": "parents-christmas"
+		},
+		"song_Path": {
+			"songName": "cocoa",
+			"DisplayName": "Cocoa"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "mallXmas",
+		"noteStyle": "funkin",
+		"freeplayIcon": "parents-christmas",
+		"freeplayColor": ["C45EAE"],
+		"Player-Vocals": ["bf-christmas"],
+		"Opponent-Vocals": ["parents-christmas"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}
