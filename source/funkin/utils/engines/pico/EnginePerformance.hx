@@ -1,8 +1,8 @@
 package funkin.utils.engines.pico;
 
-import funkin.data.objects.game.notes.data.Note;
-import funkin.data.objects.game.notes.data.NoteSplash;
-import funkin.data.objects.game.notes.NoteData;
+import funkin.data.objects.game.note.NoteState as NoteData;
+import funkin.data.objects.game.note.data.Note;
+import funkin.data.objects.game.note.data.NoteSplash;
 
 import openfl.system.System;
 import flixel.FlxG;
