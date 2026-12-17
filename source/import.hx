@@ -24,7 +24,7 @@ import funkin.utils.Paths;
 import funkin.data.objects.Alphabet;
 
 import funkin.states.PlayState;
-import funkin.states.LoadingScreenMenuState;
+import funkin.states.LoadingScreenState;
 import funkin.states.MusicBeatState;
 import funkin.states.TitleMenuState;
 import funkin.states.CreditsMenuState;
@@ -42,7 +42,6 @@ import funkin.states.stages.components.BGSprite;
 import funkin.utils.Controls;
 import funkin.utils.CoolUtil;
 import funkin.utils.CustomFadeTransition;
-import funkin.utils.engines.pico.EnginePerformance;
 
 import funkin.translations.Language;
 import funkin.substates.MusicBeatSubstate;
@@ -53,7 +52,7 @@ import funkin.modding.Mods;
 #end
 
 #if LUA_ALLOWED
-import funkin.modding.scripting.FunkinLuaProgramming;
+import funkin.modding.scripting.LuaProgramming;
 import funkin.modding.scripting.psychlua.*;
 #end
 
