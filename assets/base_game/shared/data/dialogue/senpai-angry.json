@@ -1,0 +1,22 @@
+{
+	"dialogue_animations": [
+		{
+			"offsets": [-1, -12],
+			"name": "talk",
+			"prefix": "portraitTalk0",
+			"fps": 12,
+			"loop": true
+		},
+        {
+			"offsets": [4, -8],
+			"name": "talkEnter",
+			"prefix": "portraitEnter0",
+			"loop": true
+		}
+	],
+	"assetPath": "dialogue/characters/pixel/senpai-angry-dialogue",
+	"dialogueOffsets": [0, 50],
+	"flip_x": true,
+	"dialogueType": "left",
+	"scale": 5.4
+}
