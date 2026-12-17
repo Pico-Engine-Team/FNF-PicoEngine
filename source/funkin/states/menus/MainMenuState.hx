@@ -253,12 +253,12 @@ class MainMenuState extends MusicBeatState
 			{
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 				MusicBeatState.switchState(new funkin.states.TitleMenuState());
 			}
 			if (controls.ACCEPT || (FlxG.mouse.justPressed && allowMouse))
 			{
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
 
@@ -340,7 +340,7 @@ class MainMenuState extends MusicBeatState
 	{
 		if(change != 0) curColumn = CENTER;
 		curSelected = FlxMath.wrap(curSelected + change, 0, optionShit.length - 1);
-		FlxG.sound.play(Paths.sound('scrollMenu'));
+		FlxG.sound.play(Paths.sound('scmenus/main_menu/scroll_menu_soundrollMenu'));
 
 		for (item in menuItems)
 		{
