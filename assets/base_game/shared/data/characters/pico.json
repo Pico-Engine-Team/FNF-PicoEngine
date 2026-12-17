@@ -1,0 +1,118 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/pico/pico-basic",
+  "noteStyle": "pico",
+  "flip_x": true,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthBar": [183, 216, 85],
+  "healthIcon": "pico",
+  "offsets": [0, 300],
+  "cameraOffsets": [0, 0],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Pico Idle Dance",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "pico Up note",
+      "offsets": [-29, 27],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Pico Down Note",
+      "offsets": [200, -70],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Pico NOTE LEFT",
+      "offsets": [65, 9],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Pico Note Right",
+      "offsets": [-68, -7],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singUP-Alt",
+      "prefix": "up-alt",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singDOWN-Alt",
+      "prefix": "down-alt",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singLEFT-Alt",
+      "prefix": "alt-left",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singRIGHT-Alt",
+      "prefix": "alt-right",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-hey",
+		"name": "hey",
+		"prefix": "Pico HEY!!",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+	},
+	{
+		"assetPath": "characters/pico/blazin",
+		"name": "dodge",
+		"prefix": "Pico Fighting ALL ANIMS",
+    "renderAnimType": "sparrow",
+		"offsets": [0, 0],
+		"frameIndices": [19, 20, 21, 22, 23],
+		"frameRate": 24,
+    "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-attacks",
+		"name": "attack",
+		"prefix": "boyfriend attack",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+    }
+  ]
+}

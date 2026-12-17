@@ -1,0 +1,95 @@
+{
+	"animations": [
+		{
+			"offsets": [16, 29],
+			"loop": false,
+			"fps": 24,
+			"anim": "idle",
+			"indices": [],
+			"name": "ANIM_Idle"
+		},
+		{
+			"offsets": [15, 4],
+			"loop": false,
+			"fps": 24,
+			"anim": "singLEFTmiss",
+			"indices": [],
+			"name": "ANIM_LeftPoseMISS"
+		},
+		{
+			"offsets": [19, 6],
+			"loop": false,
+			"fps": 24,
+			"anim": "singDOWNmiss",
+			"indices": [],
+			"name": "ANIM_DownPoseMISS"
+		},
+		{
+			"offsets": [59, 121],
+			"loop": false,
+			"fps": 24,
+			"anim": "singUPmiss",
+			"indices": [],
+			"name": "ANIM_UpPoseMISS"
+		},
+		{
+			"offsets": [15, 61],
+			"loop": false,
+			"fps": 24,
+			"anim": "singRIGHTmiss",
+			"indices": [],
+			"name": "ANIM_RightPoseMISS"
+		},
+		{
+			"offsets": [55, 10],
+			"loop": false,
+			"fps": 24,
+			"anim": "hey",
+			"indices": [],
+			"name": "ANIM_HeyPose"
+		},
+		{
+			"loop": false,
+			"offsets": [56, 90],
+			"anim": "singUP",
+			"fps": 24,
+			"name": "ANIM_UpPose0",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [7, 9],
+			"anim": "singDOWN",
+			"fps": 24,
+			"name": "ANIM_DownPose0",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [80, 13],
+			"anim": "singLEFT",
+			"fps": 24,
+			"name": "ANIM_LeftPose0",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [5, 30],
+			"anim": "singRIGHT",
+			"fps": 24,
+			"name": "ANIM_RightPose0",
+			"indices": []
+		}
+	],
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"image": "characters/dot/bf/bf-remake",
+	"position": [40, 300],
+	"healthicon": "BfRemake",
+	"flip_x": true,
+	"healthbar_colors": [49, 177, 209],
+	"characterType": "Player",
+	"camera_position": [80, -20],
+	"sing_duration": 5,
+	"scale": 1
+}

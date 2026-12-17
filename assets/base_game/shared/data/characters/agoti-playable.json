@@ -1,0 +1,54 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/extraCharacters/agoti",
+  "noteStyle": "agoti",
+  "flip_x": true,
+  "sing_duration": 4,
+  "scale": 0.9,
+  "healthBar": [186, 30, 36],
+  "healthIcon": "extra/icon-agoti",
+  "offsets": [0, 100],
+  "cameraOffsets": [178, -100],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Agoti_Idle",
+      "offsets": [0, 120],
+      "frameIndices": [],
+      "frameRate": 24,
+	  "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "Agoti_Up",
+      "offsets": [50, 190],
+      "frameIndices": [],
+      "frameRate": 24,
+	  "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Agoti_Down",
+      "offsets": [65, -53],
+      "frameIndices": [],
+      "frameRate": 24,
+	  "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Agoti_Left",
+      "offsets": [261, 140],
+      "frameIndices": [],
+      "frameRate": 24,
+	  "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Agoti_Right",
+      "offsets": [80, 81],
+      "frameIndices": [],
+      "frameRate": 24,
+	  "looped": false
+    }
+  ]
+}

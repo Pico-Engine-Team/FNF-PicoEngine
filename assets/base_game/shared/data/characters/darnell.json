@@ -1,0 +1,113 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/darnell/darnell",
+  "noteStyle": "darnell",
+  "gameOverChar": "darnell-dead",
+  "flip_x": false,
+  "sing_duration": 6.1,
+  "scale": 1,
+  "healthBar": [115, 94, 176],
+  "healthIcon": "darnell",
+  "offsets": [0, 200],
+  "cameraOffsets": [-150, 100],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Idle",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "singUP",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Pose Down0",
+      "offsets": [0, -10],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Pose Left",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Pose Right",
+      "offsets": [0, 2],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+	{
+		"name": "laughCutscene",
+		"prefix": "Laugh",
+		"offsets": [2, 1],
+		"frameIndices": [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5],
+		"frameRate": 24,
+    	"looped": false
+	},
+	{
+		"name": "lightCan",
+		"prefix": "Light Can0",
+		"offsets": [8, 1],
+		"frameIndices": [],
+		"frameRate": 24,
+    	"looped": false
+	},
+	{
+		"name": "kickCan",
+		"prefix": "Kick Up0",
+		"offsets": [15, 9],
+		"frameIndices": [],
+		"frameRate": 24,
+    	"looped": false
+	},
+	{
+		"name": "kneeCan",
+		"prefix": "Knee Forward0",
+		"offsets": [7, -1],
+		"frameIndices": [],
+		"frameRate": 24,
+    	"looped": false
+	},
+	{
+		"name": "pissed",
+		"prefix": "Gets Pissed0",
+		"offsets": [0, 0],
+		"frameIndices": [],
+		"frameRate": 24,
+    	"looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/darnell/darnell-hey",
+		"name": "hey",
+		"prefix": "Cheer",
+		"offsets": [-3, 5],
+		"frameIndices": [],
+		"frameRate": 24,
+    	"looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/darnell/darnell-animations",
+		"name": "dodge",
+		"prefix": "darnell weave0",
+		"offsets": [-241, -45],
+		"frameIndices": [],
+		"frameRate": 24,
+    	"looped": false
+	}
+  ]
+}

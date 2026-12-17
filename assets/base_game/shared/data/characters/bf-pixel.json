@@ -1,0 +1,94 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/bf/pixel/boyfriend-pixel",
+  "gameOverChar": "bf-dead-pixel",
+  "flip_x": true,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthBar": [49, 176, 209],
+  "healthIcon": "bf-pixel",
+  "offsets": [0, 350],
+  "cameraOffsets": [0, 0],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "BFIdle",
+      "offsets": [8, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "BFUp",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "BFDown",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "BFLeft",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "BFRight",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP-Miss",
+      "prefix": "BF Up Miss",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN-Miss",
+      "prefix": "BF Down Miss",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT-Miss",
+      "prefix": "BF Left Miss",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT-Miss",
+      "prefix": "BF Right Miss",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+      "name": "hey",
+      "prefix": "BFHey",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	}
+  ]
+}

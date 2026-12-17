@@ -1,0 +1,111 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/",
+  "noteStyle": "bf",
+  "gameOverChar": "bf-dead",
+  "flip_x": true,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthBar": [49, 176, 209],
+  "healthIcon": "bf",
+  "offsets": [17, 14],
+  "cameraOffsets": [-18, 36],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "BF idle dance",
+      "renderAnimType": "sparrow",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singUP",
+      "prefix": "BF NOTE UP0",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "BF NOTE DOWN0",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "BF NOTE LEFT0",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "BF NOTE RIGHT0",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singUP-Miss",
+      "prefix": "BF NOTE UP MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singDOWN-Miss",
+      "prefix": "BF NOTE DOWN MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singLEFT-Miss",
+      "prefix": "BF NOTE RIGHT MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "name": "singRIGHT-Miss",
+      "prefix": "BF NOTE RIGHT MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "assetPath": "characters/",
+      "name": "singUP-Alt",
+      "prefix": "BF NOTE UP MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "assetPath": "characters/",
+      "name": "singDOWN-Alt",
+      "prefix": "BF NOTE DOWN MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "assetPath": "characters/",
+      "name": "singLEFT-Alt",
+      "prefix": "BF NOTE RIGHT MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    },
+    {
+      "assetPath": "characters/",
+      "name": "singRIGHT-Alt",
+      "prefix": "BF NOTE RIGHT MISS",
+      "offsets": [-5, 0],
+      "frameIndices": [],
+      "frameRate": 24
+    }
+  ]
+}

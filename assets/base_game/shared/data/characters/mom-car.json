@@ -1,0 +1,62 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/mommy-mearest-car",
+  "noteStyle": "boyfriend",
+  "flip_x": false,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthBar": [49, 176, 209],
+  "healthIcon": "mom",
+  "offsets": [0, 350],
+  "cameraOffsets": [0, 0],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Mom Idle",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "Mom Up Pose",
+      "offsets": [54, 21],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "MOM DOWN POSE",
+      "offsets": [10, -140],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Mom Left Pose",
+      "offsets": [60, -3],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Mom Pose Left",
+      "offsets": [-60, -50],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+      "name": "idle-loop",
+      "prefix": "Mom Idle",
+      "offsets": [0,0],
+      "frameIndices": [8,9,10,11,12,13],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
+}

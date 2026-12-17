@@ -1,0 +1,58 @@
+{
+	"gameOverChar": "darnell-dead",
+	"noteStyle": "Darnell-Notes",
+	"animations": [
+		{
+			"frameIndices": [],
+			"prefix": "darnell-car Idle",
+			"offsets": [4, 9],
+			"fps": 24,
+			"loop": false,
+			"name": "idle"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "darnell-car up",
+			"offsets": [-33, 33],
+			"fps": 24,
+			"loop": false,
+			"name": "singUP"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "darnell-car down",
+			"offsets": [10, -35],
+			"fps": 24,
+			"loop": false,
+			"name": "singDOWN"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "darnell-car left",
+			"offsets": [-20, 9],
+			"fps": 24,
+			"loop": false,
+			"name": "singLEFT"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "darnell-car right",
+			"offsets": [33, 6],
+			"fps": 24,
+			"loop": false,
+			"name": "singRIGHT"
+		}
+	],
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"animatedIcon": false,
+	"assetPath": "characters/darnell/car/darnell-car",
+	"offsets": [0, 280],
+	"cameraOffsets": [0, 0],
+	"healthicon": "darnell",
+	"flip_x": false,
+	"healthbar_colors": [115, 94, 176],
+	"characterType": "Player",
+	"sing_duration": 4,
+	"scale": 1
+}

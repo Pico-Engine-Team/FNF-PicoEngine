@@ -1,0 +1,184 @@
+{
+	"animations": [
+		{
+			"frameIndices": [],
+			"prefix": "gfDanceLeft",
+			"assetPath": "",
+			"offsets": [
+				0,
+				0
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "danceLeft"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfDanceRight",
+			"assetPath": "",
+			"offsets": [
+				-13,
+				0
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "danceRight"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfUp",
+			"assetPath": "",
+			"offsets": [
+				0,
+				26
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singUP"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfDown",
+			"assetPath": "",
+			"offsets": [
+				2,
+				-30
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singDOWN"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfRight",
+			"assetPath": "",
+			"offsets": [
+				-108,
+				-38
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singRIGHT"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfLeft",
+			"assetPath": "",
+			"offsets": [
+				40,
+				-1
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singLEFT"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfPreAttack",
+			"assetPath": "",
+			"offsets": [
+				-55,
+				-19
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "preAttack"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfAttack",
+			"assetPath": "",
+			"offsets": [
+				315,
+				-25
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "attack"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfHurt",
+			"assetPath": "",
+			"offsets": [
+				-59,
+				-44
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "hurt"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfHey",
+			"assetPath": "",
+			"offsets": [
+				-26,
+				1
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "hey"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfMISSUp",
+			"assetPath": "",
+			"offsets": [
+				-13,
+				39
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singUPmiss"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfMISSDown",
+			"assetPath": "",
+			"offsets": [
+				-6,
+				-34
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singDOWNmiss"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfMISSRight",
+			"assetPath": "",
+			"offsets": [
+				-98,
+				-53
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singRIGHTmiss"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "gfMISSLeft",
+			"assetPath": "",
+			"offsets": [
+				42,
+				-32
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singLEFTmiss"
+		}
+	],
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"animatedIcon": false,
+	"assetPath": "characters/gf/Sprinklez/GF-Sprinklez-v3",
+	"positionOffsets": [20, 230],
+	"cameraOffsets": [290, -10],
+	"healthicon": "gf-Sprinklez",
+	"Type": "Player",
+	"flip_x": true,
+	"healthbar_colors": [234, 71, 146],
+	"sing_duration": 4,
+	"scale": 1
+}

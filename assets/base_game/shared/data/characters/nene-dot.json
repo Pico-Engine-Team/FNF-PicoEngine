@@ -1,0 +1,63 @@
+{
+	"animations": [
+		{
+			"offsets": [18, -10],
+			"loop": false,
+			"fps": 24,
+			"anim": "idle",
+			"indices": [],
+			"name": "neneIDLE"
+		},
+		{
+			"offsets": [-11, -9],
+			"loop": false,
+			"fps": 24,
+			"anim": "singLEFT",
+			"indices": [],
+			"name": "nene left pose"
+		},
+		{
+			"offsets": [13, 9],
+			"loop": false,
+			"fps": 24,
+			"anim": "singDOWN",
+			"indices": [],
+			"name": "nene down pose"
+		},
+		{
+			"offsets": [12, -63],
+			"loop": false,
+			"fps": 24,
+			"anim": "singUP",
+			"indices": [],
+			"name": "nene up pose"
+		},
+		{
+			"offsets": [31, -8],
+			"loop": false,
+			"fps": 24,
+			"anim": "singRIGHT",
+			"indices": [],
+			"name": "nene pose right"
+		},
+		{
+			"offsets": [20, -10],
+			"loop": false,
+			"fps": 24,
+			"anim": "singLaugh",
+			"indices": [],
+			"name": "neneMISSPOSE"
+		}
+	],
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"image": "characters/dot/nene/Nene",
+	"position": [0, 0],
+	"healthicon": "nene",
+	"flip_x": false,
+	"healthbar_colors": [250, 124, 169],
+	"camera_position": [-30, -50],
+	"sing_duration": 5,
+	"scale": 1,
+	"characterType": "Additional"
+}

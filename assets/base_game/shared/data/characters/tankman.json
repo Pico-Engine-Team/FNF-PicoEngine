@@ -1,0 +1,79 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/tankman",
+  "noteStyle": "tankman",
+  "flip_x": true,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthIcon": "tankman",
+  "healthBar": [255, 255, 255],
+  "offsets": [0, 0],
+  "cameraOffsets": [0, 240],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Tankman Idle Dance",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "Tankman UP note 1",
+      "offsets": [48, 54],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Tankman DOWN note 1",
+      "offsets": [76, -101],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Tankman Right Note 1",
+      "offsets": [84, -14],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Tankman Note Left 1",
+      "offsets": [-21, -31],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "ugh",
+      "prefix": "TANKMAN UGH",
+      "offsets": [-15, -8],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "PrettyGood",
+      "prefix": "PRETTY GOOD tankman",
+      "offsets": [1, 16],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/tankman/tankman-playable-hey",
+		"name": "hey",
+		"prefix": "Tankman CHEER",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    	"looped": false
+	}
+  ]
+}

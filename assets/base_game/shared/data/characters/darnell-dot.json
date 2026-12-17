@@ -1,0 +1,63 @@
+{
+	"animations": [
+		{
+			"offsets": [35, 3],
+			"loop": false,
+			"fps": 24,
+			"anim": "idle",
+			"indices": [],
+			"name": "DarnellIDLE"
+		},
+		{
+			"offsets": [6, 9],
+			"loop": false,
+			"fps": 24,
+			"anim": "singLEFT",
+			"indices": [],
+			"name": "darnell pose left"
+		},
+		{
+			"offsets": [72, 26],
+			"loop": false,
+			"fps": 24,
+			"anim": "singDOWN",
+			"indices": [],
+			"name": "Darnell Pose Down"
+		},
+		{
+			"offsets": [23, -29],
+			"loop": false,
+			"fps": 24,
+			"anim": "singUP",
+			"indices": [],
+			"name": "Darnell pose up"
+		},
+		{
+			"offsets": [35, 3],
+			"loop": false,
+			"fps": 24,
+			"anim": "singRIGHT",
+			"indices": [],
+			"name": "Darnell pose right"
+		},
+		{
+			"offsets": [34, 2],
+			"loop": false,
+			"fps": 24,
+			"anim": "singLaugh",
+			"indices": [],
+			"name": "DarnellMISSPOSE"
+		}
+	],
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"image": "characters/dot/darnell/Darnell",
+	"position": [0, 0],
+	"healthicon": "darnell",
+	"flip_x": false,
+	"healthbar_colors": [98, 23, 147],
+	"camera_position": [210, -20],
+	"sing_duration": 5,
+	"scale": 1,
+	"characterType": "Additional"
+}

@@ -1,0 +1,63 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/bf/Boyfriend-opp",
+  "noteStyle": "boyfriend",
+  "gameOverChar": "bf-dead",
+  "flip_x": false,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthBar": [49, 176, 209],
+  "healthIcon": "bf",
+  "offsets": [-550, 320],
+  "cameraOffsets": [150, -130],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "BF idle dance0",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "BF NOTE UP0",
+      "offsets": [12, 30],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "BF NOTE DOWN0",
+      "offsets": [0, -52],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "BF NOTE LEFT0",
+      "offsets": [50, -5],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "BF NOTE RIGHT0",
+      "offsets": [-37, -7],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+      "name": "turn",
+      "prefix": "BF turn sequence",
+      "offsets": [93, 13],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
+}

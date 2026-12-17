@@ -1,0 +1,135 @@
+{
+	"animations": [
+		{
+			"frameIndices": [],
+			"prefix": "idle",
+			"assetPath": "",
+			"offsets": [
+				0,
+				0
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "idle"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "up",
+			"assetPath": "",
+			"offsets": [
+				29,
+				41
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singUP"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "down",
+			"assetPath": "",
+			"offsets": [
+				87,
+				-52
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singDOWN"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "left",
+			"assetPath": "",
+			"offsets": [
+				85,
+				-15
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singLEFT"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "right",
+			"assetPath": "",
+			"offsets": [
+				-31,
+				-2
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singRIGHT"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "upmiss",
+			"assetPath": "",
+			"offsets": [
+				18,
+				81
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singUPmiss"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "downmiss",
+			"assetPath": "",
+			"offsets": [
+				83,
+				-37
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singDOWNmiss"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "leftmiss",
+			"assetPath": "",
+			"offsets": [
+				90,
+				29
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singLEFTmiss"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "rightmiss",
+			"assetPath": "",
+			"offsets": [
+				-29,
+				6
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "singRIGHTmiss"
+		},
+		{
+			"frameIndices": [],
+			"prefix": "hey",
+			"assetPath": "",
+			"offsets": [
+				61,
+				23
+			],
+			"fps": 24,
+			"loop": false,
+			"name": "hey"
+		}
+	],
+	"vocals_file": "",
+	"assetPath": "characters/nene/playable/",
+	"positionOffsets": [100, 220],
+	"cameraOffsets": [110, 30],
+	"healthicon": "nene",
+	"Type": "Player",
+	"flip_x": true,
+	"healthbar_colors": [255, 158, 200],
+	"isPixel": false,
+	"sing_duration": 4,
+	"scale": 1
+}

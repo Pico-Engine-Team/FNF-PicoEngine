@@ -1,0 +1,253 @@
+{
+  "renderType": "sparrow",
+  "assetPath": "characters/pico/pico-basic",
+  "noteStyle": "pico",
+  "gameOverChar": "pico-dead",
+  "flip_x": true,
+  "sing_duration": 4,
+  "scale": 1,
+  "healthBar": [183, 216, 85],
+  "healthIcon": "pico",
+  "offsets": [0, 300],
+  "cameraOffsets": [200, 40],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Pico Idle Dance",
+      "offsets": [3, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "pico Up note",
+      "offsets": [21, 27],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Pico Down Note0",
+      "offsets": [84,-80],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Pico NOTE LEFT",
+      "offsets": [85, -10],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Pico Note Right",
+      "offsets": [-48, 2],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/pico/pico-playable",
+      "name": "singUP-Miss",
+      "prefix": "Pico Up Note MISS",
+      "offsets": [28, 67],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/pico/pico-playable",
+      "name": "singDOWN-Miss",
+      "prefix": "Pico Down Note MISS",
+      "offsets": [80, -38],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/pico/pico-playable",
+      "name": "singLEFT-Miss",
+      "prefix": "Pico Left Note MISS",
+      "offsets": [83, 28],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/pico/pico-playable",
+      "name": "singRIGHT-Miss",
+      "prefix": "Pico Right Note MISS",
+      "offsets": [-45, 50],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singUP-Alt",
+      "prefix": "up-alt",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singDOWN-Alt",
+      "prefix": "down-alt",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singLEFT-Alt",
+      "prefix": "alt-left",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-alt-animations",
+      "name": "singRIGHT-Alt",
+      "prefix": "alt-right",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-censored",
+      "name": "singUP-Swear",
+      "prefix": "pico swear up",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-censored",
+      "name": "singDOWN-Swear",
+      "prefix": "pico swear down",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-censored",
+      "name": "singLEFT-Swear",
+      "prefix": "pico swear left",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+	    "assetPath": "characters/extraCharactersAnims/pico/pico-playable-censored",
+      "name": "singRIGHT-Swear",
+      "prefix": "pico swear right",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-hey",
+		"name": "hey",
+		"prefix": "Pico HEY!!",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-burps",
+		"name": "burpsmile",
+		"prefix": "burpsmile",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-burps",
+		"name": "burpshit",
+		"prefix": "burpshit",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-hey",
+		"name": "shit",
+		"prefix": "shit",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-shooting",
+		"name": "shoot",
+		"prefix": "Pico Shoot Hip Full0",
+		"offsets": [256, 232],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+	},
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-shooting",
+		"name": "shootMISS",
+		"prefix": "Pico Hit Can0",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+  },
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-shooting",
+		"name": "cock",
+		"prefix": "Pico Reload0",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+  },
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-intro",
+		"name": "intro1",
+		"prefix": "Pico Gets Pissed0",
+		"offsets": [60, 0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+  },
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-intro",
+		"name": "intro2",
+		"prefix": "shoot and return0",
+		"offsets": [255, 231],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+  },
+	{
+		"assetPath": "characters/extraCharactersAnims/pico/pico-playable-intro",
+		"name": "cockCutscene",
+		"prefix": "cutscene cock0",
+		"offsets": [0,0],
+		"frameIndices": [],
+		"frameRate": 24,
+    "looped": false
+    }
+  ]
+}
