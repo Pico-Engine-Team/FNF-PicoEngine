@@ -4,7 +4,7 @@ using StringTools;
 
 class TextFunctions
 {
-	public static function implement(funk:FunkinLuaProgramming)
+	public static function implement(funk:LuaProgramming)
 	{
 		var lua = funk.lua;
 		Lua_helper.add_callback(lua, "makeLuaText", function(tag:String, ?text:String = '', ?width:Int = 0, ?x:Float = 0, ?y:Float = 0) {
@@ -28,7 +28,7 @@ class TextFunctions
 				obj.text = text;
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextString: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextString: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextSize", function(tag:String, size:Int) {
@@ -39,7 +39,7 @@ class TextFunctions
 				obj.size = size;
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextSize: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextSize: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextWidth", function(tag:String, width:Float) {
@@ -50,7 +50,7 @@ class TextFunctions
 				obj.fieldWidth = width;
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextWidth: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextWidth: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextHeight", function(tag:String, height:Float) {
@@ -61,7 +61,7 @@ class TextFunctions
 				obj.fieldHeight = height;
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextHeight: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextHeight: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextAutoSize", function(tag:String, value:Bool) {
@@ -72,7 +72,7 @@ class TextFunctions
 				obj.autoSize = value;
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextAutoSize: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextAutoSize: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextBorder", function(tag:String, size:Float, color:String, ?style:String = 'outline') {
@@ -87,7 +87,7 @@ class TextFunctions
 				obj.borderColor = CoolUtil.colorFromString(color);
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextBorder: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextBorder: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextColor", function(tag:String, color:String) {
@@ -98,7 +98,7 @@ class TextFunctions
 				obj.color = CoolUtil.colorFromString(color);
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextColor: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextColor: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextFont", function(tag:String, newFont:String) {
@@ -109,7 +109,7 @@ class TextFunctions
 				obj.font = Paths.font(newFont);
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextFont: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextFont: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextItalic", function(tag:String, italic:Bool) {
@@ -120,7 +120,7 @@ class TextFunctions
 				obj.italic = italic;
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextItalic: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextItalic: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		Lua_helper.add_callback(lua, "setTextAlignment", function(tag:String, alignment:String = 'left') {
@@ -141,7 +141,7 @@ class TextFunctions
 				}
 				return true;
 			}
-			FunkinLuaProgramming.luaTrace("setTextAlignment: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("setTextAlignment: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 
@@ -152,7 +152,7 @@ class TextFunctions
 			{
 				return obj.text;
 			}
-			FunkinLuaProgramming.luaTrace("getTextString: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("getTextString: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return null;
 		});
 		Lua_helper.add_callback(lua, "getTextSize", function(tag:String) {
@@ -162,7 +162,7 @@ class TextFunctions
 			{
 				return obj.size;
 			}
-			FunkinLuaProgramming.luaTrace("getTextSize: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("getTextSize: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return -1;
 		});
 		Lua_helper.add_callback(lua, "getTextFont", function(tag:String) {
@@ -172,7 +172,7 @@ class TextFunctions
 			{
 				return obj.font;
 			}
-			FunkinLuaProgramming.luaTrace("getTextFont: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("getTextFont: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return null;
 		});
 		Lua_helper.add_callback(lua, "getTextWidth", function(tag:String) {
@@ -182,7 +182,7 @@ class TextFunctions
 			{
 				return obj.fieldWidth;
 			}
-			FunkinLuaProgramming.luaTrace("getTextWidth: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			LuaProgramming.luaTrace("getTextWidth: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return 0;
 		});
 

@@ -12,14 +12,14 @@ class CallbackHandler
 			// Local functions have the lowest priority
 			if (cbf == null)
 			{
-				var last:FunkinLuaProgramming = FunkinLuaProgramming.lastCalledScript;
+				var last:LuaProgramming = LuaProgramming.lastCalledScript;
 				if (last == null || last.lua != l)
 				{
 					if (PlayState.instance != null && PlayState.instance.luaArray != null)
 					{
 						for (script in PlayState.instance.luaArray)
 						{
-							if (script != FunkinLuaProgramming.lastCalledScript && script != null && script.lua == l && script.callbacks != null)
+							if (script != LuaProgramming.lastCalledScript && script != null && script.lua == l && script.callbacks != null)
 							{
 								cbf = script.callbacks.get(fname);
 								break;

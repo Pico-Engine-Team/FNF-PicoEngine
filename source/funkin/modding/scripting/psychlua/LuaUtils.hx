@@ -3,8 +3,9 @@ package funkin.modding.scripting.psychlua;
 import funkin.data.WeekData;
 import funkin.data.objects.CharactersData as Character;
 
-import funkin.stages.StageData;
+import funkin.states.stages.StageData;
 import funkin.states.GameOverState;
+
 import openfl.display.BlendMode;
 import Type.ValueType;
 #if sys

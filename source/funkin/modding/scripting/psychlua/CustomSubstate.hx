@@ -8,7 +8,7 @@ class CustomSubstate extends MusicBeatSubstate
 	public static var instance:CustomSubstate;
 
 	#if LUA_ALLOWED
-	public static function implement(funk:FunkinLuaProgramming)
+	public static function implement(funk:LuaProgramming)
 	{
 		if (funk == null || funk.lua == null) return;
 		var lua = funk.lua;

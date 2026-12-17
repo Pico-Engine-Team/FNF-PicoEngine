@@ -14,7 +14,7 @@ using StringTools;
 
 class ExtraFunctions
 {
-	public static function implement(funk:FunkinLuaProgramming)
+	public static function implement(funk:LuaProgramming)
 	{
 		var lua:State = funk.lua;
 		
@@ -124,7 +124,7 @@ class ExtraFunctions
 				variables.set('save_$name', save);
 				return;
 			}
-			FunkinLuaProgramming.luaTrace('initSaveData: Save file already initialized: ' + name);
+			LuaProgramming.luaTrace('initSaveData: Save file already initialized: ' + name);
 		});
 		Lua_helper.add_callback(lua, "flushSaveData", function(name:String) {
 			var variables = MusicBeatState.getVariables();
@@ -133,7 +133,7 @@ class ExtraFunctions
 				variables.get('save_$name').flush();
 				return;
 			}
-			FunkinLuaProgramming.luaTrace('flushSaveData: Save file not initialized: ' + name, false, false, FlxColor.RED);
+			LuaProgramming.luaTrace('flushSaveData: Save file not initialized: ' + name, false, false, FlxColor.RED);
 		});
 		Lua_helper.add_callback(lua, "getDataFromSave", function(name:String, field:String, ?defaultValue:Dynamic = null) {
 			var variables = MusicBeatState.getVariables();
@@ -145,7 +145,7 @@ class ExtraFunctions
 				else
 					return defaultValue;
 			}
-			FunkinLuaProgramming.luaTrace('getDataFromSave: Save file not initialized: ' + name, false, false, FlxColor.RED);
+			LuaProgramming.luaTrace('getDataFromSave: Save file not initialized: ' + name, false, false, FlxColor.RED);
 			return defaultValue;
 		});
 		Lua_helper.add_callback(lua, "setDataFromSave", function(name:String, field:String, value:Dynamic) {
@@ -155,7 +155,7 @@ class ExtraFunctions
 				Reflect.setField(variables.get('save_$name').data, field, value);
 				return;
 			}
-			FunkinLuaProgramming.luaTrace('setDataFromSave: Save file not initialized: ' + name, false, false, FlxColor.RED);
+			LuaProgramming.luaTrace('setDataFromSave: Save file not initialized: ' + name, false, false, FlxColor.RED);
 		});
 		Lua_helper.add_callback(lua, "eraseSaveData", function(name:String)
 		{
@@ -165,7 +165,7 @@ class ExtraFunctions
 				variables.get('save_$name').erase();
 				return;
 			}
-			FunkinLuaProgramming.luaTrace('eraseSaveData: Save file not initialized: ' + name, false, false, FlxColor.RED);
+			LuaProgramming.luaTrace('eraseSaveData: Save file not initialized: ' + name, false, false, FlxColor.RED);
 		});
 
 		// File management
@@ -193,7 +193,7 @@ class ExtraFunctions
 
 				return true;
 			} catch (e:Dynamic) {
-				FunkinLuaProgramming.luaTrace("saveFile: Error trying to save " + path + ": " + e, false, false, FlxColor.RED);
+				LuaProgramming.luaTrace("saveFile: Error trying to save " + path + ": " + e, false, false, FlxColor.RED);
 			}
 			return false;
 		});
@@ -208,7 +208,7 @@ class ExtraFunctions
 					return true;
 				}
 			} catch (e:Dynamic) {
-				FunkinLuaProgramming.luaTrace("deleteFile: Error trying to delete " + path + ": " + e, false, false, FlxColor.RED);
+				LuaProgramming.luaTrace("deleteFile: Error trying to delete " + path + ": " + e, false, false, FlxColor.RED);
 			}
 			return false;
 		});

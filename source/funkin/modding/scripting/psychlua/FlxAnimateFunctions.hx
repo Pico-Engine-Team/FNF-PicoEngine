@@ -6,7 +6,7 @@ using StringTools;
 #if (LUA_ALLOWED && flxanimate)
 class FlxAnimateFunctions
 {
-	public static function implement(funk:FunkinLuaProgramming)
+	public static function implement(funk:LuaProgramming)
 	{
 		var lua:State = funk.lua;
 		Lua_helper.add_callback(lua, "makeFlxAnimateSprite", function(tag:String, ?x:Float = 0, ?y:Float = 0, ?loadFolder:String = null) {
