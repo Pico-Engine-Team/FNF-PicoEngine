@@ -33,6 +33,8 @@ class VideoSprite extends FlxSpriteGroup
 	private var doWeLoop:Bool = false; // for hxCodec
 
 	var pauseJustClosed:Bool = false;
+	/** Set by PlayState when the window loses focus (pausable cutscene, V-Slice style). */
+	public var forcePause:Bool = false;
 	var alreadyDestroyed:Bool = false;
 
 	public function new(videoName:String, isWaiting:Bool, canSkip:Bool = false, shouldLoop:Dynamic = false)
@@ -152,7 +154,8 @@ class VideoSprite extends FlxSpriteGroup
 			try
 			{
 				if (Controls.instance != null)
-					pressedPause = Controls.instance.pressed('pause');
+					pressedPause = Controls.instance.justPressed('pause') || forcePause;
+					forcePause = false;
 			}
 			catch (e:Dynamic) {}
 			#if android
@@ -164,7 +167,21 @@ class VideoSprite extends FlxSpriteGroup
 			catch (e:Dynamic) {}
 			#end
 
-			if (pressedPause)
+			// Cutscene Accept bind (CUTSCENES_SKIP) skips the video
+			// directly, no pause menu; pause key wins on the same frame
+			var pressedSkip:Bool = false;
+			try
+			{
+				if (canSkip && !pressedPause && Controls.instance != null)
+					pressedSkip = Controls.instance.CUTSCENES_SKIP;
+			}
+			catch (e:Dynamic) {}
+
+			if (pressedSkip)
+			{
+				skipVideo();
+			}
+			else if (pressedPause)
 			{
 				var game = PlayState.instance;
 				if (game != null)
@@ -186,39 +203,14 @@ class VideoSprite extends FlxSpriteGroup
 						switch (pauseState.specialAction)
 						{
 							case SKIP:
-								trace('[VideoSprite] Skip Video');
-								if (onSkip != null)
-								{
-									try onSkip() catch (e:Dynamic) {}
-								}
-								#if web
-								try
-								{
-									if (videoSprite != null)
-										videoSprite.finishVideo();
-								}
-								catch (e:Dynamic) {}
-								#else
-								try
-								{
-									if (videoSprite != null && videoSprite.bitmap != null && videoSprite.bitmap.onEndReached != null)
-										videoSprite.bitmap.onEndReached.dispatch();
-								}
-								catch (e:Dynamic)
-								{
-									// Fallback: just finish
-									finishVideo();
-								}
-								#end
-								if (PlayState.instance != null)
-								{
-									try PlayState.instance.remove(this) catch (e:Dynamic) {}
-								}
+								skipVideo();
 							case RESUME:
 								resume();
 								new FlxTimer().start(0.4, function(__) pauseJustClosed = false);
 							case NOTHING:
-								finishCallback = null;
+								// Don't leave the video paused forever
+								resume();
+								new FlxTimer().start(0.4, function(__) pauseJustClosed = false);
 							case RESTART:
 								#if web
 								try
@@ -244,6 +236,28 @@ class VideoSprite extends FlxSpriteGroup
 		}
 
 		super.update(elapsed);
+	}
+
+	/** Shared skip path: pause-menu Skip and CUTSCENES_SKIP key. */
+	function skipVideo()
+	{
+		if (alreadyDestroyed) return;
+		trace('[VideoSprite] Skip Video');
+		// Call the skip callback exactly once: finishCallback is
+		// usually the same function, so don't dispatch onEndReached
+		// (that used to run the end callback a second time).
+		var skipCb = onSkip != null ? onSkip : finishCallback;
+		onSkip = null;
+		finishCallback = null;
+		if (skipCb != null)
+		{
+			try skipCb() catch (e:Dynamic) {}
+		}
+		if (PlayState.instance != null)
+		{
+			try PlayState.instance.remove(this) catch (e:Dynamic) {}
+		}
+		destroy();
 	}
 
 	function finishVideo()

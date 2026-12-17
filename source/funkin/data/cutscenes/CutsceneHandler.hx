@@ -21,6 +21,11 @@ class CutsceneHandler extends FlxBasic
 	var musicObj:FlxSound = null;
 	var pauseJustClosed:Bool = false;
 	var pausedSounds:Array<FlxSound> = [];
+	var pausedTweens:Array<FlxTween> = [];
+	/** Currently running scripted cutscene, so PlayState can pause it on focus loss. */
+	public static var activeInstance:CutsceneHandler = null;
+	/** Set by PlayState when the window loses focus (pausable cutscene, V-Slice style). */
+	public var forcePause:Bool = false;
 	var disposed:Bool = false;
 
 	final _timeToSkip:Float = 1;
@@ -54,6 +59,7 @@ class CutsceneHandler extends FlxBasic
 
 		if (FlxG.state != null)
 			FlxG.state.add(this);
+		activeInstance = this;
 
 		this._canSkip = canSkip;
 	}
@@ -88,13 +94,15 @@ class CutsceneHandler extends FlxBasic
 
 		// Pause → open PauseMenuState (CUTSCENE)
 		// Parentheses required so (pause || BACK) is evaluated before && !pauseJustClosed
-		if (_canSkip && cutsceneTime > 0.1 && !pauseJustClosed)
+		// Pause is always available (V-Slice); _canSkip only hides the Skip option
+		if (cutsceneTime > 0.1 && !pauseJustClosed)
 		{
 			var pressedPause:Bool = false;
 			try
 			{
 				if (Controls.instance != null)
-					pressedPause = Controls.instance.pressed('pause');
+					pressedPause = Controls.instance.justPressed('pause') || forcePause;
+				forcePause = false;
 			}
 			catch (e:Dynamic) {}
 			#if android
@@ -106,12 +114,29 @@ class CutsceneHandler extends FlxBasic
 			catch (e:Dynamic) {}
 			#end
 
+			// Cutscene Accept bind (CUTSCENES_SKIP) skips directly, no pause
+			// menu; pause key wins if both are pressed in the same frame
+			var pressedSkip:Bool = false;
+			try
+			{
+				if (_canSkip && !pressedPause && Controls.instance != null)
+					pressedSkip = Controls.instance.CUTSCENES_SKIP;
+			}
+			catch (e:Dynamic) {}
+
+			if (pressedSkip)
+			{
+				skipCutscene();
+				return;
+			}
+
 			if (pressedPause)
 			{
 				var game = PlayState.instance;
 				if (game == null) return;
 
 				FlxG.camera.followLerp = 0;
+				game.paused = true;
 				FlxG.state.persistentUpdate = false;
 				FlxG.state.persistentDraw = true;
 
@@ -138,8 +163,9 @@ class CutsceneHandler extends FlxBasic
 					});
 				}
 
+				pausedTweens = [];
 				if (FlxTween.globalManager != null)
-					FlxTween.globalManager.forEach(function(t) if (t != null) t.active = false);
+					FlxTween.globalManager.forEach(function(t) if (t != null && t.active) { t.active = false; pausedTweens.push(t); });
 
 				var pauseState = new PauseMenuState(true, CUTSCENE);
 				pauseState.cutsceneAllowSkipping = _canSkip;
@@ -153,12 +179,7 @@ class CutsceneHandler extends FlxBasic
 					switch (pauseState.specialAction)
 					{
 						case SKIP:
-							trace('[CutsceneHandler] skipped cutscene');
-							if (skipCallback != null)
-							{
-								try skipCallback() catch (e:Dynamic) {}
-							}
-							disposeCutscene();
+							skipCutscene();
 						case RESUME:
 							for (s in pausedSounds)
 							{
@@ -172,10 +193,17 @@ class CutsceneHandler extends FlxBasic
 								try musicObj.resume() catch (e:Dynamic) {}
 							}
 							pausedSounds = [];
-							if (FlxTween.globalManager != null)
-								FlxTween.globalManager.forEach(function(t) if (t != null) t.active = true);
+							for (t in pausedTweens) if (t != null) t.active = true;
+							pausedTweens = [];
 						case NOTHING:
 						case RESTART:
+							// Fall back to resuming so nothing stays frozen
+							for (s in pausedSounds)
+								if (s != null) try s.resume() catch (e:Dynamic) {}
+							if (musicObj != null) try musicObj.resume() catch (e:Dynamic) {}
+							pausedSounds = [];
+							for (t in pausedTweens) if (t != null) t.active = true;
+							pausedTweens = [];
 					}
 				});
 
@@ -213,10 +241,33 @@ class CutsceneHandler extends FlxBasic
 		}
 	}
 
+	/** Shared skip path: pause-menu Skip and CUTSCENES_SKIP key. */
+	function skipCutscene()
+	{
+		if (disposed) return;
+		trace('[CutsceneHandler] skipped cutscene');
+		// Don't leave sounds/tweens paused forever after skipping
+		for (t in pausedTweens) if (t != null) t.active = true;
+		pausedTweens = [];
+		for (s in pausedSounds)
+			if (s != null && s != musicObj) try s.resume() catch (e:Dynamic) {}
+		if (musicObj != null) try musicObj.stop() catch (e:Dynamic) {}
+		pausedSounds = [];
+		// Callback exactly once
+		var cb = skipCallback;
+		skipCallback = null;
+		if (cb != null)
+		{
+			try cb() catch (e:Dynamic) {}
+		}
+		disposeCutscene();
+	}
+
 	function disposeCutscene()
 	{
 		if (disposed) return;
 		disposed = true;
+		if (activeInstance == this) activeInstance = null;
 
 		if (objects != null)
 		{
