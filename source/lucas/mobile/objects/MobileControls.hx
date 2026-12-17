@@ -1,5 +1,9 @@
 package lucas.mobile.objects;
 
+import lucas.mobile.backend.MobileData;
+import lucas.mobile.backend.MobileData.ExtraActions;
+import lucas.mobile.input.MobileInputManager;
+
 class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 {
 	public var touchPad:TouchPad = new TouchPad('NONE', 'NONE', NONE);
@@ -19,12 +23,12 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 			case 3: // HITBOX
 				initControler(3, extra);
 		}
-		alpha = ClientPrefs.data.controlsAlpha;
+		alpha = Preferences.data.controlsAlpha;
 	}
 
 	private function initControler(controlMode:Int = 0, ?extra:Bool = true):Void
 	{
-		var extraAction = MobileData.extraActions.get(ClientPrefs.data.extraButtons);
+		var extraAction = MobileData.extraActions.get(Preferences.data.extraButtons);
 		if (!extra)
 			extraAction = NONE;
 		switch (controlMode)

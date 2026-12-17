@@ -36,7 +36,7 @@ class MobileSettingsSubState extends BaseOptionsMenu
 		option.onChange = () ->
 		{
 			touchPad.alpha = curOption.getValue();
-			ClientPrefs.toggleVolumeKeys();
+			Preferences.toggleVolumeKeys();
 		};
 		addOption(option);
 
@@ -92,7 +92,7 @@ class MobileSettingsSubState extends BaseOptionsMenu
 			fpsCounterOptions);
 		option.onChange = () ->
 		{
-			ClientPrefs.normalizeFPSCounterPrefs();
+			Preferences.normalizeFPSCounterPrefs();
 			if (Main.fpsVar != null)
 			{
 				Main.fpsVar.applyPrefs();

@@ -1,5 +1,6 @@
 package lucas.mobile.objects;
 
+import lucas.mobile.input.MobileInputManager;
 import flixel.util.FlxSignal.FlxTypedSignal;
 
 interface IMobileControls {

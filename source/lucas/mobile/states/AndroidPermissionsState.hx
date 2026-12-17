@@ -1,7 +1,8 @@
 #if android
 package lucas.mobile.states;
 
-import funkin.data.ClientPrefs;
+// Preferences is global in Pico
+// TitleState / TitleMenuState — adjust to your Title state class
 import funkin.states.TitleState;
 import funkin.translations.Language;
 import funkin.utils.engines.psych.ui.PsychUIButton;
@@ -69,7 +70,7 @@ class AndroidPermissionsState extends MusicBeatState
 
 	function refreshStatus():Void
 	{
-		statusText.text = Language.getPhrase('android_tools_storage_mode', 'Storage mode') + ': ${ClientPrefs.data.storageType}\n' + StorageUtil.getPermissionStatus();
+		statusText.text = Language.getPhrase('android_tools_storage_mode', 'Storage mode') + ': ${Preferences.data.storageType}\n' + StorageUtil.getPermissionStatus();
 	}
 
 	function goBack():Void
@@ -91,6 +92,3 @@ class AndroidPermissionsState extends MusicBeatState
 	}
 }
 #else
-package mobile.states;
-class AndroidPermissionsState extends MusicBeatState {}
-#end

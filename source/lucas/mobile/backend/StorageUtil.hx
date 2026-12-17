@@ -97,7 +97,7 @@ class StorageUtil
 	private static function readStorageType():String
 	{
 		final storageTypePath = getStorageTypeFilePath();
-		var storageType = normalizeStorageType(ClientPrefs.data.storageType);
+		var storageType = normalizeStorageType(Preferences.data.storageType);
 
 		try
 		{
@@ -112,9 +112,9 @@ class StorageUtil
 				storageType = normalizeStorageType(File.getContent(storageTypePath));
 			}
 
-			if (ClientPrefs.data.storageType != storageType)
+			if (Preferences.data.storageType != storageType)
 			{
-				ClientPrefs.data.storageType = storageType;
+				Preferences.data.storageType = storageType;
 				File.saveContent(storageTypePath, storageType);
 			}
 		}
@@ -133,7 +133,7 @@ class StorageUtil
 		{
 			ensureDirectory(rootDir);
 			File.saveContent(getStorageTypeFilePath(), normalizedStorageType);
-			ClientPrefs.data.storageType = normalizedStorageType;
+			Preferences.data.storageType = normalizedStorageType;
 		}
 		catch (e:Dynamic)
 		{

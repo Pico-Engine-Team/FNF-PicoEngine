@@ -2,6 +2,7 @@ package lucas.mobile.input;
 
 import haxe.ds.Map;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
+import lucas.mobile.objects.TouchButton;
 
 /**
  * A TouchButton group with functions for input handling

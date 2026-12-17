@@ -1,10 +1,11 @@
 package lucas.mobile.backend;
 
+import lucas.mobile.objects.TouchPad;
 import haxe.ds.Map;
 import haxe.Json;
 import haxe.io.Path;
 import flixel.util.FlxSave;
-import objects.Note;
+import funkin.data.objects.game.note.data.Note;
 
 #if sys
 import sys.FileSystem;
@@ -347,7 +348,7 @@ class MobileData
 			buttonsInstance.buttonUp,
 			buttonsInstance.buttonRight])
 		{
-			var color:FlxColor = ClientPrefs.data.dynamicColors ? Note.getNoteColorPalette(i, false)[0] : ClientPrefs.defaultData.arrowRGB[i][0];
+			var color:FlxColor = Preferences.data.dynamicColors ? Preferences.data.arrowRGB[i][0] : Preferences.defaultData.arrowRGB[i][0];
 			button.color = color;
 			button.label.color = color;
 			button.label.updateColorTransform();

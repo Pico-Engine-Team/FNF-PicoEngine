@@ -1,5 +1,6 @@
 package lucas.mobile.objects;
 
+import lucas.mobile.input.MobileInputID;
 import flixel.input.FlxInput;
 import flixel.input.FlxPointer;
 import flixel.input.IFlxInput;

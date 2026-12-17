@@ -1,5 +1,8 @@
 package lucas.mobile.objects;
 
+import lucas.mobile.backend.MobileData.ExtraActions;
+import lucas.mobile.input.MobileInputID;
+import lucas.mobile.input.MobileInputManager;
 import lucas.mobile.backend.MobileScaleMode;
 
 import openfl.display.BitmapData;
@@ -17,8 +20,8 @@ import flixel.util.FlxSignal.FlxTypedSignal;
  */
 class Hitbox extends MobileInputManager implements IMobileControls
 {
-	final offsetFir:Int = (ClientPrefs.data.hitboxPos ? Std.int(FlxG.height / 4) * 3 : 0);
-	final offsetSec:Int = (ClientPrefs.data.hitboxPos ? 0 : Std.int(FlxG.height / 4));
+	final offsetFir:Int = (Preferences.data.hitboxPos ? Std.int(FlxG.height / 4) * 3 : 0);
+	final offsetSec:Int = (Preferences.data.hitboxPos ? 0 : Std.int(FlxG.height / 4));
 
 	public var buttonLeft:TouchButton = new TouchButton(0, 0, [MobileInputID.HITBOX_LEFT, MobileInputID.NOTE_LEFT]);
 	public var buttonDown:TouchButton = new TouchButton(0, 0, [MobileInputID.HITBOX_DOWN, MobileInputID.NOTE_DOWN]);
@@ -155,14 +158,14 @@ class Hitbox extends MobileInputManager implements IMobileControls
 		hint.loadGraphic(createHintGraphic(Width, Height));
 
 		hint.label = new FlxSprite();
-		hint.labelStatusDiff = (ClientPrefs.data.hitboxType != "Hidden") ? ClientPrefs.data.controlsAlpha : 0.00001;
+		hint.labelStatusDiff = (Preferences.data.hitboxType != "Hidden") ? Preferences.data.controlsAlpha : 0.00001;
 		hint.label.loadGraphic(createHintGraphic(Width, Math.floor(Height * 0.035), true));
-		if (ClientPrefs.data.hitboxPos)
+		if (Preferences.data.hitboxPos)
 			hint.label.offset.y -= (hint.height - hint.label.height) / 2;
 		else
 			hint.label.offset.y += (hint.height - hint.label.height) / 2;
 
-		if (ClientPrefs.data.hitboxType != "Hidden")
+		if (Preferences.data.hitboxType != "Hidden")
 		{
 			var hintTween:FlxTween = null;
 			var hintLaneTween:FlxTween = null;
@@ -177,12 +180,12 @@ class Hitbox extends MobileInputManager implements IMobileControls
 				if (hintLaneTween != null)
 					hintLaneTween.cancel();
 
-				hintTween = FlxTween.tween(hint, {alpha: ClientPrefs.data.controlsAlpha}, ClientPrefs.data.controlsAlpha / 100, {
+				hintTween = FlxTween.tween(hint, {alpha: Preferences.data.controlsAlpha}, Preferences.data.controlsAlpha / 100, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
 
-				hintLaneTween = FlxTween.tween(hint.label, {alpha: 0.00001}, ClientPrefs.data.controlsAlpha / 10, {
+				hintLaneTween = FlxTween.tween(hint.label, {alpha: 0.00001}, Preferences.data.controlsAlpha / 10, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
@@ -198,12 +201,12 @@ class Hitbox extends MobileInputManager implements IMobileControls
 				if (hintLaneTween != null)
 					hintLaneTween.cancel();
 
-				hintTween = FlxTween.tween(hint, {alpha: 0.00001}, ClientPrefs.data.controlsAlpha / 10, {
+				hintTween = FlxTween.tween(hint, {alpha: 0.00001}, Preferences.data.controlsAlpha / 10, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
 
-				hintLaneTween = FlxTween.tween(hint.label, {alpha: ClientPrefs.data.controlsAlpha}, ClientPrefs.data.controlsAlpha / 100, {
+				hintLaneTween = FlxTween.tween(hint.label, {alpha: Preferences.data.controlsAlpha}, Preferences.data.controlsAlpha / 100, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
@@ -218,9 +221,9 @@ class Hitbox extends MobileInputManager implements IMobileControls
 		hint.immovable = hint.multiTouch = true;
 		hint.solid = hint.moves = false;
 		hint.alpha = 0.00001;
-		hint.label.alpha = (ClientPrefs.data.hitboxType != "Hidden") ? ClientPrefs.data.controlsAlpha : 0.00001;
+		hint.label.alpha = (Preferences.data.hitboxType != "Hidden") ? Preferences.data.controlsAlpha : 0.00001;
 		hint.canChangeLabelAlpha = false;
-		hint.label.antialiasing = hint.antialiasing = ClientPrefs.data.antialiasing;
+		hint.label.antialiasing = hint.antialiasing = Preferences.data.antialiasing;
 		hint.color = Color;
 		#if FLX_DEBUG
 		hint.ignoreDrawDebug = true;
@@ -233,7 +236,7 @@ class Hitbox extends MobileInputManager implements IMobileControls
 		var shape:Shape = new Shape();
 		shape.graphics.beginFill(0xFFFFFF);
 
-		if (ClientPrefs.data.hitboxType == "No Gradient")
+		if (Preferences.data.hitboxType == "No Gradient")
 		{
 			var matrix:Matrix = new Matrix();
 			matrix.createGradientBox(Width, Height, 0, 0, 0);
@@ -245,13 +248,13 @@ class Hitbox extends MobileInputManager implements IMobileControls
 			shape.graphics.drawRect(0, 0, Width, Height);
 			shape.graphics.endFill();
 		}
-		else if (ClientPrefs.data.hitboxType == "No Gradient (Old)")
+		else if (Preferences.data.hitboxType == "No Gradient (Old)")
 		{
 			shape.graphics.lineStyle(10, 0xFFFFFF, 1);
 			shape.graphics.drawRect(0, 0, Width, Height);
 			shape.graphics.endFill();
 		}
-		else // if (ClientPrefs.data.hitboxType == 'Gradient')
+		else // if (Preferences.data.hitboxType == 'Gradient')
 		{
 			shape.graphics.lineStyle(3, 0xFFFFFF, 1);
 			shape.graphics.drawRect(0, 0, Width, Height);
@@ -271,4 +274,20 @@ class Hitbox extends MobileInputManager implements IMobileControls
 
 		return FlxG.bitmap.add(bitmap);
 	}
+
+	/** Merge hitbox note lanes into PlayState held/pressed/released (order: L D U R). */
+	public function applyToNoteInput(held:Array<Bool>, pressed:Array<Bool>, released:Array<Bool>):Void
+	{
+		var buttons = [buttonLeft, buttonDown, buttonUp, buttonRight];
+		for (i in 0...4)
+		{
+			var b = buttons[i];
+			if (b == null) continue;
+			if (b.pressed) held[i] = true;
+			if (b.justPressed) pressed[i] = true;
+			if (b.justReleased) released[i] = true;
+		}
+	}
+
+
 }

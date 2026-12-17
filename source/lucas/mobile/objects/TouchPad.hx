@@ -1,5 +1,9 @@
 package lucas.mobile.objects;
 
+import lucas.mobile.backend.MobileData;
+import lucas.mobile.backend.MobileData.ExtraActions;
+import lucas.mobile.input.MobileInputID;
+import lucas.mobile.input.MobileInputManager;
 import flixel.util.FlxSignal.FlxTypedSignal;
 
 @:access(lucas.mobile.objects.TouchButton)
@@ -97,7 +101,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 			case NONE: // nothing
 		}
 
-		alpha = ClientPrefs.data.controlsAlpha;
+		alpha = Preferences.data.controlsAlpha;
 		scrollFactor.set();
 		updateTrackedButtons();
 
@@ -178,7 +182,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 
 		button.immovable = true;
 		button.solid = button.moves = false;
-		button.label.antialiasing = button.antialiasing = ClientPrefs.data.antialiasing;
+		button.label.antialiasing = button.antialiasing = Preferences.data.antialiasing;
 		button.tag = Graphic.toUpperCase();
 		button.color = Color;
 		button.parentAlpha = button.alpha;
@@ -211,7 +215,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 
 		button.immovable = true;
 		button.solid = button.moves = false;
-		button.label.antialiasing = button.antialiasing = ClientPrefs.data.antialiasing;
+		button.label.antialiasing = button.antialiasing = Preferences.data.antialiasing;
 		button.tag = Graphic.toUpperCase();
 		button.color = Color;
 		button.parentAlpha = button.alpha;
