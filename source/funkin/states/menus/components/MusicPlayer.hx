@@ -249,14 +249,14 @@ class MusicPlayer extends FlxGroup
 
 	public function switchPlayMusic()
 	{
-		var autoPause:Bool = true;
+		var gameAutoPuase:Bool = true;
 		try
 		{
 			if (Preferences.data != null)
-				autoPause = Preferences.data.autoPause;
+				gameAutoPuase = Preferences.data.gameAutoPuase;
 		}
 		catch (e:Dynamic) {}
-		FlxG.autoPause = (!playingMusic && autoPause);
+		FlxG.autoPause  = (!playingMusic && gameAutoPuase);
 		active = visible = playingMusic;
 
 		if (instance != null)
