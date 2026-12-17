@@ -1,0 +1,194 @@
+{
+	"name": "pixel note",
+	"author": "PhantomArcade3K & Pico Engine Team",
+	"fallback": null,
+	"noteStyle_Assets": {
+		"noteStyle_data": {
+			"noteStyle_notePath": "week6/images/weeb/pixelUI/noteSkins/pixel-note",
+			"noteStyle_noteScale": 0.7,
+			"noteStyle_noteOffsets": [0, 0],
+			"noteStyle_noteAnimations_Data": {
+			"note_up": [
+					{"name": "noteUP"},
+					{"prefix": "arrowUP"}
+				],
+				"note_down": [
+					{"name": "noteDOWN"},
+					{"prefix": "arrowDOWN"}
+				],
+				"note_left": [
+					{"name": "noteLEFT"},
+					{"prefix": "arrowLEFT"}
+				],
+				"note_right": [
+					{"name": "noteRIGHT"},
+					{"prefix": "arrowRIGHT"}
+				],
+			"holdNote_data": {
+				"holdNote_holdNotePath": "week6/images/weeb/pixelUI/noteSkins/pixel-hold-ends-note",
+				"holdNote_holdNoteOffsets": [0, 0],
+				"holdNote_holdNoteAnimations": {
+					"up": {"prefix": "green hold piece"},
+					"up end": {"prefix": "green end hold"},
+					"down": {"prefix": "blue hold piece"},
+					"down end": {"prefix": "blue end hold"},
+					"left": {"prefix": "purple hold piece"},
+					"left end": {"prefix": "purple end hold"},
+					"right": {"prefix": "red hold piece"},
+					"right end": {"prefix": "red end hold"}
+				}
+			},
+			"noteStrumline_data": {
+				"noteStrum_strumPath": "week6/images/weeb/pixelUI/noteSkins/pixel-note",
+				"noteStrum_strumOffsets": [0, 0],
+				"noteStrum_strumScale": 0.7,
+				"noteStrum_strumAnimations": {
+					"noteUpStatic": {"prefix": "arrowUP"},
+					"noteUpPress": {"prefix": "up press"},
+					"noteUpConfirm": {"prefix": "up confirm"},
+					"noteUpConfirmHold": {"prefix": "up confirm"},
+					"noteDownStatic": {"prefix": "arrowDOWN"},
+					"noteDownPress": {"prefix": "down press"},
+					"noteDownConfirm": {"prefix": "down confirm"},
+					"noteDownConfirmHold": {"prefix": "down confirm"},
+					"noteLeftStatic": {"prefix": "arrowLEFT"},
+					"noteLeftPress": {"prefix": "left press"},
+					"noteLeftConfirm": {"prefix": "left confirm"},
+					"noteLeftConfirmHold": {"prefix": "left confirm"},
+					"noteRightStatic": {"prefix": "arrowRIGHT"},
+					"noteRightPress": {"prefix": "right press"},
+					"noteRightConfirm": {"prefix": "right confirm"},
+					"noteRightConfirmHold": {"prefix": "right confirm"}
+				}
+			}
+		},
+		"noteSplash_data": {
+			"noteSplash_splashPath": "week6/images/weeb/pixelUI/noteSplashes/noteSplashes-pixel",
+			"noteSplash_splashOffsets": [0, 0],
+			"noteSplash_splashOpacity": 0.8,
+			"noteSplash_splashScale": 1.0,
+			"noteSplash_splashEnabled": true,
+			"noteSplash_splashAnimations": {
+				"noteSplash_Up": [
+					{"name": "splashUP"},
+					{"prefix": "note splash green 1"},
+					{"prefix": "note splash green 2"}
+				],
+				"noteSplash_Down": [
+					{"name": "splashDOWN"},
+					{"prefix": "note splash blue 1"},
+					{"prefix": "note splash blue 2"}
+				],
+				"noteSplash_Left": [
+					{"name": "splashLEFT"},
+					{"prefix": "note splash purple 1"},
+					{"prefix": "note splash purple 2"}
+				],
+				"noteSplash_Right": [
+					{"name": "splashRIGHT"},
+					{"prefix": "note splash red 1"},
+					{"prefix": "note splash red 2"}
+				]
+			}
+		}
+	},
+	"UI_Assets": {
+		"countdownThree": {
+			"countdown_sprite": null,
+			"countdown_sound": "gameplay/countdown/default/pixel/introTHREE"
+		},
+		"countdownTwo": {
+			"countdown_sprite": "week6/images/weeb/pixelUI/countdown/ready",
+			"countdown_sound": "gameplay/countdown/default/pixel/introTWO",
+			"countdownScale": 1.0
+		},
+		"countdownOne": {
+			"countdown_sprite": "week6/images/weeb/pixelUI/countdown/set",
+			"countdown_sound": "gameplay/countdown/default/pixel/introONE",
+			"countdownScale": 1.0
+		},
+		"countdownGo": {
+			"countdown_sprite": "week6/images/weeb/pixelUI/countdown/go",
+			"countdown_sound": "gameplay/countdown/default/pixel/introGO",
+			"countdownScale": 1.0
+		},
+		"judgementMarvelous": {
+			"judgement_sprite": "week6/images/weeb/pixelUI/popup/marvelous",
+			"judgementScale": 0.65
+		},
+		"judgementSick": {
+			"judgement_sprite": "week6/images/weeb/pixelUI/popup/sick",
+			"judgementScale": 0.65
+		},
+		"judgementGood": {
+			"judgement_sprite": "week6/images/weeb/pixelUI/popup/good",
+			"judgementScale": 0.65
+		},
+		"judgementBad": {
+			"judgement_sprite": "week6/images/weeb/pixelUI/popup/bad",
+			"judgementScale": 0.65
+		},
+		"judgementShit": {
+			"judgement_sprite": "week6/images/weeb/pixelUI/popup/shit",
+			"judgementScale": 0.65
+		},
+		"combo": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/combo",
+			"comboScale": 0.45,
+			"comboHidden": true
+		},
+		"comboNumber0": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num0",
+			"comboScale": 0.45,
+			"comboHidden": true
+		},
+		"comboNumber1": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num1",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber2": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num2",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber3": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num3",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber4": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num4",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber5": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num5",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber6": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num6",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber7": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num7",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber8": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num8",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"comboNumber9": {
+			"combo_sprite": "week6/images/weeb/pixelUI/popup/num9",
+			"comboScale": 0.45,
+			"comboHidden": false
+		},
+		"allowRGB": false,
+		"allowPixel": true
+		}
+	}
+}
