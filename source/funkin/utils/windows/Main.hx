@@ -31,7 +31,7 @@ import openfl.display.StageScaleMode;
 import lime.app.Application;
 
 #if HSCRIPT_ALLOWED
-import funkin.modding.scripting.FunkinHSProgramming.HScriptInfos;
+import funkin.modding.scripting.HScriptProgramming.HScriptInfos;
 import crowplexus.iris.Iris;
 import funkin.states.PlayState;
 #end
