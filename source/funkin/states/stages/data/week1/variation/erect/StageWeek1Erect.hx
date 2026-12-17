@@ -1,4 +1,4 @@
-package funkin.stages.data.week1.variation.erect;
+package funkin.states.stages.data.week1.variation.erect;
 
 import lucas.vslice.VsliceOptions;
 import lucas.vslice.shaders.AdjustColorShader;
