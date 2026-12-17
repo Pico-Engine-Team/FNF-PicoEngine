@@ -1,7 +1,7 @@
 package funkin.data.objects;
 
 import funkin.play.Song;
-import funkin.stages.objects.levels.week7.TankmenBG;
+import funkin.states.stages.components.objects.levels.week7.TankmenBG;
 import funkin.utils.engines.psych.PsychAnimationController;
 
 import flixel.util.FlxSort;
@@ -24,7 +24,6 @@ typedef CharacterFile = {
 	@:optional var offsets:Array<Float>;
 	@:optional var cameraOffsets:Array<Float>;
 	@:optional var camera_position:Array<Float>;
-	// BETADCIU-style player side offsets (quando o char é o player)
 	@:optional var player_position:Array<Float>;
 	@:optional var playerposition:Array<Float>;
 	@:optional var player_camera_position:Array<Float>;
@@ -36,7 +35,6 @@ typedef CharacterFile = {
 	@:optional var no_antialiasing:Bool;
 	var healthbar_colors:Array<Int>;
 	@:optional var healthBar:Array<Int>;
-	var vocals_file:String;
 	@:optional var Type:String;
 	@:optional var characterType:String;
 	@:optional var gameOverChar:String;
@@ -148,7 +146,6 @@ class CharactersData extends FlxSprite
 	public var missingCharacter:Bool = false;
 	public var missingText:FlxText;
 	public var hasMissAnimations:Bool = false;
-	public var vocalsFile:String = '';
 
 	//Used on Character Editor
 	public var imageFile:String = '';
@@ -302,7 +299,6 @@ class CharactersData extends FlxSprite
 		var jsonFlipX:Bool = json.flip_x == true;
 		flipX = (jsonFlipX != isPlayer);
 		healthColorArray = (json.healthbar_colors != null && json.healthbar_colors.length > 2) ? json.healthbar_colors : [161, 161, 161];
-		vocalsFile = json.vocals_file != null ? json.vocals_file : '';
 		originalFlipX = jsonFlipX;
 		editorCharacterType = getCharacterString(json, ['Type', 'characterType'], null);
 		editorIsPlayer = characterTypeToIsPlayer(editorCharacterType);
