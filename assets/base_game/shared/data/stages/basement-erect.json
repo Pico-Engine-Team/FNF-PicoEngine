@@ -1,0 +1,37 @@
+{
+	"stage_directory": "",
+	"default_cameraZoom": 0.9,
+	"camera_ScrollSpeed": 1,
+	"ratingsOffsets": [100, 100],
+
+	"characters": {
+		"bf": {
+			"positionOffsets": [770, 803],
+			"cameraPosition": [-100, -100]
+		},
+		"gf": {
+			"positionOffsets": [950, 770],
+			"cameraPosition": [0, 0],
+			"Girlfriend_Hide": false
+		},
+		"dad": {
+			"positionOffsets": [55, 971],
+			"cameraPosition": [150, -100]
+		}
+	},
+	"preload": {
+		"images/week8erectbg/floor": 2,
+		"images/week8bg/bg_tvs": 2,
+		"images/week8bg/heart-monitor-screen": 2,
+		"images/week8erectbg/backwall": 2,
+		"images/week8erectbg/walls": 2,
+		"images/week8erectbg/props": 2,
+		"images/week8erectbg/ventsanshi": 2,
+		"images/week8erectbg/tube": 2
+	},
+	"_editorMeta": {
+		"gf": "gf",
+		"boyfriend": "bf",
+		"dad": "bingo"
+	}
+}
