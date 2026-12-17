@@ -35,10 +35,10 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		if(rpcTitle == null) rpcTitle = 'Options Menu';
 		
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence(rpcTitle, null);
+		DiscordClient.changePresence(rpcTitle);
 		#end
 		
-		bg = new FlxSprite().loadGraphic(Paths.image('menus/backgrounds/menuDesat'));
+		bg = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.color = 0xFFea71fd;
 		bg.screenCenter();
 		bg.antialiasing = Preferences.data.antialiasing;
@@ -142,7 +142,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		if (controls.BACK) {
 			close();
-			FlxG.sound.play(Paths.sound('cancelMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
 		}
 
 		if(nextAccept <= 0 && curOption != null)
@@ -152,7 +152,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				case BOOL:
 					if(controls.ACCEPT)
 					{
-						FlxG.sound.play(Paths.sound('scrollMenu'));
+						FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 						curOption.setValue((curOption.getValue() == true) ? false : true);
 						curOption.change();
 						reloadCheckboxes();
@@ -179,7 +179,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 						bindingKey = true;
 						holdingEsc = 0;
 						Preferences.toggleVolumeKeys(false);
-						FlxG.sound.play(Paths.sound('scrollMenu'));
+						FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 					}
 
 				default:
@@ -224,13 +224,11 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		
 										curOption.curOption = num;
 										curOption.setValue(curOption.options[num]);
-										//trace(curOption.options[num]);
-
 									default:
 								}
 								updateTextFrom(curOption);
 								curOption.change();
-								FlxG.sound.play(Paths.sound('scrollMenu'));
+								FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 							}
 							else if(curOption.type != STRING)
 							{
@@ -258,7 +256,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					}
 					else if(controls.UI_LEFT_R || controls.UI_RIGHT_R)
 					{
-						if(holdTime > 0.5) FlxG.sound.play(Paths.sound('scrollMenu'));
+						if(holdTime > 0.5) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 						holdTime = 0;
 					}
 			}
@@ -281,7 +279,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					updateBind(leOption);
 				}
 				leOption.change();
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
 				reloadCheckboxes();
 			}
 		}
@@ -298,7 +296,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			holdingEsc += elapsed;
 			if(holdingEsc > 0.5)
 			{
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				closeBinding();
 			}
 		}
@@ -311,7 +309,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				if (!controls.controllerMode) curOption.keys.keyboard = 'NONE';
 				else curOption.keys.gamepad = 'NONE';
 				updateBind(!controls.controllerMode ? InputFormatter.getKeyName(NONE) : InputFormatter.getGamepadName(NONE));
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				closeBinding();
 			}
 		}
@@ -524,7 +522,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		descBox.updateHitbox();
 
 		curOption = optionsArray[curSelected]; //shorter lol
-		FlxG.sound.play(Paths.sound('scrollMenu'));
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 	}
 
 	function reloadCheckboxes()

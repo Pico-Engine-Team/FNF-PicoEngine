@@ -45,7 +45,8 @@ class Option
 	{
 		try
 		{
-			var p:Dynamic = Type.resolveClass('funkin.data.Preferences');
+			var p:Dynamic = Type.resolveClass('funkin.Preferences');
+			if(p == null) p = Type.resolveClass('funkin.data.Preferences');
 			if(p == null) p = Type.resolveClass('Preferences');
 			if(p != null && Reflect.hasField(p, 'data'))
 				return Reflect.field(p, 'data');
@@ -69,7 +70,8 @@ class Option
 	{
 		try
 		{
-			var p:Dynamic = Type.resolveClass('funkin.data.Preferences');
+			var p:Dynamic = Type.resolveClass('funkin.Preferences');
+			if(p == null) p = Type.resolveClass('funkin.data.Preferences');
 			if(p == null) p = Type.resolveClass('Preferences');
 			if(p != null && Reflect.hasField(p, 'defaultData'))
 				return Reflect.field(p, 'defaultData');
