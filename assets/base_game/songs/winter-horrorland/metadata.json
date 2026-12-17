@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf-christmas",
+			"girlfriend": "gf-christmas",
+			"opponent": "monster-christmas"
+		},
+		"song_Path": {
+			"songName": "winter-horrorland",
+			"DisplayName": "Winter Horrorland"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "mallXmasEvil",
+		"noteStyle": "funkin",
+		"freeplayIcon": "monster-christmas",
+		"freeplayColor": ["F3FF6E"],
+		"Player-Vocals": ["bf-christmas"],
+		"Opponent-Vocals": ["monster-christmas"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}

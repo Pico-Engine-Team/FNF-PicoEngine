@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf",
+			"girlfriend": "gf",
+			"opponent": "tankman"
+		},
+		"song_Path": {
+			"songName": "ugh",
+			"DisplayName": "Ugh"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "tankmanBattlefield",
+		"noteStyle": "funkin",
+		"freeplayIcon": "tankman",
+		"freeplayColor": ["FFFFFF"],
+		"Player-Vocals": ["bf"],
+		"Opponent-Vocals": ["tankman"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}
