@@ -1,7 +1,8 @@
 package funkin.states.stages.data.week1;
 
-import funkin.states.stages.objects.CharactersData as Character;
-import funkin.states.stages.objects.*;
+import funkin.data.objects.CharactersData as Character;
+import funkin.states.stages.components.objects.*;
+import funkin.states.stages.components.objects.levels.week1.DadBattleFog;
 
 class StageWeek1 extends BaseStage
 {
@@ -21,7 +22,7 @@ class StageWeek1 extends BaseStage
 		stageFront.updateHitbox();
 		add(stageFront);
 
-		if(!Preferences.data.lowQuality) 
+		if(!Preferences.isLowQuality)
 		{
 			var stageLight:BGSprite = new BGSprite('stage_light', -125, -100, 0.9, 0.9);
 			stageLight.setGraphicSize(Std.int(stageLight.width * 1.1));
