@@ -9,7 +9,7 @@ import funkin.states.stages.data.weekspecial.engine.mods.exe.encore.*;
 import funkin.states.stages.data.weekspecial.engine.mods.funkadelix.*;
 
 import funkin.states.stages.components.BaseStage;
-import funkin.modding.scripting.FunkinLuaProgramming;
+import funkin.modding.scripting.LuaProgramming;
 import haxe.ds.List;
 
 class StagesPicoEnigne extends BaseStage
@@ -17,7 +17,7 @@ class StagesPicoEnigne extends BaseStage
     public static var currentStage:BaseStage = null;
 
     #if LUA_ALLOWED
-    public static function implement(funk:FunkinLuaProgramming)
+    public static function implement(funk:LuaProgramming)
     {
         var lua:State = funk.lua;
         funk.set('versionPS', MainMenuState.picoEngineVersion.trim());
