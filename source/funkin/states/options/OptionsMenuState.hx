@@ -149,17 +149,17 @@ class OptionsMenuState extends MusicBeatState
 			catch(e:Dynamic)
 			{
 				trace('Reset Default Options Failed' + e);
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 			}
 		}
 		else if (controls.BACK)
 		{
-			FlxG.sound.play(Paths.sound('cancelMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 			if(onPlayState)
 			{
 				if(PlayState.SONG != null)
 				funkin.states.stages.StageData.loadDirectory(PlayState.SONG);
-				LoadingScreenMenuState.loadAndSwitchState(new PlayState());
+				LoadingScreenState.loadAndSwitchState(new PlayState());
 				if(FlxG.sound.music != null)
 					FlxG.sound.music.volume = 0;
 			}
@@ -197,7 +197,7 @@ class OptionsMenuState extends MusicBeatState
 				}
 			}
 		}
-		if(playSound) FlxG.sound.play(Paths.sound('scrollMenu'));
+		if(playSound) FlxG.sound.play(Paths.sound('scrolmenus/main_menu/scroll_menu_soundlMenu'));
 	}
 
 	override function destroy()
