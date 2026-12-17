@@ -16,16 +16,16 @@ import flixel.input.gamepad.FlxGamepadInputID;
 	public var FPSDisplay:String = 'Disabled'; // Pico Engine feature
 	public var FPSOpacity:Float = 0.6; // Pico Engine feature
 	public var flashing:Bool = true;
-	public var gamePuase:Bool = false;
 	public var antialiasing:Bool = true;
 	public var noteSkin:String = 'Default';
 	public var splashSkin:String = 'Psych';
 	public var QualityType:String = 'High';
+	public var noteSplashes:Bool = true; // Psych Engine legacy option
 	public var splashAlpha:Float = 0.6;
 	public var shaders:Bool = true;
 	public var cacheOnGPU:Bool = #if !switch false #else true #end;
 	public var camZooms:Bool = true;
-	public var gamePuase:Bool = true;
+	public var gameAutoPuase:Bool = true; // Pico Engine feature
 	public var positonsCombo:String = 'Hud'; // Pico Engine feature
 	public var hideHud:Bool = false;
 	public var maxComboAppear:Bool = false; // Pico Engine feature 
@@ -34,6 +34,17 @@ import flixel.input.gamepad.FlxGamepadInputID;
 	public var useCharactersNoteSkins:String = 'Both'; // Pico Engine feature
 	public var useDevMode:Bool = false; // Pico Engine feature
 	public var addTimeBarColor:Bool = false; // Pico Engine feature
+	public var EditorSaveTime:Int = 2; // Pico Engine Feature
+	public var EditorSaveLimit:Int = 10; // Pico Engine Feature
+	public var enableAutoSave:Bool = false; // Pico Engine Feature
+	public var preloadAssets:Bool = false; // Pico Engine feature
+	//public var disablePopUpScore:Bool = false; // Pico Engine Feature + P-Slice Engine Feature
+	//public var disableShitMisses:Bool = false; // Pico Engine Feature + P-Slice Engine Feature
+	//public var FPSSkin:String = 'Default'; // Pico Engine Feature
+	//public var useResultsScreen:Bool = false; // Pico Engine Feature + VSlice Feature
+	//public var useStickers:Bool = false; // Pico Engine Feature + VSlice Feature
+	//public var useVSliceHealthBar:Bool = false; // Pico Engine Feature + VSlice Feature
+	//public var useMouseSkin:Bool = false; // Pico Engine Feature + VSlice Feature
 
 	public var noteOffset:Int = 0;
 	public var arrowRGB:Array<Array<FlxColor>> = [
@@ -113,6 +124,8 @@ class Preferences
 		'ui_right'		=> [D, RIGHT],
 		
 		'accept'		=> [ENTER],
+		'accept_cutscene' => [SPACE],
+		'key_dialogue'	=> [SPACE],
 		'back'			=> [BACKSPACE],
 		'pause'			=> [ENTER, ESCAPE],
 		'reset'			=> [R],
@@ -147,6 +160,8 @@ class Preferences
 		'screenshot'    => [DPAD_DOWN],
 		
 		'accept'		=> [A, START],
+		'accept_cutscene' => [A],
+		'key_dialogue'	=> [A],
 		'back'			=> [B],
 		'pause'			=> [START],
 		'reset'			=> [BACK],
@@ -201,20 +216,21 @@ class Preferences
 
 	public static function toggleFPSDisplay():Void
 	{
-		var index:Int = FPS_DISPLAY_VALUES.indexOf(data.FPSType);
+		var index:Int = FPS_DISPLAY_VALUES.indexOf(data.FPSDisplay);
 		index = FlxMath.wrap(index + 1, 0, FPS_DISPLAY_VALUES.length - 1);
-		data.FPSType = FPS_DISPLAY_VALUES[index];
+		data.FPSDisplay = FPS_DISPLAY_VALUES[index];
 		saveSettings();
 
 		if(Main.fpsVar != null)
 		{
-			Main.fpsVar.visible = (data.FPSType != 'Disabled');
-			Main.fpsVar.updateDebugType(data.FPSType);
+			Main.fpsVar.visible = (data.FPSDisplay != 'Disabled');
+			Main.fpsVar.updateDebugType(data.FPSDisplay);
 			Main.fpsVar.updateBackgroundAlpha(data.FPSOpacity);
 		}
 	}
 
-	public static function loadPrefs() {
+	public static function loadPrefs()
+	{
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 
 		for (key in Reflect.fields(data))
@@ -222,15 +238,16 @@ class Preferences
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
 
 		normalizeFPSOpacity();
+		normalizePositonsCombo();
 		
 		if(Main.fpsVar != null) {
-			Main.fpsVar.visible = (data.FPSType != 'Disabled');
-			Main.fpsVar.updateDebugType(data.FPSType);
+			Main.fpsVar.visible = (data.FPSDisplay != 'Disabled');
+			Main.fpsVar.updateDebugType(data.FPSDisplay);
 			Main.fpsVar.updateBackgroundAlpha(data.FPSOpacity);
 		}
 
 		#if (!html5 && !switch)
-		FlxG.autoPause = Preferences.data.autoPause;
+		FlxG.autoPause = Preferences.data.gameAutoPuase;
 
 		if(FlxG.save.data.framerate == null) {
 			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
@@ -290,6 +307,19 @@ class Preferences
 		if(data.FPSOpacity > 1)
 			data.FPSOpacity *= 0.01;
 		data.FPSOpacity = FlxMath.bound(data.FPSOpacity, 0, 1);
+	}
+
+	static function normalizePositonsCombo():Void
+	{
+		// positonsCombo: Disabled | Hud | Game (fix old/invalid saved values)
+		var pos:Dynamic = Reflect.field(data, 'positonsCombo');
+		var text:String = pos != null ? Std.string(pos).toLowerCase().trim() : 'hud';
+		if(text == 'game' || text == 'combo game' || text == 'camgame')
+			data.positonsCombo = 'Game';
+		else if(text == 'disabled' || text == 'none' || text == 'off')
+			data.positonsCombo = 'Disabled';
+		else
+			data.positonsCombo = 'Hud';
 	}
 
 	inline public static function getGameplaySetting(name:String, defaultValue:Dynamic = null, ?customDefaultValue:Bool = false):Dynamic
