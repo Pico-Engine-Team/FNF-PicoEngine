@@ -1,0 +1,53 @@
+{
+  "dialogue_dataAssets": {
+    "dialogueMusic": "music/dialogue/",
+    "dialogueScript": "scripts/songs/",
+    "useTranslations": true
+  },
+  "dialogue_Song": [
+    {
+      "speaker": "senpai",
+      "expression": "talk",
+      "text": ["Ah, a new fair maiden has come in search of true love!"],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    },
+    {
+      "speaker": "senpai",
+      "expression": "talk",
+      "text": ["A serenade between gentlemen shall decide where her beautiful heart shall reside."],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    },
+    {
+      "speaker": "bf",
+      "expression": "talk",
+      "text": ["Beep bo bop"],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    }
+  ],
+  "dialogue_Song_pt-BR": [
+    {
+      "speaker": "senpai",
+      "expression": "talk",
+      "text": ["Ah, Uma Nova Donzela Veio Em Busca Do Verdadeiro amor!"],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    },
+    {
+      "speaker": "senpai",
+      "expression": "talk",
+      "text": ["Uma Serenata Entre Cavalheiros Decidirá Onde Seu Lindo Coração Deve Residir."],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    },
+    {
+      "speaker": "bf",
+      "expression": "talk",
+      "text": ["Beep bo bop"],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    }
+  ]
+}

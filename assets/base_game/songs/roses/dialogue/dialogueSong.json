@@ -1,0 +1,53 @@
+{
+  "dialogue_dataAssets": {
+    "dialogueMusic": "music/dialogue/ANGRY",
+    "dialogueScript": "scripts/songs/",
+    "useTranslations": true
+  },
+  "dialogue_Song": [
+    {
+      "speaker": "senpai-angry",
+      "expression": "talk",
+      "text": ["Not bad for an ugly worm"],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/pixel/default_dialogue_box-pixel"
+    },
+    {
+      "speaker": "senpai-angry",
+      "expression": "talk",
+      "text": ["But this time I'll rip your nuts off right after your girlfriend finishes gargling mine."],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/pixel/default_dialogue_box-pixel"
+    },
+    {
+      "speaker": "bf-pixel",
+      "expression": "talk",
+      "text": ["Bop beep be be skdoo bep"],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/pixel/default_dialogue_box-pixel"
+    }
+  ],
+  "dialogue_Song_pt-BR": [
+    {
+      "speaker": "senpai-angry",
+      "expression": "talk",
+      "text": ["Nada Mal para um verme Como Você."],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    },
+    {
+      "speaker": "senpai-angry",
+      "expression": "talk",
+      "text": ["Só Que Dessa Vez, Eu Vou Arrancar suas bolas assim que sua Namorada engolir as minhas."],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    },
+    {
+      "speaker": "bf-pixel",
+      "expression": "talk",
+      "text": ["Bop beep be be skdoo bep"],
+      "boxState": "normal",
+      "boxImage": "dialogue/boxes/default_dialogue-pixel"
+    }
+  ]
+}

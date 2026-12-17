@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf-car",
+			"girlfriend": "gf-car",
+			"opponent": "mom-car"
+		},
+		"song_Path": {
+			"songName": "satin-panties",
+			"DisplayName": "Satin Panties"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "limoRide",
+		"noteStyle": "funkin",
+		"freeplayIcon": "mom",
+		"freeplayColor": ["D8558E"],
+		"Player-Vocals": ["bf"],
+		"Opponent-Vocals": ["mom"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}

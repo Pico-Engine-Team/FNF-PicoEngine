@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf-pixel",
+			"girlfriend": "gf-pixel",
+			"opponent": "senpai"
+		},
+		"song_Path": {
+			"songName": "senpai",
+			"DisplayName": "Senpai"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "school",
+		"noteStyle": "pixel",
+		"freeplayIcon": "sempai",
+		"freeplayColor": ["FFAA6F"],
+		"Player-Vocals": ["bf-pixel"],
+		"Opponent-Vocals": ["sempai-pixel"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast-pixel",
+		"useModCharts": false
+	}
+}
