@@ -45,17 +45,20 @@ class FlashingState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
-		if(leftState) {
+		if(leftState) 
+		{
 			super.update(elapsed);
 			return;
 		}
 		var back:Bool = controls.BACK;
-		if (controls.UI_LEFT_P || controls.UI_RIGHT_P) {
-			FlxG.sound.play(Paths.sound("scrollMenu"), 0.7);
+		if (controls.UI_LEFT_P || controls.UI_RIGHT_P) 
+		{
+			FlxG.sound.play(Paths.sound("menus/main_menu/scroll_menu_sound"), 0.7);
 			isYes = !isYes;
 			updateItems();
 		}
-		if (controls.ACCEPT || back) {
+		if (controls.ACCEPT || back) 
+		{
 			leftState = true;
 			FlxTransitionableState.skipNextTransIn = true;
 			FlxTransitionableState.skipNextTransOut = true;
@@ -78,7 +81,7 @@ class FlashingState extends MusicBeatState
 					});
 				});
 			} else {
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				FlxTween.tween(texts, {alpha: 0}, 1, {
 					onComplete: (_) -> MusicBeatState.switchState(new funkin.states.TitleMenuState())
 				});

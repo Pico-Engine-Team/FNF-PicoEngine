@@ -64,15 +64,11 @@ class AntiPiracyScreenState extends MusicBeatState
 	public static inline var ASSET_ROOT:String = 'anti-piracy';
 
 	public var musicKey:String = 'antiPiracy';
-	/** Shared sounds/ keys (Paths.sound → assets/shared/sounds/...). */
-	public var confirmSound:String = 'confirmMenu';
-	public var cancelSound:String = 'cancelMenu';
-	public var scrollSound:String = 'scrollMenu';
-	public var warningSound:String = 'cancelMenu';
-	/** Shared images key (Paths.image prepends images/). */
+	public var confirmSound:String = 'menus/main_menu/confirm_menu_sound';
+	public var cancelSound:String = 'menus/main_menu/cancel_menu_sound';
+	public var scrollSound:String = 'menus/main_menu/scroll_menu_sound';
+	public var warningSound:String = 'menus/main_menu/cancel_menu_sound';
 	public var backgroundKey:String = 'menus/backgrounds/menuDesat';
-
-	/** Classic FNF Alphabet headline on the lock panel. */
 	public var varPiracyText:Alphabet;
 
 	var bg:FlxSprite;
@@ -829,13 +825,13 @@ class AntiPiracyScreenState extends MusicBeatState
 	}
 
 	function playWarningSound():Void
-		playApSound(warningSound, 0.7, 'cancelMenu');
+		playApSound(warningSound, 0.7, 'menus/main_menu/cancel_menu_sound');
 
 	function playConfirmSound():Void
-		playApSound(confirmSound, 0.7, 'confirmMenu');
+		playApSound(confirmSound, 0.7, 'menus/main_menu/confirm_menu_sound');
 
 	function playScrollSound(?vol:Float = 0.4):Void
-		playApSound(scrollSound, vol, 'scrollMenu');
+		playApSound(scrollSound, vol, 'menus/main_menu/scroll_menu_sound');
 
 	function playApSound(key:String, vol:Float, legacyFallback:String):Void
 	{

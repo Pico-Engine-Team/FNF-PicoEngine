@@ -9,16 +9,19 @@ import funkin.play.data.Rank;
 import funkin.states.stages.StageData;
 
 import funkin.data.WeekData;
+import funkin.data.PreloadData;
 import funkin.data.objects.Bar;
 import funkin.data.objects.HealthIcon;
 import funkin.data.dialogue.DialogueBoxPsych;
 import funkin.data.cutscenes.VideoSprite;
+import funkin.data.cutscenes.CutsceneHandler;
 import funkin.data.shaders.ErrorHandledShader;
 import funkin.data.objects.CharactersData as Character;
 
 import funkin.data.objects.game.note.NoteState as NoteData;
 import funkin.data.objects.game.note.data.Note;
 import funkin.data.objects.game.note.data.NoteSplash;
+import funkin.data.objects.game.note.data.NoteHoldCover;
 import funkin.data.objects.game.note.data.Note.EventNote;
 import funkin.data.objects.game.note.config.StrumNote;
 import funkin.data.objects.game.note.config.ExtraStrumlineData;
@@ -34,7 +37,6 @@ import funkin.states.menus.data.FreeplayMenuState;
 
 import funkin.states.stages.components.objects.*;
 
-import funkin.utils.engines.pico.EnginePerformance;
 import funkin.utils.engines.pico.AntiPiracy;
 import funkin.utils.engines.pico.stages.StagesPicoEnigne;
 import lucas.vslice.stages.StagesVslice;
@@ -62,18 +64,18 @@ import openfl.filters.ShaderFilter;
 #end
 
 #if LUA_ALLOWED
-import funkin.modding.scripting.FunkinLuaProgramming;
+import funkin.modding.scripting.LuaProgramming;
 import funkin.modding.scripting.psychlua.*;
 #else
 import funkin.modding.scripting.psychlua.LuaUtils;
 #end
 
 #if HSCRIPT_ALLOWED
-import funkin.modding.scripting.FunkinHSProgramming;
+import funkin.modding.scripting.HScriptProgramming;
 #end
 
 #if HSCRIPT_ALLOWED
-import funkin.modding.scripting.FunkinHSProgramming.HScriptInfos;
+import funkin.modding.scripting.HScriptProgramming.HScriptInfos;
 import crowplexus.iris.Iris;
 import crowplexus.hscript.Expr.Error as IrisError;
 import crowplexus.hscript.Printer;
@@ -90,7 +92,7 @@ class PlayState extends MusicBeatState
 	public var gfMap:Map<String, Character> = new Map<String, Character>();
 
 	#if HSCRIPT_ALLOWED
-	public var hscriptArray:Array<FunkinHSProgramming> = [];
+	public var hscriptArray:Array<HScriptProgramming> = [];
 	#end
 
 	var modchartXmls:Array<Xml> = [];
@@ -145,6 +147,8 @@ class PlayState extends MusicBeatState
 	public static var isStoryMode:Bool = false;
 	public static var storyWeek:Int = 0;
 	public static var storyPlaylist:Array<String> = [];
+	/** Codename-style per-song variation for the current Story Mode week, keyed by formatted song name. */
+	public static var storyVariations:Map<String, String> = new Map<String, String>();
 	public static var storyHiddenSongs:Array<String> = [];
 	public static var storyDifficulty:Int = 1;
 
@@ -161,9 +165,25 @@ class PlayState extends MusicBeatState
 	public static function buildStoryPlaylist(week:Dynamic):Array<String>
 	{
 		var songArray:Array<String> = [];
+		storyVariations = new Map<String, String>();
 		for (song in WeekData.visibleStorySongs(week))
-			songArray.push(WeekData.getWeekSongName(song));
+		{
+			var songName:String = WeekData.getWeekSongName(song);
+			songArray.push(songName);
+			var variation:String = WeekData.getWeekSongVariation(song, week);
+			if(variation != null && variation.length > 0)
+				storyVariations.set(Paths.formatToSongPath(songName), variation);
+		}
 		return songArray;
+	}
+
+	/** Variation set for a Story Mode song in the week file ('' when none/default). */
+	public static function getStorySongVariation(songName:String):String
+	{
+		if(songName == null || storyVariations == null) return '';
+		var variation:String = storyVariations.get(Paths.formatToSongPath(songName));
+		if(variation == null) variation = storyVariations.get(songName);
+		return variation != null ? variation : '';
 	}
 
 	public static function removeHiddenStorySongsFromPlaylist():Void
@@ -352,7 +372,13 @@ class PlayState extends MusicBeatState
 		var id:String = Paths.formatToSongPath(songId);
 		if(id.length < 1) return false;
 		var library:String = (Paths.songAudioRoot != null && Paths.songAudioRoot.length > 0) ? Paths.songAudioRoot : 'songs';
-		// New: assets/songs/<id>/song/Inst.ogg  | Legacy: assets/songs/<id>/Inst.ogg
+		// New: assets/songs/<id>/audio/Inst.ogg (current layout, same as Paths.inst)
+		// Older Pico: assets/songs/<id>/song/Inst.ogg  | Legacy Psych: assets/songs/<id>/Inst.ogg
+		// Without the audio/ check this returned false for every current-layout
+		// song, so getSongAudioId fell back to the difficulty-suffixed id
+		// (e.g. bopeebo-hard) and Paths.inst looked in a folder that does not exist.
+		if(Paths.fileExists('$id/audio/Inst.${Paths.SOUND_EXT}', SOUND, false, library))
+			return true;
 		if(Paths.fileExists('$id/song/Inst.${Paths.SOUND_EXT}', SOUND, false, library))
 			return true;
 		if(Paths.fileExists('$id/Inst.${Paths.SOUND_EXT}', SOUND, false, library))
@@ -507,6 +533,9 @@ class PlayState extends MusicBeatState
 	public var extraStrumlineGroups:Array<FlxTypedGroup<StrumNote>> = [];
 	public var extraStrumlineDataList:Array<ExtraStrumlineData> = [];
 	public var grpNoteSplashes:FlxTypedGroup<NoteSplash> = new FlxTypedGroup<NoteSplash>();
+	public var grpHoldCovers:FlxTypedGroup<NoteHoldCover> = new FlxTypedGroup<NoteHoldCover>();
+	// Cover ativo por lado+direcao ("true_0" = mustPress, lane 0)
+	var activeHoldCovers:Map<String, NoteHoldCover> = new Map();
 
 	public var camZooming:Bool = false;
 	public var camZoomingMult:Float = 1;
@@ -518,7 +547,7 @@ class PlayState extends MusicBeatState
 	public var comboJudgement:Int = 0;
 	// MaxCombo.lua (native, Preferences.data.maxComboAppear)
 	public var maxComboJudgement:Int = 0;
-	public var totalNotesHit:Int = 0;
+	public var maxComboNotesHit:Int = 0;
 	public var totalChartNotes:Int = 0;
 	var comboHudText:FlxText;
 	var hitsHudText:FlxText;
@@ -586,6 +615,8 @@ class PlayState extends MusicBeatState
 	public var inCutscene:Bool = false;
 	public var skipCountdown:Bool = false;
 	var songLength:Float = 0;
+	/** True when Inst.ogg was not found: song runs on chart time, no instant finish. */
+	var instMissing:Bool = false;
 
 	public var boyfriendCameraOffset:Array<Float> = null;
 	public var opponentCameraOffset:Array<Float> = null;
@@ -605,7 +636,7 @@ class PlayState extends MusicBeatState
 
 	// Lua shit
 	public static var instance:PlayState;
-	#if LUA_ALLOWED public var luaArray:Array<FunkinLuaProgramming> = []; #end
+	#if LUA_ALLOWED public var luaArray:Array<LuaProgramming> = []; #end
 
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 	private var luaDebugGroup:FlxTypedGroup<funkin.modding.scripting.psychlua.DebugLuaText>;
@@ -660,13 +691,13 @@ class PlayState extends MusicBeatState
 
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		Paths.clearStoredMemory();
+		try { PreloadData.prepareSong(); } catch(e:Dynamic) {}
 		if(nextReloadAll)
 		{
 			Paths.clearUnusedMemory();
 			Language.reloadPhrases();
 		}
 		nextReloadAll = false;
-		try { EnginePerformance.beginSongLoad(); } catch(e:Dynamic) {}
 
 		startCallback = startCountdown;
 		endCallback = endSong;
@@ -991,6 +1022,7 @@ class PlayState extends MusicBeatState
 		generateSong();
 
 		noteGroup.add(grpNoteSplashes);
+		noteGroup.add(grpHoldCovers);
 
 		camFollow = new FlxObject();
 		camFollow.setPosition(camPos.x, camPos.y);
@@ -1035,7 +1067,7 @@ class PlayState extends MusicBeatState
 		scoreTxt.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		scoreTxt.scrollFactor.set();
 		scoreTxt.borderSize = 1.25;
-		scoreTxt.visible = !Preferences.data.hideHud && !showPlayModeText();
+		scoreTxt.visible = !Preferences.data.hideHud;
 		uiGroup.add(scoreTxt);
 
 		if(Preferences.data.maxComboAppear)
@@ -1055,7 +1087,7 @@ class PlayState extends MusicBeatState
 			uiGroup.add(missHudText);
 		}
 
-		botplayTxt = new FlxText(400, healthBar.y + 50, FlxG.width - 800, getPlayModeDisplayText(), 32);
+		botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, getPlayModeDisplayText(), 32);
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.GREEN);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
@@ -1161,7 +1193,6 @@ class PlayState extends MusicBeatState
 
 		super.create();
 		Paths.clearUnusedMemory();
-		try { EnginePerformance.endSongLoad(); } catch(e:Dynamic) {}
 
 		cacheCountdown();
 		cachePopUpScore();
@@ -1232,7 +1263,7 @@ class PlayState extends MusicBeatState
 							if(script.scriptName == luaPath) already = true;
 						if(!already)
 						{
-							new FunkinLuaProgramming(luaPath);
+							new LuaProgramming(luaPath);
 							trace('[PlayState] Loaded notestyle.lua (full): ' + luaPath);
 						}
 					}
@@ -1670,7 +1701,7 @@ class PlayState extends MusicBeatState
 					break;
 				}
 			}
-			if(doPush) new FunkinLuaProgramming(luaFile);
+			if(doPush) new LuaProgramming(luaFile);
 		}
 		#end
 
@@ -1815,11 +1846,16 @@ class PlayState extends MusicBeatState
 			psychDialogue.scrollFactor.set();
 			if(endingSong) {
 				psychDialogue.finishThing = function() {
+					// Mark seen BEFORE clearing/countdown: startCountdown()
+					// reopens the dialogue while seenCutscene is still false,
+					// which looped skip -> dialogue -> skip forever.
+					seenCutscene = true;
 					psychDialogue = null;
 					endSong();
 				}
 			} else {
 				psychDialogue.finishThing = function() {
+					seenCutscene = true;
 					psychDialogue = null;
 					startCountdown();
 				}
@@ -2345,13 +2381,16 @@ class PlayState extends MusicBeatState
 
 	public function setSongTime(time:Float)
 	{
-		FlxG.sound.music.pause();
+		if (!instMissing && FlxG.sound.music != null) FlxG.sound.music.pause();
 		vocals.pause();
 		opponentVocals.pause();
 
-		FlxG.sound.music.time = time - Conductor.offset;
-		#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
-		FlxG.sound.music.play();
+		if (!instMissing && FlxG.sound.music != null)
+		{
+			FlxG.sound.music.time = time - Conductor.offset;
+			#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
+			FlxG.sound.music.play();
+		}
 
 		if (Conductor.songPosition < vocals.length)
 		{
@@ -2384,10 +2423,20 @@ class PlayState extends MusicBeatState
 	{
 		startingSong = false;
 
-		@:privateAccess
-		FlxG.sound.playMusic(inst._sound, 1, false);
-		#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
-		FlxG.sound.music.onComplete = finishSong.bind();
+		if (!instMissing && inst != null && inst.length > 0)
+		{
+			@:privateAccess
+			FlxG.sound.playMusic(inst._sound, 1, false);
+			#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
+			FlxG.sound.music.onComplete = finishSong.bind();
+		}
+		else
+		{
+			// No Inst: do not play a placeholder/beep and do not hook onComplete,
+			// otherwise finishSong() fires immediately and the song ends at 0:00.
+			instMissing = true;
+			if (FlxG.sound.music != null) FlxG.sound.music.pause();
+		}
 		vocals.play();
 		opponentVocals.play();
 
@@ -2396,7 +2445,7 @@ class PlayState extends MusicBeatState
 
 		if(paused) {
 			//trace('Oopsie doopsie! Paused sound');
-			FlxG.sound.music.pause();
+			if (FlxG.sound.music != null) FlxG.sound.music.pause();
 			vocals.pause();
 			opponentVocals.pause();
 		}
@@ -2404,7 +2453,22 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.startSong());
 
 		// Song duration in a float, useful for the time left feature
-		songLength = FlxG.sound.music.length;
+		if (!instMissing && FlxG.sound.music != null && FlxG.sound.music.length > 0)
+			songLength = FlxG.sound.music.length;
+		else
+		{
+			// Fallback: last chart note + 2s, so time bar/ending still work without Inst
+			songLength = 0;
+			for (daNote in unspawnNotes)
+				if (daNote != null && daNote.strumTime + daNote.sustainLength > songLength)
+					songLength = daNote.strumTime + daNote.sustainLength;
+			if (notes != null)
+				notes.forEachAlive(function(daNote:Note) {
+					if (daNote != null && daNote.strumTime + daNote.sustainLength > songLength)
+						songLength = daNote.strumTime + daNote.sustainLength;
+				});
+			songLength += 2000;
+		}
 		FlxTween.tween(timeBar, {alpha: 1}, 0.5, {ease: FlxEase.circOut});
 		FlxTween.tween(timeTxt, {alpha: 1}, 0.5, {ease: FlxEase.circOut});
 
@@ -2465,8 +2529,8 @@ class PlayState extends MusicBeatState
 		{
 			if (songData.needsVoices)
 			{
-				var bfVocalsFile:String = (boyfriend != null && boyfriend.vocalsFile != null && boyfriend.vocalsFile.length > 0) ? boyfriend.vocalsFile : 'Player';
-				var dadVocalsFile:String = (dad != null && dad.vocalsFile != null && dad.vocalsFile.length > 0) ? dad.vocalsFile : 'Opponent';
+				var bfVocalsFile:String = 'Player'; // Player-Vocals / Player-VocalsSuffix from metadata
+				var dadVocalsFile:String = 'Opponent'; // Opponent-Vocals / Opponent-VocalsSuffix from metadata
 
 				var playerVocals = Paths.voices(songAssetId, bfVocalsFile);
 				vocals.loadEmbedded(playerVocals != null ? playerVocals : Paths.voices(songAssetId));
@@ -2485,11 +2549,19 @@ class PlayState extends MusicBeatState
 		FlxG.sound.list.add(opponentVocals);
 
 		inst = new FlxSound();
+		instMissing = false;
 		try
 		{
-			inst.loadEmbedded(Paths.inst(songAssetId));
+			var instSound = Paths.inst(songAssetId, true, false);
+			if (instSound != null && instSound.length > 0)
+				inst.loadEmbedded(instSound);
+			else
+				instMissing = true;
 		}
-		catch (e:Dynamic) {}
+		catch (e:Dynamic) { instMissing = true; }
+		if (instMissing)
+			trace('[PlayState] Sem Inst para "' + songAssetId + '": a musica NAO vai encerrar em 0:00,'
+				+ ' vai rodar pelo tempo do chart. Confira assets/songs/' + songAssetId + '/audio/Inst.ogg na build.');
 		FlxG.sound.list.add(inst);
 
 		notes = new FlxTypedGroup<Note>();
@@ -3056,19 +3128,37 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	#if DISCORD_ALLOWED
 	override public function onFocus():Void
 	{
 		super.onFocus();
+		#if DISCORD_ALLOWED
 		if (!paused && health > 0)
 		{
 			resetRPC(Conductor.songPosition > 0.0);
 		}
+		#end
 	}
 
 	override public function onFocusLost():Void
 	{
 		super.onFocusLost();
+		// Pausable cutscenes/dialogue (V-Slice): losing focus opens the pause
+		// menu for the video, dialogue or scripted cutscene in progress.
+		// The flag is consumed on the next update, so it also works when
+		// FlxG.autoPause froze the game while unfocused.
+		if (!paused && subState == null && Preferences.data.gameAutoPuase)
+		{
+			#if VIDEOS_ALLOWED
+			if (videoCutscene != null)
+				videoCutscene.forcePause = true;
+			else
+			#end
+			if (psychDialogue != null)
+				psychDialogue.forcePause = true;
+			else if (inCutscene && CutsceneHandler.activeInstance != null)
+				CutsceneHandler.activeInstance.forcePause = true;
+		}
+		#if DISCORD_ALLOWED
 		if (!paused && health > 0 && autoUpdateRPC)
 		{
 			var songDisplay:String = Song.getDisplayName(SONG, SONG.song);
@@ -3076,8 +3166,8 @@ class PlayState extends MusicBeatState
 			var stateLine:String = DiscordClient.formatSongState(songDisplay, storyDifficultyText, songScore, songMisses, ratingPercent, ratingName);
 			DiscordClient.changePresence(detailsPausedText, stateLine, iconKey);
 		}
+		#end
 	}
-	#end
 
 	// Updating Discord Rich Presence.
 	public var autoUpdateRPC:Bool = true; //performance setting for custom RPC things
@@ -3101,7 +3191,7 @@ class PlayState extends MusicBeatState
 
 	function resyncVocals():Void
 	{
-		if(finishTimer != null) return;
+		if(finishTimer != null || instMissing || FlxG.sound.music == null) return;
 
 		trace('resynced vocals at ' + Math.floor(Conductor.songPosition));
 
@@ -3182,7 +3272,7 @@ class PlayState extends MusicBeatState
 		if (startedCountdown && !paused)
 		{
 			Conductor.songPosition += elapsed * 1000 * playbackRate;
-			if (Conductor.songPosition >= Conductor.offset)
+			if (!instMissing && FlxG.sound.music != null && Conductor.songPosition >= Conductor.offset)
 			{
 				Conductor.songPosition = FlxMath.lerp(FlxG.sound.music.time + Conductor.offset, Conductor.songPosition, Math.exp(-elapsed * 5));
 				var timeDiff:Float = Math.abs((FlxG.sound.music.time + Conductor.offset) - Conductor.songPosition);
@@ -3190,6 +3280,10 @@ class PlayState extends MusicBeatState
 					Conductor.songPosition = Conductor.songPosition + 1000 * FlxMath.signOf(timeDiff);
 			}
 		}
+
+		if (instMissing && !startingSong && !endingSong && !paused && songLength > 0
+			&& Conductor.songPosition >= songLength)
+			finishSong();
 
 		if (startingSong)
 		{
@@ -4195,7 +4289,7 @@ class PlayState extends MusicBeatState
 	public function finishSong(?ignoreNoteOffset:Bool = false):Void
 	{
 		updateTime = false;
-		FlxG.sound.music.volume = 0;
+		if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
 
 		vocals.volume = 0;
 		vocals.pause();
@@ -4297,7 +4391,10 @@ class PlayState extends MusicBeatState
 				else
 				{
 					var nextSongName:String = Paths.formatToSongPath(PlayState.storyPlaylist[0]);
-					var difficulty:String = Difficulty.getVariationAndDifficultyFilePath(getSongVariationName(SONG), storyDifficulty);
+					// Next song uses its own week variation, never the previous song's
+					var nextVar:String = getStorySongVariation(PlayState.storyPlaylist[0]);
+					var nextHint:Dynamic = nextVar.length > 0 ? { songVariation: nextVar, variation: nextVar, song: PlayState.storyPlaylist[0] } : null;
+					var difficulty:String = Difficulty.getVariationAndDifficultyFilePath(nextVar, storyDifficulty);
 
 					trace('LOADING NEXT SONG');
 					trace(nextSongName + difficulty);
@@ -4306,12 +4403,12 @@ class PlayState extends MusicBeatState
 					FlxTransitionableState.skipNextTransOut = true;
 					prevCamFollow = camFollow;
 
-					loadSongWithVariationFallback(nextSongName, SONG, storyDifficulty);
+					loadSongWithVariationFallback(nextSongName, cast nextHint, storyDifficulty, nextVar.length > 0);
 					FlxG.sound.music.stop();
 
 					canResync = false;
-					LoadingScreenMenuState.prepareToSong();
-					LoadingScreenMenuState.loadAndSwitchState(new PlayState(), false, false);
+					LoadingScreenState.prepareToSong();
+					LoadingScreenState.loadAndSwitchState(new PlayState(), false, false);
 				}
 			}
 			else
@@ -4719,6 +4816,7 @@ class PlayState extends MusicBeatState
 			spr.playAnim('static');
 			spr.resetAnim = 0;
 		}
+		stopHoldCover(playsAsBF(), key);
 		callOnScripts('onKeyRelease', [key]);
 	}
 
@@ -4813,6 +4911,8 @@ class PlayState extends MusicBeatState
 	}
 
 	function noteMiss(daNote:Note):Void { //You didn't hit the key and let it go offscreen, also used by Hurt Notes
+		if(daNote != null && (daNote.isSustainNote || daNote.tail.length > 0))
+			stopHoldCover(daNote.mustPress, Std.int(Math.abs(daNote.noteData)));
 		//Dupe note remove
 		notes.forEachAlive(function(note:Note) {
 			if (daNote != note && isPlayerNote(daNote) && daNote.noteData == note.noteData && daNote.isSustainNote == note.isSustainNote && Math.abs(daNote.strumTime - note.strumTime) < 1)
@@ -4968,6 +5068,7 @@ class PlayState extends MusicBeatState
 			if(note.gfNote) { if(gf != null) gf.holdTimer = 0; }
 			else { var oc:Character = getOpponentCharacter(); if(oc != null) oc.holdTimer = -1; }
 		}
+		updateHoldCoverForHit(note);
 		if (!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -5042,7 +5143,7 @@ class PlayState extends MusicBeatState
 				comboJudgement++;
 				if(comboJudgement > 9999) comboJudgement = 9999;
 				if(comboJudgement > maxComboJudgement) maxComboJudgement = comboJudgement;
-				totalNotesHit++;
+				maxComboNotesHit++;
 				updateMaxComboHud();
 				numberScore(note);
 			}
@@ -5076,6 +5177,7 @@ class PlayState extends MusicBeatState
 			if(!note.noteSplashData.disabled && !note.isSustainNote) spawnNoteSplashOnNote(note);
 		}
 
+		if(!note.hitCausesMiss) updateHoldCoverForHit(note);
 		stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
 		var result:Dynamic = callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]);
 		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHit', [note]);
@@ -5101,6 +5203,59 @@ class PlayState extends MusicBeatState
 		splash.babyArrow = strum;
 		splash.spawnSplashNote(x, y, data, note);
 		grpNoteSplashes.add(splash);
+	}
+
+	// ---------- Hold note cover (estilo Friday Night Funkin' / V-Slice) ----------
+	// Config vem do JSON de notestyle atual (assets.holdNoteCover) e da
+	// opcao existente holdCoverAppear. Sem cover no JSON = nada aparece.
+
+	function holdCoverKey(mustPress:Bool, noteData:Int):String
+		return (mustPress ? 'true' : 'false') + '_' + Std.int(Math.abs(noteData)) % 4;
+
+	function updateHoldCoverForHit(note:Note):Void
+	{
+		if(note == null || !Preferences.data.holdCoverAppear) return;
+		var isHeadWithTail:Bool = !note.isSustainNote && note.tail.length > 0;
+		if(!note.isSustainNote && !isHeadWithTail) return;
+
+		var key:String = holdCoverKey(note.mustPress, note.noteData);
+		var cover:NoteHoldCover = activeHoldCovers.get(key);
+		if(cover == null || !cover.alive)
+		{
+			var strums:FlxTypedGroup<StrumNote> = isPlayerNote(note) ? getPlayerStrums() : getOpponentStrums();
+			var strum:StrumNote = strums.members[Std.int(Math.abs(note.noteData)) % 4];
+			cover = grpHoldCovers.recycle(NoteHoldCover);
+			if(!cover.setupForNote(note, strum))
+			{
+				cover.stopCover();
+				activeHoldCovers.remove(key);
+				return;
+			}
+			grpHoldCovers.add(cover);
+			activeHoldCovers.set(key, cover);
+			cover.playStart();
+		}
+
+		// Ultimo pedaco do sustain: fim completado.
+		// Jogador toca a animacao "end"; oponente some na hora (igual FNF).
+		if(note.isSustainNote && note.parent != null && note.parent.tail.length > 0
+			&& note.parent.tail[note.parent.tail.length - 1] == note)
+		{
+			activeHoldCovers.remove(key);
+			if(isPlayerNote(note)) cover.playEnd();
+			else cover.stopCover();
+		}
+	}
+
+	function stopHoldCover(mustPress:Bool, noteData:Int):Void
+	{
+		var key:String = holdCoverKey(mustPress, noteData);
+		var cover:NoteHoldCover = activeHoldCovers.get(key);
+		if(cover != null)
+		{
+			activeHoldCovers.remove(key);
+			cover.stopCover();
+		}
 	}
 
 	
@@ -5286,7 +5441,7 @@ class PlayState extends MusicBeatState
 			lua.stop();
 		}
 		luaArray = null;
-		FunkinLuaProgramming.customFunctions.clear();
+		LuaProgramming.customFunctions.clear();
 		#end
 
 		#if HSCRIPT_ALLOWED
@@ -5321,7 +5476,6 @@ class PlayState extends MusicBeatState
 		NoteTypesConfig.clearNoteTypesData();
 
 		NoteSplash.configs.clear();
-		try { EnginePerformance.onExitSong(); } catch(e:Dynamic) {}
 		
 		#if (mobile || TOUCH_CONTROLS_ALLOWED)
 		removeMobileHitbox();
@@ -5400,7 +5554,7 @@ class PlayState extends MusicBeatState
 	{
 		if(!Preferences.data.maxComboAppear) return;
 		if(comboHudText != null) comboHudText.text = 'Combo: ' + comboJudgement + ' (Max: ' + maxComboJudgement + ')';
-		if(hitsHudText != null) hitsHudText.text = 'Total Notes Hits: ' + totalNotesHit + ' / ' + totalChartNotes;
+		if(hitsHudText != null) hitsHudText.text = 'Total Notes Hits: ' + maxComboNotesHit + ' / ' + totalChartNotes;
 		if(missHudText != null)
 		{
 			missHudText.text = 'Misses: ' + songMisses;
@@ -5482,7 +5636,7 @@ class PlayState extends MusicBeatState
 			for (script in luaArray)
 				if(!script.closed && script.scriptName == luaToLoad) return false;
 
-			new FunkinLuaProgramming(luaToLoad);
+			new LuaProgramming(luaToLoad);
 			return true;
 		}
 		return false;
@@ -5719,10 +5873,10 @@ class PlayState extends MusicBeatState
 
 	public function initHScript(file:String)
 	{
-		var newScript:FunkinHSProgramming = null;
+		var newScript:HScriptProgramming = null;
 		try
 		{
-			newScript = new FunkinHSProgramming(null, file);
+			newScript = new HScriptProgramming(null, file);
 			if (newScript.exists('onCreate')) newScript.call('onCreate');
 			trace('initialized hscript interp successfully: $file');
 			hscriptArray.push(newScript);
@@ -5731,7 +5885,7 @@ class PlayState extends MusicBeatState
 		{
 			var pos:HScriptInfos = cast {fileName: file, showLine: false};
 			Iris.error(Printer.errorToString(e, false), pos);
-			var newScript:FunkinHSProgramming = cast (Iris.instances.get(file), FunkinHSProgramming);
+			var newScript:HScriptProgramming = cast (Iris.instances.get(file), HScriptProgramming);
 			if(newScript != null)
 				newScript.destroy();
 		}
@@ -5756,7 +5910,7 @@ class PlayState extends MusicBeatState
 		if(exclusions == null) exclusions = [];
 		if(excludeValues == null) excludeValues = [LuaUtils.Function_Continue];
 
-		var arr:Array<FunkinLuaProgramming> = [];
+		var arr:Array<LuaProgramming> = [];
 		for (script in luaArray)
 		{
 			if(script.closed)
@@ -6026,7 +6180,6 @@ class PlayState extends MusicBeatState
 			if(found)
 			{
 				runtimeShaders.set(name, [frag, vert]);
-				//trace('Found shader $name!');
 				return true;
 			}
 		}

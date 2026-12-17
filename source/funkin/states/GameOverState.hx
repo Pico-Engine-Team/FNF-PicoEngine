@@ -226,7 +226,7 @@ class GameOverState extends MusicBeatSubstate
 				else
 					MusicBeatState.switchState(new FreeplayMenuState());
 	
-				FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+				FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 				if(PlayState.instance != null) PlayState.instance.callOnScripts('onGameOverConfirm', [false]);
 			}
 			else if (justPlayedLoop)

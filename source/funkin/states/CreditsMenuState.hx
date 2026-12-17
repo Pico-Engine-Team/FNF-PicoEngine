@@ -24,7 +24,7 @@ class CreditsMenuState extends MusicBeatState
 		#end
 
 		persistentUpdate = true;
-		bg = new FlxSprite().loadGraphic(Paths.image('menus/backgrounds/menuDesat'));
+		bg = new FlxSprite().loadGraphic(Paths.image('menus/menuDesat'));
 		bg.antialiasing = Preferences.data.antialiasing;
 		add(bg);
 		bg.screenCenter();
@@ -155,7 +155,7 @@ class CreditsMenuState extends MusicBeatState
 			}
 			if (controls.BACK)
 			{
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				MusicBeatState.switchState(new funkin.states.menus.MainMenuState());
 				quitting = true;
 			}
@@ -190,7 +190,7 @@ class CreditsMenuState extends MusicBeatState
 		curPage = FlxMath.wrap(curPage + change, 0, creditsPages.length - 1);
 		rebuildPageItems();
 		updatePageText();
-		if(playSound) FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if(playSound) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 	}
 
 	function rebuildPageItems()
@@ -263,7 +263,7 @@ class CreditsMenuState extends MusicBeatState
 		if(creditsStuff.length < 1 || curSelected < 0)
 			return;
 
-		if(playSound) FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if(playSound) FlxG.sound.play(Paths.sound('scrolmenus/main_menu/scroll_menu_soundlMenu'), 0.4);
 		var safety:Int = 0;
 		do
 		{

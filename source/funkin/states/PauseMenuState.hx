@@ -1,7 +1,8 @@
 package funkin.states;
 
 import funkin.play.Song;
-import funkin.play.Highscore;
+import funkin.play.components.Highscore;
+import funkin.play.data.Difficulty;
 
 import funkin.data.WeekData;
 import funkin.states.options.OptionsMenuState;
@@ -35,6 +36,7 @@ class PauseMenuState extends MusicBeatSubstate
 
 	/** When true, pause was opened during a video / cutscene / dialogue. */
 	public var inSpecialPause:Bool = false;
+	var pauseType:PauseType = CUTSCENE;
 	public var cutsceneAllowSkipping:Bool = true;
 	public var cutsceneHardReset:Bool = true;
 	public var specialAction:PauseSpecialAction = NOTHING;
@@ -43,10 +45,10 @@ class PauseMenuState extends MusicBeatSubstate
 	var cutsceneSkipTxt:String = '';
 
 	#if LUA_ALLOWED
-	var pauseLuaScripts:Array<funkin.modding.scripting.FunkinLuaProgramming> = [];
+	var pauseLuaScripts:Array<funkin.modding.scripting.LuaProgramming> = [];
 	#end
 	#if HSCRIPT_ALLOWED
-	var pauseHScripts:Array<funkin.modding.scripting.FunkinHSProgramming> = [];
+	var pauseHScripts:Array<funkin.modding.scripting.HScriptProgramming> = [];
 	#end
 
 	/**
@@ -57,6 +59,7 @@ class PauseMenuState extends MusicBeatSubstate
 	{
 		super();
 		this.inSpecialPause = inCutscene;
+		this.pauseType = type;
 		if(inCutscene)
 		{
 			cutsceneBranding = switch(type)
@@ -128,7 +131,7 @@ class PauseMenuState extends MusicBeatSubstate
 		var blueballedY:Float = showDifficulty ? 15 + 64 : 15 + 32;
 		var ballsLabel:String = inSpecialPause
 			? Language.getPhrase('pause_branding', '{1} Paused', [cutsceneBranding])
-			: Language.getPhrase('blueballed', '{1} Death', [PlayState.deathCounter]);
+			: Language.getPhrase('blueballed', '{1} Game Overs', [PlayState.deathCounter]);
 		var blueballedTxt:FlxText = new FlxText(20, blueballedY, 0, ballsLabel, 32);
 		blueballedTxt.scrollFactor.set();
 		blueballedTxt.setFormat(Paths.font('vcr.ttf'), 32);
@@ -207,7 +210,10 @@ class PauseMenuState extends MusicBeatSubstate
 		// Video / Cutscene / Dialogue pause menu
 		if(inSpecialPause)
 		{
-			var items:Array<String> = ['Resume', cutsceneResetTxt, cutsceneSkipTxt, 'Options', 'Exit to menu'];
+			// Dialogue pause: Resume / Skip Dialogue / Restart Dialogue / Exit (no Options)
+			var items:Array<String> = (pauseType == DIALOGUE)
+				? ['Resume', cutsceneSkipTxt, cutsceneResetTxt, 'Exit to menu']
+				: ['Resume', cutsceneResetTxt, cutsceneSkipTxt, 'Options', 'Exit to menu'];
 			if(!cutsceneAllowSkipping)
 				items.remove(cutsceneSkipTxt);
 			return items;
@@ -337,6 +343,19 @@ class PauseMenuState extends MusicBeatSubstate
 
 	public static function resolvePauseMusicKey(value:String):String
 	{
+		if(value == null) return '';
+		// PauseSongMenu from metadata: full music path (e.g. pauseSongMenu/default/breakfast)
+		var raw:String = value.trim();
+		if(raw.indexOf('/') >= 0)
+		{
+			var key:String = raw.toLowerCase();
+			if(Paths.fileExists('music/$key.ogg', SOUND) || Paths.fileExists('music/$key.mp3', SOUND))
+				return key;
+			// Fall back to the Psych default pause music
+			if(key.indexOf('breakfast') >= 0)
+				return 'pauseMenu/breakfast';
+			return key;
+		}
 		var formatted:String = Paths.formatToSongPath(value);
 		return switch(formatted)
 		{
@@ -374,7 +393,7 @@ class PauseMenuState extends MusicBeatSubstate
 				menuItems = buildPauseMenuItems();
 				deleteSkipTimeText();
 				regenMenu();
-				FlxG.sound.play(Paths.sound('cancelMenu'), 0.4);
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 0.4);
 				return;
 			}
 			specialAction = RESUME;
@@ -406,13 +425,13 @@ class PauseMenuState extends MusicBeatSubstate
 			case 'Skip Time':
 				if (controls.UI_LEFT_P)
 				{
-					FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+					FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 					curTime -= 1000;
 					holdTime = 0;
 				}
 				if (controls.UI_RIGHT_P)
 				{
-					FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+					FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 					curTime += 1000;
 					holdTime = 0;
 				}
@@ -468,7 +487,7 @@ class PauseMenuState extends MusicBeatSubstate
 					missingText.screenCenter(Y);
 					missingText.visible = true;
 					missingTextBG.visible = true;
-					FlxG.sound.play(Paths.sound('cancelMenu'));
+					FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 
 					super.update(elapsed);
 					return;
@@ -508,11 +527,10 @@ class PauseMenuState extends MusicBeatSubstate
 							}
 						}
 						catch(e:Dynamic) {}
-						// Rebuild menu so Skip Time appears/disappears with practice
 						menuItems = buildPauseMenuItems();
 						deleteSkipTimeText();
 						regenMenu();
-						FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+						FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 					}
 				case 'Skip Time':
 					if(curTime < Conductor.songPosition)
@@ -567,7 +585,7 @@ class PauseMenuState extends MusicBeatSubstate
 					else
 						MusicBeatState.switchState(new FreeplayMenuState());
 
-					FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+					FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 					PlayState.changedDifficulty = false;
 					PlayState.chartingMode = false;
 					FlxG.camera.followLerp = 0;
@@ -704,7 +722,7 @@ class PauseMenuState extends MusicBeatSubstate
 		}
 		missingText.visible = false;
 		missingTextBG.visible = false;
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 	}
 
 	function regenMenu():Void {
@@ -773,7 +791,7 @@ class PauseMenuState extends MusicBeatSubstate
 					var rel:String = folderKey + file;
 					try
 					{
-						var script = new funkin.modding.scripting.FunkinLuaProgramming(rel);
+						var script = new funkin.modding.scripting.LuaProgramming(rel);
 						pauseLuaScripts.push(script);
 						trace('[PauseMenuState] Loaded lua: ' + rel);
 					}
@@ -782,7 +800,7 @@ class PauseMenuState extends MusicBeatSubstate
 						// try absolute via Paths.modFolders style
 						try
 						{
-							var script = new funkin.modding.scripting.FunkinLuaProgramming(full);
+							var script = new funkin.modding.scripting.LuaProgramming(full);
 							pauseLuaScripts.push(script);
 							trace('[PauseMenuState] Loaded lua (full): ' + full);
 						}
@@ -799,7 +817,7 @@ class PauseMenuState extends MusicBeatSubstate
 				{
 					try
 					{
-						var hs = new funkin.modding.scripting.FunkinHSProgramming(null, full);
+						var hs = new funkin.modding.scripting.HScriptProgramming(null, full);
 						if(hs.exists('onCreate')) hs.call('onCreate');
 						pauseHScripts.push(hs);
 						trace('[PauseMenuState] Loaded hscript: ' + full);

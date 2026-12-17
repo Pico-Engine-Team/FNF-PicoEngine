@@ -158,7 +158,7 @@ class ConvertersMenuState extends MusicBeatState
 			add(fullTipText);
 		}
 		fullTipText.visible = fullTipText.active = show;
-		if(show) FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if(show) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 	}
 
 	function setPage(newPage:String, playSound:Bool = true)
@@ -213,7 +213,7 @@ class ConvertersMenuState extends MusicBeatState
 	{
 		if(options.length < 1) return;
 		curSelected = FlxMath.wrap(curSelected + change, 0, options.length - 1);
-		if(playSound) FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if(playSound) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 
 		for (i in 0...grpOptions.members.length)
 		{
@@ -1621,7 +1621,6 @@ class ConvertersMenuState extends MusicBeatState
 			flip_x: godotFlipX,
 			no_antialiasing: false,
 			healthbar_colors: color,
-			vocals_file: '',
 			characterType: isPlayer ? 'Player' : 'Opponent',
 			_editor_isPlayer: isPlayer
 		});
@@ -1661,7 +1660,6 @@ class ConvertersMenuState extends MusicBeatState
 			flip_x: visualFlipX,
 			no_antialiasing: !xmlBool(root, 'antialiasing', true),
 			healthbar_colors: colorArrayField(xmlString(root, 'color', '#A1A1A1')),
-			vocals_file: '',
 			characterType: characterType,
 			_editor_isPlayer: isPlayer || characterType == 'Player'
 		});
@@ -1706,7 +1704,6 @@ class ConvertersMenuState extends MusicBeatState
 			flip_x: visualFlipX,
 			no_antialiasing: boolField(data, ['no_antialiasing', 'noAntialiasing'], !boolField(data, ['antialiasing', 'antialias'], true)),
 			healthbar_colors: colorField(data, ['healthbar_colors', 'healthBarColor', 'healthbarColor', 'HealthBarColor', 'healthColor', 'color'], [161, 161, 161]),
-			vocals_file: stringField(data, ['vocals_file', 'vocalsFile'], ''),
 			characterType: characterType,
 			_editor_isPlayer: isPlayer || characterType == 'Player'
 		});

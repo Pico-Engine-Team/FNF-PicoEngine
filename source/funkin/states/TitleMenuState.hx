@@ -7,7 +7,6 @@ import funkin.states.menus.MainMenuState;
 import funkin.states.menus.data.StoryModeMenuState;
 import funkin.states.menus.data.FreeplayMenuState;
 
-import funkin.utils.engines.pico.EnginePerformance;
 import funkin.utils.engines.pico.AssetBootPreload;
 
 import flixel.input.keyboard.FlxKey;
@@ -111,7 +110,6 @@ class TitleMenuState extends MusicBeatState
 		{
 			Preferences.loadPrefs();
 			Language.reloadPhrases();
-			try { EnginePerformance.applyBootHints(); } catch(e:Dynamic) {}
 			#if !html5
 			try { AssetBootPreload.runIfEnabled(); } catch(e:Dynamic) {}
 			#end
@@ -180,7 +178,7 @@ class TitleMenuState extends MusicBeatState
 	{
 		persistentUpdate = true;
 		if (!initialized && FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menu/freakyMenu'), 0);
+			FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'), 0);
 
 		loadTitleCharacter(DEFAULT_TITLE_CHAR);
 		#if TITLE_SCREEN_EASTER_EGG applyEasterEggCharacter(); #end
@@ -218,6 +216,8 @@ class TitleMenuState extends MusicBeatState
 
 		titleText = new FlxSprite(enterPosition.x, enterPosition.y);
 		var enterFrames = loadSparrowSafe([
+			TITLE_IMAGES + '/title-screen-text',
+			'title-screen-text',
 			TITLE_IMAGES + '/titleEnter',
 			'title/titleEnter',
 			'titleEnter'
@@ -835,11 +835,6 @@ class TitleMenuState extends MusicBeatState
 
 		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
 
-		#if mobile
-		for (touch in FlxG.touches.list)
-			if (touch.justPressed) pressedEnter = true;
-		#end
-
 		var gamepad:FlxGamepad = FlxG.gamepads.lastActive;
 		if (gamepad != null)
 		{
@@ -1027,7 +1022,7 @@ class TitleMenuState extends MusicBeatState
 			switch (sickBeats)
 			{
 				case 1:
-					FlxG.sound.playMusic(Paths.music('menu/freakyMenu'), 0);
+					FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'), 0);
 					if(FlxG.sound.music != null)
 						FlxG.sound.music.fadeIn(4, 0, 0.7);
 				case 2:
@@ -1094,7 +1089,7 @@ class TitleMenuState extends MusicBeatState
 						if(credGroup != null) remove(credGroup);
 						FlxG.camera.flash(FlxColor.WHITE, 2);
 						skippedIntro = true;
-						FlxG.sound.playMusic(Paths.music('menu/freakyMenu'), 0);
+						FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'), 0);
 						if(FlxG.sound.music != null)
 							FlxG.sound.music.fadeIn(4, 0, 0.7);
 						return;
@@ -1119,7 +1114,7 @@ class TitleMenuState extends MusicBeatState
 					if(sound != null)
 					{
 						sound.onComplete = function() {
-							FlxG.sound.playMusic(Paths.music('menu/freakyMenu'), 0);
+							FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'), 0);
 							if(FlxG.sound.music != null)
 								FlxG.sound.music.fadeIn(4, 0, 0.7);
 							transitioning = false;
