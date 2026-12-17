@@ -212,7 +212,9 @@ class NoteSplash extends FlxSprite
 		if (note != null && note.noteSplashData.disabled)
 			return;
 
-		// noteStyle noteSplash_splashEnabled
+		// Visuals option (Psych legacy) synced with noteStyle noteSplash_splashEnabled
+		if(Preferences.data.noteSplashes == false)
+			return;
 		var isPlayerSplash:Bool = note != null ? note.mustPress : true;
 		try
 		{
@@ -352,7 +354,9 @@ class NoteSplash extends FlxSprite
 		}
 		catch (e:Dynamic) {}
 
-		alpha = Preferences.data.splashAlpha;
+		// Preferences.splashAlpha (0-100% option) * noteStyle noteSplash_Opacity
+		try { alpha = NoteData.splashOpacity(note != null ? note.mustPress : true); }
+		catch(e:Dynamic) { alpha = Preferences.data.splashAlpha; }
 		if (note != null) alpha = note.noteSplashData.a;
 
 		antialiasing = Preferences.data.antialiasing;

@@ -41,6 +41,10 @@ typedef NoteSkinAnim = {
 	@:optional var fps:Null<Int>;
 	@:optional var loop:Null<Bool>;
 	@:optional var indices:Array<Int>;
+	/** Official FNF animation fields */
+	@:optional var flipX:Null<Bool>;
+	@:optional var flipY:Null<Bool>;
+	@:optional var offsets:Array<Float>;
 }
 
 typedef NoteSkinUiAsset = {
@@ -624,6 +628,12 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 			noteAsset = 'noteSkins/NOTE_assets';
 		frames = noteSkinAtlasExists(noteAsset) ? getNoteSkinAtlas(noteAsset) : null;
 		if(frames == null)
+		{
+			// Character noteStyle image missing: fall back to the default Psych notes
+			// (both opponent and player sides) instead of the placeholder graphic
+			try frames = Paths.getSparrowAtlas('noteSkins/NOTE_assets') catch(e:Dynamic) frames = null;
+		}
+		if(frames == null)
 			return;
 		// Psych: scale is applied ONCE inside loadNoteAnims (setGraphicSize width * 0.7)
 		loadNoteAnims(isSustainNote ? 'holdNote' : 'note');
@@ -787,9 +797,9 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 				var fps:Int = a.fps != null ? a.fps : 24;
 				var loop:Bool = a.loop == true;
 				if(a.indices != null && a.indices.length > 0)
-					animation.addByIndices(animName, a.prefix, a.indices, '', fps, loop);
+					animation.addByIndices(animName, a.prefix, a.indices, '', fps, loop, a.flipX == true, a.flipY == true);
 				else
-					animation.addByPrefix(animName, a.prefix, fps, loop);
+					animation.addByPrefix(animName, a.prefix, fps, loop, a.flipX == true, a.flipY == true);
 				return true;
 			}
 		}
@@ -997,6 +1007,21 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 				}
 			}
 		}
+
+		// Scales/flags: inherit when the child kept the engine default,
+		// so a partial style behaves like its fallback (FNF rule)
+		if(child.noteScale == 0.7 && parent.noteScale > 0 && parent.noteScale != 0.7)
+			child.noteScale = parent.noteScale;
+		if(child.holdScale == 0.7 && parent.holdScale > 0 && parent.holdScale != 0.7)
+			child.holdScale = parent.holdScale;
+		if(child.strumScale == 0.7 && parent.strumScale > 0 && parent.strumScale != 0.7)
+			child.strumScale = parent.strumScale;
+		if(child.scale == 0.7 && parent.scale > 0 && parent.scale != 0.7)
+			child.scale = parent.scale;
+		if(child.allowRGB && !parent.allowRGB)
+			child.allowRGB = false;
+		if(!child.allowPixel && parent.allowPixel)
+			child.allowPixel = true;
 
 		// hold cover: if child disabled/empty, take parent
 		if(child.holdNoteCover == null)
@@ -1481,7 +1506,10 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 			prefix: prefixValue != null ? Std.string(prefixValue) : null,
 			fps: fps,
 			loop: firstNoteSkinField(raw, ['loop', 'looped']) != null ? noteSkinBool(firstNoteSkinField(raw, ['loop', 'looped']), true) : null,
-			indices: indices
+			indices: indices,
+			flipX: Reflect.field(raw, 'flipX') != null ? noteSkinBool(Reflect.field(raw, 'flipX'), false) : null,
+			flipY: Reflect.field(raw, 'flipY') != null ? noteSkinBool(Reflect.field(raw, 'flipY'), false) : null,
+			offsets: noteSkinFloatArray(Reflect.field(raw, 'offsets'), null, 2)
 		};
 	}
 
@@ -2018,6 +2046,8 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		var fps:Int = fallbackFps;
 		var loop:Bool = fallbackLoop;
 		var indices:Array<Int> = null;
+		var flipX:Bool = false;
+		var flipY:Bool = false;
 
 		var anim:NoteSkinAnim = config != null ? config.animations.get(configKey) : null;
 		if(anim != null)
@@ -2026,14 +2056,16 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 			if(anim.fps != null) fps = anim.fps;
 			if(anim.loop != null) loop = anim.loop;
 			if(anim.indices != null && anim.indices.length > 0) indices = anim.indices;
+			if(anim.flipX == true) flipX = true;
+			if(anim.flipY == true) flipY = true;
 		}
 
 		if(indices != null && indices.length > 0 && (prefix == null || prefix.length < 1))
-			controller.add(animName, indices, fps, loop);
+			controller.add(animName, indices, fps, loop, flipX, flipY);
 		else if(indices != null && indices.length > 0)
-			controller.addByIndices(animName, prefix, indices, '', fps, loop);
+			controller.addByIndices(animName, prefix, indices, '', fps, loop, flipX, flipY);
 		else if(prefix != null && prefix.length > 0)
-			controller.addByPrefix(animName, prefix, fps, loop);
+			controller.addByPrefix(animName, prefix, fps, loop, flipX, flipY);
 		else return false;
 
 		return true;
