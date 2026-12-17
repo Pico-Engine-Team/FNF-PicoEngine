@@ -71,7 +71,7 @@ class AssetBootPreload
 	 * (shared, pico_assets, week_assets/base_game ja renomeados pra assets/,
 	 * songs) uma vez por sessao/mod, reusando o cache do Paths.
 	 * Fora, de proposito: videos e o audio de todas as musicas
-	 * (assets/songs/**/Inst/Voices) - decodificar tudo estouraria a RAM;
+	 * (assets/songs/.../Inst/Voices) - decodificar tudo estouraria a RAM;
 	 * o Inst/Voices da musica atual continua carregando no PlayState.
 	 */
 	public static function preloadAllAssets():Void
@@ -137,9 +137,9 @@ class AssetBootPreload
 			preloadImage('mainmenu/menuDesat');
 			preloadImage('mainmenu/menuBGMagenta');
 			preloadMusic('menus/main_menu/freakyMenu');
-			preloadSound('mmenus_main_menu/confirm_menu_sound');
+			preloadSound('confirmMenu');
 			preloadSound('menus/main_menu/cancel_menu_sound');
-			preloadSound('menus/main_menu/scroll_menu_sound');
+			preloadSound('scrollMenu');
 			trace('[AssetBootPreload] Full boot preload done');
 		}
 		catch(e:Dynamic)
