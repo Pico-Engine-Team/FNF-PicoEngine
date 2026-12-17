@@ -11,18 +11,31 @@ class PicoEngineOptionsSubState extends BaseOptionsMenu
 			"Change\nthe Characters Note Skins",
 			'useCharactersNoteSkins',
 			STRING,
-			['Both', 'Player', 'Opponent']);
+			['Both', 'Player', 'Opponent', 'Disabled']);
 		addOption(option);
+
+		//var option:Option = new Option('Disable Pop Up Score',
+			//'If unchecked,\nthe use of Pop Up Score will not appear on the screen (Caution: Use this if your PC is low-end or does not have a video card).',
+			//'disablePopUpScore',
+			//BOOL);
+		//addOption(option);
+
+		//var option:Option = new Option('Disable Misses On Shit Judgement',
+			//'If unchecked,\nhitting a "shit" note will not result in a miss.',
+			//'disableShitMisses',
+			//BOOL);
+		//addOption(option);
+
+		//var option:Option = new Option('Framerate Skin:',
+			//'Somewhat Self-Explanatory',
+			//'FPSSkin',
+			//STRING);
+			//['Default', 'FNF Base Game', 'Psych Engine']);
+		//addOption(option);
 
 		var option:Option = new Option('Enable Max Combo',
 			'If unchecked,\nthe Max Combo does not appear on screen during gameplay.',
 			'maxComboAppear',
-			BOOL);
-		addOption(option);
-
-		var option:Option = new Option('Enable Hold Note',
-			'If checked,\nDuring a sustained note the character will not play an animation for it.',
-			'holdCoverAppear',
 			BOOL);
 		addOption(option);
 

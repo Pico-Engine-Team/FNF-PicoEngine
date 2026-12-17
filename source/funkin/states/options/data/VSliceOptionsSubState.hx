@@ -1,6 +1,6 @@
 package funkin.states.options.data;
 
-class VSliceOtionsSubState extends BaseOptionsMenu
+class VSliceOptionsSubState extends BaseOptionsMenu
 {
 	public function new()
 	{

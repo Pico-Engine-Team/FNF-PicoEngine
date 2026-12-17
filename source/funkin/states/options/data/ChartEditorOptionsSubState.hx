@@ -23,7 +23,7 @@ class ChartEditorOptionsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Chart Autosave File Limit:',
-			'Change the time it takes to save a file in the Chart Editor.',
+			'Change,\nthe time it takes to save a file in the Chart Editor.',
 			'EditorSaveLimit',
 			PERCENT);
 		option.minValue = 0;

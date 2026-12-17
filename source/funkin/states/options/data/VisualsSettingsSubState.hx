@@ -10,6 +10,12 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		title = Language.getPhrase('visuals_menu', 'Visuals Settings Menu');
 		rpcTitle = 'Visuals Settings Menu';
 
+		var option:Option = new Option('Disable Note Splashes',
+			'If unchecked,\nhitting "Sick Judgement" notes won\'t show particles.',
+			'noteSplashes',
+			BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Note Splash Opacity',
 			'How much transparent should the Note Splashes be.',
 			'splashAlpha',

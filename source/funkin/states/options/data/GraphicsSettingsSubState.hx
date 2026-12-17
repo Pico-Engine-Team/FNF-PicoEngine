@@ -17,7 +17,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		boyfriend.visible = false;
 
 
-		var option:Option = new Option('Quality Type',
+		var option:Option = new Option('Quality Type.',
 			"Change,\nthe Quality Type",
 			'QualityType',
 			STRING,
@@ -44,9 +44,15 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Preload Assets',
+			"If checked,\npreloads the song assets (preload.json)\nbefore the song starts. Recommended\nif you have more than 8GB of RAM.",
+			'preloadAssets',
+			BOOL);
+		addOption(option);
+
 		#if !html5
 		var option:Option = new Option('Framerate',
-			"Self-Explanatory, Right?",
+			"Quite Self Explanatory",
 			'framerate',
 			INT);
 		addOption(option);

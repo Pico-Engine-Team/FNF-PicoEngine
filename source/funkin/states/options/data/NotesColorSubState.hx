@@ -146,7 +146,7 @@ class NotesColorSubState extends MusicBeatSubstate
 
 		spawnNotes();
 		updateNotes(true);
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 
 		var tipX = 20;
 		var tipY = 660;
@@ -189,7 +189,7 @@ class NotesColorSubState extends MusicBeatSubstate
 	override function update(elapsed:Float) {
 		if (controls.BACK) {
 			FlxG.mouse.visible = false;
-			FlxG.sound.play(Paths.sound('cancelMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
 			close();
 			return;
 		}
@@ -250,7 +250,7 @@ class NotesColorSubState extends MusicBeatSubstate
 			onPixel = !onPixel;
 			spawnNotes();
 			updateNotes(true);
-			FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+			FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 		}
 
 		if(hexTypeNum > -1)
@@ -296,7 +296,7 @@ class NotesColorSubState extends MusicBeatSubstate
 					centerHexTypeLine();
 					hexTypeLine.visible = true;
 				}
-				FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 			}
 			if(!end) hexTypeLine.visible = Math.floor(hexTypeVisibleTimer * 2) % 2 == 0;
 		}
@@ -339,7 +339,7 @@ class NotesColorSubState extends MusicBeatSubstate
 			if(generalPressed)
 			{
 				Clipboard.text = getShaderColor().toHexString(false, false);
-				FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 				trace('copied: ' + Clipboard.text);
 			}
 			hexTypeNum = -1;
@@ -355,12 +355,12 @@ class NotesColorSubState extends MusicBeatSubstate
 				if(newColor != null && formattedText.length == 6)
 				{
 					setShaderColor(newColor);
-					FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+					FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 					_storedColor = getShaderColor();
 					updateColors();
 				}
 				else //errored
-					FlxG.sound.play(Paths.sound('cancelMenu'), 0.6);
+					FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 0.6);
 			}
 			hexTypeNum = -1;
 		}
@@ -371,14 +371,15 @@ class NotesColorSubState extends MusicBeatSubstate
 			hexTypeNum = -1;
 			if (pointerOverlaps(modeNotes))
 			{
-				modeNotes.forEachAlive(function(note:FlxSprite) {
+				modeNotes.forEachAlive(function(note:FlxSprite) 
+				{
 					if (curSelectedMode != note.ID && pointerOverlaps(note))
 					{
 						modeBG.visible = notesBG.visible = false;
 						curSelectedMode = note.ID;
 						onModeColumn = true;
 						updateNotes();
-						FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+						FlxG.sound.play(Paths.sound('scromenus/main_menu/scroll_menu_soundllMenu'), 0.6);
 					}
 				});
 			}
@@ -393,19 +394,22 @@ class NotesColorSubState extends MusicBeatSubstate
 						bigNote.rgbShader.parent = Note.globalRgbShaders[note.ID];
 						bigNote.shader = Note.globalRgbShaders[note.ID].shader;
 						updateNotes();
-						FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+						FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 					}
 				});
 			}
-			else if (pointerOverlaps(colorWheel)) {
+			else if (pointerOverlaps(colorWheel)) 
+			{
 				_storedColor = getShaderColor();
 				holdingOnObj = colorWheel;
 			}
-			else if (pointerOverlaps(colorGradient)) {
+			else if (pointerOverlaps(colorGradient)) 
+			{
 				_storedColor = getShaderColor();
 				holdingOnObj = colorGradient;
 			}
-			else if (pointerOverlaps(colorPalette)) {
+			else if (pointerOverlaps(colorPalette)) 
+			{
 				if(colorPalette.pixels != null)
 				{
 					var px:Int = Std.int((pointerX() - colorPalette.x) / colorPalette.scale.x);
@@ -413,7 +417,7 @@ class NotesColorSubState extends MusicBeatSubstate
 					px = Std.int(FlxMath.bound(px, 0, colorPalette.pixels.width - 1));
 					py = Std.int(FlxMath.bound(py, 0, colorPalette.pixels.height - 1));
 					setShaderColor(colorPalette.pixels.getPixel32(px, py));
-					FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+					FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 					updateColors();
 				}
 			}
@@ -422,7 +426,7 @@ class NotesColorSubState extends MusicBeatSubstate
 				onPixel = !onPixel;
 				spawnNotes();
 				updateNotes(true);
-				FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 			}
 			else if(pointerY() >= hexTypeLine.y && pointerY() < hexTypeLine.y + hexTypeLine.height &&
 					Math.abs(pointerX() - 1000) <= 84)
@@ -447,7 +451,7 @@ class NotesColorSubState extends MusicBeatSubstate
 				holdingOnObj = null;
 				_storedColor = getShaderColor();
 				updateColors();
-				FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 			}
 			else if (generalMoved || generalPressed)
 			{
@@ -498,7 +502,7 @@ class NotesColorSubState extends MusicBeatSubstate
 				}
 			}
 			setShaderColor(!onPixel ? Preferences.defaultData.arrowRGB[curSelectedNote][curSelectedMode] : Preferences.defaultData.arrowRGBPixel[curSelectedNote][curSelectedMode]);
-			FlxG.sound.play(Paths.sound('cancelMenu'), 0.6);
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'), 0.6);
 			updateColors();
 		}
 	}
@@ -541,7 +545,8 @@ class NotesColorSubState extends MusicBeatSubstate
 		hexTypeVisibleTimer = 0;
 	}
 
-	function changeSelectionMode(change:Int = 0) {
+	function changeSelectionMode(change:Int = 0) 
+	{
 		curSelectedMode += change;
 		if (curSelectedMode < 0)
 			curSelectedMode = 2;
@@ -551,7 +556,7 @@ class NotesColorSubState extends MusicBeatSubstate
 		modeBG.visible = true;
 		notesBG.visible = false;
 		updateNotes();
-		FlxG.sound.play(Paths.sound('scrollMenu'));
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 	}
 	function changeSelectionNote(change:Int = 0) {
 		curSelectedNote += change;
@@ -568,10 +573,8 @@ class NotesColorSubState extends MusicBeatSubstate
 			bigNote.shader = Note.globalRgbShaders[curSelectedNote].shader;
 		}
 		updateNotes();
-		FlxG.sound.play(Paths.sound('scrollMenu'));
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 	}
-
-	// alphabets
 	function makeColorAlphabet(x:Float = 0, y:Float = 0):Alphabet
 	{
 		var text:Alphabet = new Alphabet(x, y, '', true);
@@ -581,7 +584,6 @@ class NotesColorSubState extends MusicBeatSubstate
 		return text;
 	}
 
-	// notes sprites functions
 	var skinNote:FlxSprite;
 	var modeNotes:FlxTypedGroup<FlxSprite>;
 	var myNotes:FlxTypedGroup<StrumNote>;

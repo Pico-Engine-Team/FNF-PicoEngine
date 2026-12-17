@@ -428,7 +428,7 @@ class NoteOffsetState extends MusicBeatState
 					FlxG.sound.music.volume = 0;
 			}
 			else
-				try FlxG.sound.playMusic(Paths.music('menu/freakyMenu')) catch(e:Dynamic) {}
+				try FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu')) catch(e:Dynamic) {}
 			FlxG.mouse.visible = false;
 		}
 

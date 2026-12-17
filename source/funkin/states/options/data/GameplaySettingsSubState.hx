@@ -34,10 +34,10 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		
 		var option:Option = new Option('Game Auto Pause',
 			"If checked,\nthe Game Automatically pauses if the screen isn't on focus.",
-			'gamePuase',
+			'gameAutoPuase',
 			BOOL);
 		addOption(option);
-		option.onChange = onChangeAutoPause;
+		option.onChange = onChangeGameAutoPuase;
 
 		var option:Option = new Option('Disable Reset Button',
 			"If unchecked,\nthe Reset Button will cause you to die during a song..",
@@ -148,6 +148,6 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		try FlxG.sound.play(Paths.sound('hitsound'), vol) catch(e:Dynamic) {}
 	}
 
-	function onChangeAutoPause()
-		FlxG.autoPause = Preferences.data.gamePuase;
+	function onChangeGameAutoPuase()
+		FlxG.autoPause = Preferences.data.gameAutoPuase;
 }
