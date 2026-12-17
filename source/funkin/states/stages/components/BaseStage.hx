@@ -144,7 +144,7 @@ class BaseStage extends FlxBasic
 	inline private function get_paused() return game.paused;
 	inline private function get_songName() return game.songName;
 	inline private function get_isStoryMode() return PlayState.isStoryMode;
-	inline private function get_isFreeplayMode() return PlayState.isFreeplayMode;
+	inline private function get_isFreeplayMode() return !PlayState.isStoryMode;
 	inline private function get_seenCutscene() return PlayState.seenCutscene;
 
 	inline private function set_seenCutscene(value:Bool)
