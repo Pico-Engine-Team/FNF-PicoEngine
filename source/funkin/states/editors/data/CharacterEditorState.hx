@@ -444,7 +444,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 				positionOffsets: [0, 0],
 				cameraOffsets: [0, 0],
 				renderType: 'sparrow',
-				vocals_file: null
 			};
 
 			character.loadCharacterFile(_template);
@@ -483,7 +482,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			else
 			{
 				reloadCharacterDropDown();
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 			}
 		});
 		reloadCharacterDropDown();
@@ -764,7 +763,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		healthIconInputText = new PsychUIInputText(15, imageInputText.y + 35, 75, healthIcon.getCharacter(), 8);
 
-		vocalsInputText = new PsychUIInputText(15, healthIconInputText.y + 35, 75, character.vocalsFile != null ? character.vocalsFile : '', 8);
+		vocalsInputText = new PsychUIInputText(15, healthIconInputText.y + 35, 75, '', 8);
 
 		singDurationStepper = new PsychUINumericStepper(15, vocalsInputText.y + 45, 0.1, 4, 0, 999, 1);
 
@@ -999,7 +998,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			}
 			else if(sender == vocalsInputText)
 			{
-				character.vocalsFile = vocalsInputText.text;
+				// vocals via metadata Player-Vocals/Opponent-Vocals
 				unsavedProgress = true;
 			}
 			else if(sender == gameOverSndInputText)
@@ -1113,7 +1112,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		imageInputText.text = character.imageFile;
 		healthIconInputText.text = character.healthIcon;
 		healthIcon.changeIcon(character.healthIcon, false);
-		vocalsInputText.text = character.vocalsFile != null ? character.vocalsFile : '';
+		vocalsInputText.text = '';
 		singDurationStepper.value = character.singDuration;
 		scaleStepper.value = character.jsonScale;
 		flipXCheckBox.checked = character.originalFlipX;
@@ -1822,8 +1821,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		setOptionalString(json, "gameOverSound", character.gameOverSound);
 		setOptionalString(json, "gameOverLoop", character.gameOverLoop);
 		setOptionalString(json, "gameOverEnd", character.gameOverEnd);
-		if(character.vocalsFile != null && character.vocalsFile.trim().length > 0)
-			Reflect.setField(json, "vocals_file", character.vocalsFile.trim());
 		if(character.noAntialiasing)
 			Reflect.setField(json, "isPixel", true);
 

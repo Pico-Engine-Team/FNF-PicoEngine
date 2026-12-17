@@ -475,7 +475,7 @@ class MenuCharacterEditorState extends MusicBeatState implements PsychUIEventHan
 				if(!unsavedProgress)
 				{
 					MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
-					FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+					FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 				}
 				else openSubState(new funkin.states.editors.components.Prompt.ExitConfirmationPrompt());
 			}

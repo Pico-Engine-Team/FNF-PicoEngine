@@ -1,7 +1,7 @@
 package funkin.states.editors.data;
 
-import funkin.play.Difficulty;
 import funkin.data.WeekData;
+import funkin.play.data.Difficulty;
 import funkin.data.objects.HealthIcon;
 
 import funkin.states.editors.components.Prompt;
@@ -368,7 +368,7 @@ class WeekEditorState extends MusicBeatState implements PsychUIEventHandler.Psyc
 				var p:String = weekTitlePathInputText.text.trim().replace('\\', '/');
 				if(p.startsWith('images/')) p = p.substr(7);
 				if(p.endsWith('.png')) p = p.substr(0, p.length - 4);
-				weekFile.week_title_Path = p;
+				weekFile.title_assets_Path = p;
 				unsavedProgress = true;
 				reloadWeekThing();
 			} else if(sender == opponentInputText || sender == boyfriendInputText || sender == girlfriendInputText) {
@@ -544,8 +544,8 @@ class WeekEditorState extends MusicBeatState implements PsychUIEventHandler.Psyc
 					loadError = false;
 
 					weekFileName = cutName;
-					if(loadedWeek.week_title_Path == null || Std.string(loadedWeek.week_title_Path).trim().length < 1)
-						loadedWeek.week_title_Path = WeekData.defaultWeekTitlePath(cutName);
+					if(loadedWeek.title_assets_Path == null || Std.string(loadedWeek.title_assets_Path).trim().length < 1)
+						loadedWeek.title_assets_Path = WeekData.defaultWeekTitlePath(cutName);
 					_file = null;
 					unsavedProgress = false;
 					return;
@@ -588,8 +588,8 @@ class WeekEditorState extends MusicBeatState implements PsychUIEventHandler.Psyc
 		if(weekFile.section == null)
 			weekFile.section = '';
 		// Persist customized title path (independent from JSON file name)
-		if(weekFile.week_title_Path == null || Std.string(weekFile.week_title_Path).trim().length < 1)
-			weekFile.week_title_Path = WeekData.defaultWeekTitlePath(weekFileName);
+		if(weekFile.title_assets_Path == null || Std.string(weekFile.title_assets_Path).trim().length < 1)
+			weekFile.title_assets_Path = WeekData.defaultWeekTitlePath(weekFileName);
 		var data:String = haxe.Json.stringify(weekFile, "\t");
 		if (data.length > 0)
 		{
@@ -830,7 +830,7 @@ class WeekEditorFreeplayState extends MusicBeatState implements PsychUIEventHand
 	}
 
 	function changeSelection(change:Int = 0) {
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 
 		curSelected = FlxMath.wrap(curSelected + change, 0, weekFile.songs.length - 1);
 		for (num => item in grpSongs.members)

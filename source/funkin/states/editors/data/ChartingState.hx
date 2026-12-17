@@ -266,8 +266,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		bg.scrollFactor.set();
 		add(bg);
 
-		if(chartEditorSave.data.autoSave != null) autoSaveCap = chartEditorSave.data.autoSave;
-		if(chartEditorSave.data.backupLimit != null) backupLimit = chartEditorSave.data.backupLimit;
+		autoSaveCap = Preferences.data.EditorSaveTime;
+		backupLimit = Preferences.data.EditorSaveLimit;
 		if(chartEditorSave.data.vortex != null) vortexEnabled = chartEditorSave.data.vortex;
 
 		changeTheme(chartEditorSave.data.theme != null ? chartEditorSave.data.theme : PICO, false);
@@ -702,7 +702,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		for (num => key in keysArray)
 			_keysPressedBuffer[num] = FlxG.keys.checkStatus(key, JUST_PRESSED);
 
-		if(autoSaveCap > 0)
+		if(Preferences.data.enableAutoSave && autoSaveCap > 0)
 		{
 			autoSaveTime += elapsed / 60.0;
 			//trace(autoSaveTime);
@@ -1683,12 +1683,12 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		outputAlpha = 4;
 		if(isError)
 		{
-			FlxG.sound.play(Paths.sound('cancelMenu'), 0.6);
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 0.6);
 			outputTxt.color = FlxColor.RED;
 		}
 		else
 		{
-			FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+			FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 			outputTxt.color = FlxColor.WHITE;
 		}
 	}
@@ -2431,8 +2431,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		Reflect.setField(characterData, 'iconP1', resolveHealthIconName(leftData, leftChar));
 		Reflect.setField(characterData, 'iconP2', resolveHealthIconName(rightData, rightChar));
 		Reflect.setField(characterData, 'iconGF', resolveHealthIconName(gfData, gfChar));
-		Reflect.setField(characterData, 'vocalsP1', leftData != null && leftData.vocals_file != null ? leftData.vocals_file : '');
-		Reflect.setField(characterData, 'vocalsP2', rightData != null && rightData.vocals_file != null ? rightData.vocals_file : '');
+		Reflect.setField(characterData, 'vocalsP1', 'Player');
+		Reflect.setField(characterData, 'vocalsP2', 'Opponent');
 	}
 
 	/** Song character from PlayState.SONG with legacy field fallbacks. */
@@ -2741,14 +2741,30 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	// ===== META TAB (simplified — save via File menu) =====
 	var metaDisplayNameInput:PsychUIInputText;
-	var metaArtistInput:PsychUIInputText;
-	var metaCharterInput:PsychUIInputText;
-	var metaDifficultiesInput:PsychUIInputText;
-	var metaBpmInput:PsychUIInputText;
-	var metaInstSuffixInput:PsychUIInputText;
-	var metaVocalsSuffixInput:PsychUIInputText;
-	var metaVocalPlayerSuffixInput:PsychUIInputText;
-	var metaVocalOpponentSuffixInput:PsychUIInputText;
+	var metaInstSuffixInput:PsychUIDropDownMenu;
+	var metaVocalsSuffixInput:PsychUIDropDownMenu;
+	var metaVocalPlayerSuffixInput:PsychUIDropDownMenu;
+	var metaVocalOpponentSuffixInput:PsychUIDropDownMenu;
+
+	function listSongAudioFiles():Array<String>
+	{
+		var out:Array<String> = [];
+		#if sys
+		try
+		{
+			var folder:String = Paths.formatToSongPath(PlayState.SONG != null && PlayState.SONG.song != null ? PlayState.SONG.song : Song.loadedSongName);
+			for (dir in ['assets/songs/$folder/audio', 'mods/songs/$folder/audio'])
+			{
+				if(sys.FileSystem.exists(dir) && sys.FileSystem.isDirectory(dir))
+					for (f in sys.FileSystem.readDirectory(dir))
+						if(f.endsWith('.' + Paths.SOUND_EXT))
+							out.push(f.substr(0, f.length - Paths.SOUND_EXT.length - 1));
+			}
+		}
+		catch(e:Dynamic) {}
+		#end
+		return out;
+	}
 
 	function addMetaTab()
 	{
@@ -2765,19 +2781,26 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			return input;
 		}
 
-		metaDisplayNameInput = makeField(objX, objY, w, 'Display Name:');
-		metaArtistInput = makeField(objX + 145, objY, w, 'Artist:');
+		metaDisplayNameInput = makeField(objX, objY, 270, 'Display Name:');
 		objY += 34;
-		metaCharterInput = makeField(objX, objY, w, 'Charter:');
-		metaBpmInput = makeField(objX + 145, objY, 60, 'BPM:');
+		// Vocals/Inst suffixes: dropdowns loaded from the song audio folder
+		var audioFiles:Array<String> = listSongAudioFiles();
+		function makeDrop(x:Float, y:Float, width:Int, label:String, prefix:String):PsychUIDropDownMenu
+		{
+			var opts:Array<String> = [''];
+			for (f in audioFiles)
+				if(f.startsWith(prefix) && f.length > prefix.length)
+					opts.push(f.substr(prefix.length));
+			var drop = new PsychUIDropDownMenu(x, y, opts, function(id:Int, sel:String) {}, width);
+			tab_group.add(new FlxText(x, y - 13, width + 20, label));
+			tab_group.add(drop);
+			return drop;
+		}
+		metaInstSuffixInput = makeDrop(objX, objY, 80, 'instSuffix:', 'Inst');
+		metaVocalsSuffixInput = makeDrop(objX + 95, objY, 80, 'vocalsSuffix:', 'Voices');
 		objY += 34;
-		metaDifficultiesInput = makeField(objX, objY, 270, 'Difficulties (comma, optional):');
-		objY += 34;
-		metaInstSuffixInput = makeField(objX, objY, 80, 'instSuffix:');
-		metaVocalsSuffixInput = makeField(objX + 95, objY, 80, 'vocalsSuffix:');
-		objY += 34;
-		metaVocalPlayerSuffixInput = makeField(objX, objY, 100, 'vocalPlayer:');
-		metaVocalOpponentSuffixInput = makeField(objX + 120, objY, 100, 'vocalOpponent:');
+		metaVocalPlayerSuffixInput = makeDrop(objX, objY, 100, 'Player Vocal:', 'Voices');
+		metaVocalOpponentSuffixInput = makeDrop(objX + 120, objY, 100, 'Opponent Vocal:', 'Voices');
 		objY += 34;
 		tab_group.add(new FlxText(objX, objY, 280, 'Stage / chars / noteStyle: Song tab\nSave via File → Save Meta', 11));
 
@@ -2864,14 +2887,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			enableSongScriptsCheckBox.checked = PlayState.SONG.enableSongScripts;
 
 		if(metaDisplayNameInput != null) metaDisplayNameInput.text = displayName != null ? displayName : '';
-		if(metaArtistInput != null) metaArtistInput.text = artist != null ? artist : '';
-		if(metaCharterInput != null) metaCharterInput.text = charter != null ? charter : '';
-		if(metaBpmInput != null) metaBpmInput.text = bpmStr;
-		if(metaDifficultiesInput != null) metaDifficultiesInput.text = diffs;
-		if(metaInstSuffixInput != null) metaInstSuffixInput.text = instSuf;
-		if(metaVocalsSuffixInput != null) metaVocalsSuffixInput.text = vocSuf;
-		if(metaVocalPlayerSuffixInput != null) metaVocalPlayerSuffixInput.text = vocPlayer;
-		if(metaVocalOpponentSuffixInput != null) metaVocalOpponentSuffixInput.text = vocOpp;
+		if(metaInstSuffixInput != null) metaInstSuffixInput.selectedLabel = instSuf;
+		if(metaVocalsSuffixInput != null) metaVocalsSuffixInput.selectedLabel = vocSuf;
+		if(metaVocalPlayerSuffixInput != null) metaVocalPlayerSuffixInput.selectedLabel = vocPlayer;
+		if(metaVocalOpponentSuffixInput != null) metaVocalOpponentSuffixInput.selectedLabel = vocOpp;
 
 		if(showMsg)
 			showOutput(meta != null ? ('Loaded meta: ' + meta.loadedPath) : 'No meta on disk (using chart values)');
@@ -2900,9 +2919,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 
 		meta.displayName = txt(metaDisplayNameInput);
-		meta.artist = txt(metaArtistInput);
-		meta.charter = txt(metaCharterInput);
-		meta.difficulties = list(metaDifficultiesInput);
 		meta.instSuffix = txt(metaInstSuffixInput);
 		meta.vocalsSuffix = txt(metaVocalsSuffixInput);
 		meta.vocalPlayerSuffix = txt(metaVocalPlayerSuffixInput);
@@ -4651,63 +4667,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		
 		btnY++;
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Autosave Settings', btnWid);
-		btn.onClick = function()
-		{
-			upperBox.isMinimized = true;
-			upperBox.bg.visible = false;
-			openSubState(new BasePrompt(400, 160, 'Autosave Settings',
-				function(state:BasePrompt)
-				{
-					var btn:PsychUIButton = new PsychUIButton(state.bg.x + state.bg.width - 40, state.bg.y, 'X', state.close, 40);
-					btn.cameras = state.cameras;
-					state.add(btn);
-
-					var checkbox:PsychUICheckBox = null;
-					var timeStepper:PsychUINumericStepper = null;
-
-					timeStepper = new PsychUINumericStepper(state.bg.x + 50, state.bg.y + 90, 1, autoSaveCap, 1, 30, 0);
-					timeStepper.onValueChange = function() {
-						autoSaveTime = 0;
-						checkbox.checked = true;
-						autoSaveCap = chartEditorSave.data.autoSave = Std.int(timeStepper.value);
-					};
-					timeStepper.cameras = state.cameras;
-
-					checkbox = new PsychUICheckBox(timeStepper.x + 80, timeStepper.y, 'Enabled', 60, function() {
-						autoSaveTime = 0;
-						autoSaveCap = chartEditorSave.data.autoSave = checkbox.checked ? Std.int(timeStepper.value) : 0;
-					});
-					checkbox.checked = (autoSaveCap > 0);
-					checkbox.cameras = state.cameras;
-					
-					var maxFileStepper:PsychUINumericStepper = new PsychUINumericStepper(checkbox.x + 140, checkbox.y, 1, backupLimit, 0, 50, 0);
-					maxFileStepper.onValueChange = function() {
-						autoSaveTime = 0;
-						checkbox.checked = true;
-						chartEditorSave.data.backupLimit = backupLimit = Std.int(maxFileStepper.value);
-					};
-					maxFileStepper.cameras = state.cameras;
-
-					var txt1:FlxText = new FlxText(timeStepper.x, timeStepper.y - 15, 100, 'Time (in minutes):');
-					txt1.cameras = state.cameras;
-					var txt2:FlxText = new FlxText(maxFileStepper.x, maxFileStepper.y - 15, 100, 'File Limit:');
-					txt2.cameras = state.cameras;
-
-					state.add(txt1);
-					state.add(txt2);
-					state.add(checkbox);
-					state.add(timeStepper);
-					state.add(maxFileStepper);
-				}
-			));
-
-		};
-		btn.text.alignment = LEFT;
-		tab_group.add(btn);
-
-		btnY++;
-		btnY += 20;
 		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Clear All Notes', function()
 		{
 			var func:Void->Void = function()
@@ -4967,7 +4926,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					btn.cameras = state.cameras;
 					state.add(btn);
 
-					var btnY = 320;
+					var btnY = state.bg.y + 90;
 					// Row 1: Default | Dark | Light | VSlice
 					var btn:PsychUIButton = new PsychUIButton(0, btnY, 'Default', changeTheme.bind(DEFAULT));
 					btn.screenCenter(X);
@@ -5003,6 +4962,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
+		btnY += 25;
 
 		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, ' Reset UI Boxes', function()
 		{
@@ -5426,7 +5386,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		PlayState.chartingMode = true;
 		PlayState.seenCutscene = true; // skip cutscenes during chart playtest
 		StageData.loadDirectory(PlayState.SONG);
-		LoadingScreenMenuState.loadAndSwitchState(new PlayState());
+		LoadingScreenState.loadAndSwitchState(new PlayState());
 		Preferences.toggleVolumeKeys(true);
 	}
 	
@@ -5577,7 +5537,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	{
 		if(isMovingNotes || currentUndo >= undoActions.length)
 		{
-			FlxG.sound.play(Paths.sound('cancelMenu'), 0.4);
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 0.4);
 			return;
 		}
 
@@ -5602,14 +5562,14 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				onSelectNote();
 		}
 		showOutput('Undo #${currentUndo+1}: ${action.action}');
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 		currentUndo++;
 	}
 	function redo()
 	{
 		if(isMovingNotes || currentUndo < 1)
 		{
-			FlxG.sound.play(Paths.sound('cancelMenu'), 0.4);
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 0.4);
 			return;
 		}
 
@@ -5635,7 +5595,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				onSelectNote();
 		}
 		showOutput('Redo #${currentUndo+1}: ${action.action}');
-		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 	}
 
 	function actionPushNotes(dataNotes:Array<MetaNote>, dataEvents:Array<EventMetaNote>)

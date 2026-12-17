@@ -333,7 +333,7 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 				if(!unsavedProgress)
 				{
 					MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
-					FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+					FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 					transitioning = true;
 				}
 				else openSubState(new funkin.states.editors.components.Prompt.ExitConfirmationPrompt(function() transitioning = true));
