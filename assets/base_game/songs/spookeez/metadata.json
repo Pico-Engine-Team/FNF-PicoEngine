@@ -1,0 +1,25 @@
+{
+	"meta_dataAssts": {
+		"meta_characters": {
+			"player": "bf",
+			"girlfriend": "gf",
+			"opponent": "spooky"
+		},
+		"song_Path": {
+			"songName": "spookeez",
+			"DisplayName": "Spookeez"
+		}
+	},
+	"playData": {
+		"songStoryDifficulties": ["easy", "normal", "hard"],
+		"songFreeplayDifficulties": ["easy", "normal", "hard"],
+		"stage": "spookyMansion",
+		"noteStyle": "funkin",
+		"freeplayIcon": "spooky",
+		"freeplayColor": ["C5995A"],
+		"Player-Vocals": ["bf"],
+		"Opponent-Vocals": ["spooky-kids"],
+		"PauseSongMenu": "menus/pause_menu/default/breakfast",
+		"useModCharts": false
+	}
+}
