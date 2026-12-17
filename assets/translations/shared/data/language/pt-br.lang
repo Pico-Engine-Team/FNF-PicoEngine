@@ -1,11 +1,11 @@
-Português (Brasil)
+Português - Brasil
 
 // Gameplay
-score_text: "Pontos: {1} | Avaliação: {2}"
-score_text_instakill: "Pontos: {1}"
-botplay: "Computador"
+score_text: "Pontos: {1} | Erros: {2} | Precisão: {3} | Classificação: {4}"
+score_text_instakill: "Pontos: {1}| Precisão: {2} | Classificação: {3}"
+botplay: "Computador (CPU)"
 
-rating_you_suck: "Que Horrível"
+rating_you_suck: "Que Horrível!"
 rating_shit: "Merda"
 rating_bad: "Ruim"
 rating_bruh: "Mal"
@@ -13,9 +13,9 @@ rating_meh: "Meh"
 rating_nice: "Decente"
 rating_good: "Bom"
 rating_great: "Ótimo"
-rating_sick: "Manda Ver"
-rating_perfect: "Perfeito"
-rating_marvelous: "Maravilhoso!!"
+rating_sick: "Manda Ver!"
+rating_perfect: "Perfeito!!"
+rating_marvelous: "Maravilhoso!!!"
 
 // Dialogues
 dialogue_skip: "Aperte BACK para Pular"
@@ -29,21 +29,21 @@ pause_end_song: "Encerrar a Música"
 pause_change_difficulty: "Mudar de Dificuldade"
 pause_toggle_practice_mode: "Alternar Para o Modo Prática"
 pause_toggle_botplay: "Alternar Para o Modo Automático"
-pause_options: "Opções"
+pause_options: "Opções Menu"
 pause_exit_to_menu: "Voltar ao Menu"
 pause_back: "Voltar"
+pause_difficulty: "Dificuldade: {1}"
 practice_mode: "Modo Prática"
 charting_mode: "Modo Charter"
 blueballed: "{1} Fim De Jogo"
-pause_difficulty: "Dificuldade: {1}"
 playteste_song: "MUSICA: {1}"
 
 // Main Menu
-images/menus/mainmenu/menu_story_mode: "images/language/pt-BR/menus/mainmenu/menu_story_mode"
-images/menus/mainmenu/menu_credits: "images/language/pt-BR/menus/mainmenu/menu_credits"
+images/menus/mainmenu/menu_story_mode: "images/language/pt-br/menus/mainmenu/menu_story_mode"
+images/menus/mainmenu/menu_credits: "images/language/pt-br/menus/mainmenu/menu_credits"
 
 // Story Mode
-images/storymenu/ui/menu/Menu_Tracks: "images/language/pt-BR/storymenu/ui/menu/Menu_Tracks"
+images/storymenu/ui/menu/Menu_Tracks: "images/language/pt-br/storymenu/ui/menu/Menu_Tracks"
 week_score: "Pontuação no Level: {1}"
 
 storyname_week5: "NEVASCA VERMELHA"
@@ -110,20 +110,24 @@ description_debugger: "Complete a Música "Test" através do Chart Editor."
 achievement_pessy_easter_egg: "Garota de Programação"
 description_pessy_easter_egg: "Hihi, você me encontrou~!"
 
-// Options
+// Options Menu
 options_note_colors: "Coloração das Notas"
 options_controls: "Controles"
 options_adjust_delay_and_combo: "Ajustar Atraso e Combo"
 options_gameplay: "Jogabilidade"
 options_visuals: "Visuais"
 options_graphics: "Gráficos"
-options_engine_setting: "Configuração do Motor"
-options_language: "Idioma"
+options_pico_engine_setting: "Motor Pico Configurações"
+options_vslice_setting_menu: "V-Slice Configurações"
+options_chart_editor_setting_menu: "Configurações Do Editor De Graficos"
+options_language: "Configurações do Idioma"
 
 graphics_menu: "Configurações de Gráficos"
 visuals_menu: "Opções Visuais"
 gameplay_menu: "Configurações de Gameplay"
-pico_menu: "Pico Engine (Configurações em Desenvolvimento)"
+pico_setting_menu: "Motor Pico Engine Configurações"
+vslice_setting_menu: "V-Slice Configurações"
+chart_editor_setting_menu: "Configurações Do Editor De Graficos"
 
 // Note Colors Menu
 note_colors_tip: "Aperte RESET para resetar a parte selecionada da Nota."
@@ -136,7 +140,7 @@ delay_beat_hit: "Batida!"
 delay_current_offset: "Atraso: {1} ms";
 combo_rating_offset: "Offset de Classificação:"
 combo_numbers_offset: "Offset de Números:"
-combo_offset: "Offset do Combo";
+combo_offset: "Offset de Combo";
 note_delay: "Atraso das Notas";
 switch_on_accept: "(Pressione Accept para Trocar)"
 switch_on_start: "(Pressione Start para Trocar)"
@@ -175,12 +179,11 @@ setting_scroll_type-multiplicative: "Multiplicativo"
 setting_scroll_type-constant: "Constante"
 setting_scroll_speed: "Velocidade de Scroll"
 setting_playback_rate: "Aceleração da Música"
-setting_health_gain_multiplier: "Mult. de Vida Ganha"
-setting_health_loss_multiplier: "Mult. de Vida Perdida"
+setting_health_gain_multiplier: "Mutiplicador de Vida Ganha"
+setting_health_loss_multiplier: "Mutiplicador de Vida Perdida"
+setting_opponent_mode: "Modo Inimigo"
 setting_instakill_on_miss: "Morrer ao Errar"
-setting_practice_mode: "Modo Prática"
-setting_botplay: "Modo Automático"
-setting_use_mod_charts: "Use Tabelas de Moderação"
+setting_botplay: "Modo Computador"
 
 // Graphics Settings
 setting_quality: "Escolha a sua Qualidade Grafica"
@@ -245,11 +248,11 @@ description_combo_stacking: "Se desmarcado, números de combo não irão empilha
 setting_fps_display: "Exibição de FPS"
 description_fps_display: "Exiba algumas informações de depuração no canto superior esquerdo da tela. Isso inclui FPS, uso de memória, informações do gráfico e muito mais.\n(Observação: as informações do gráfico só serão exibidas se você tiver ativado pelo menos a opção "Somente FPS")."
 setting_fps_display-disabled: "Desabilitado"
-setting_fps_display-fps_only: "Somente o FPS"
-setting_fps_display-fps_and_memory: "FPS e Memoria"
+setting_fps_display-fps_only: "Somente o Framerate"
+setting_fps_display-fps_and_memory: "Framerate e Memoria"
 setting_fps_display-everything: "Tudo"
-setting_debug_display_bg: "Depurar De Exibição Do BG"
-description_debug_display_bg: "Escolha a Quantidade de Sombreamento que deve Apareser no FPS Display"
+setting_debug_display_bg: "Framerate Opacidade"
+description_debug_display_bg: "Escolha a Quantidade de Sombreamento que deve Apareser no Display Do Framerate"
 
 // Gameplay Settings
 setting_downscroll: "Downscroll"
@@ -265,17 +268,17 @@ description_auto_pause: "Se marcado, a janela é automaticamente pausada se não
 setting_disable_reset_button: "Desativar Botão de Reset"
 description_disable_reset_button: "Se marcado, apertar Reset não irá matar o jogador."
 setting_hitsound_volume: "Volume do Som de Acerto"
-description_hitsound_volume: "As notas fazem um som de "Tick!" quando você as apertam"
+description_hitsound_volume: "As notas fazem um som de Tick! quando você as apertam"
 setting_rating_offset: "Offset de Acerto"
 description_rating_offset: "Adianta/atrasa o tempo de acertar, valores altos farão com que você acerte mais cedo/tarde."
 setting_marvelous_hit_window: "Janela de Acerto Maravilhoso!!"
-description_marvelous_hit_window: "Muda o tempo máximo para acertar uma classificação de "Maravilhoso!!" em milisegundos."
-setting_sick_hit_window: "Janela de Acerto "Sick!""
-description_sick_hit_window: "Muda o tempo máximo para acertar uma classificação de "Sick!" em milisegundos."
-setting_good_hit_window: "Janela de Acerto "Good""
-description_good_hit_window: "Muda o tempo máximo para acertar uma classificação de "Good" em milisegundos."
-setting_bad_hit_window: "Janela de Acerto "Bad""
-description_bad_hit_window: "Muda o tempo máximo para acertar uma classificação de "Bad" em milisegundos."
+description_marvelous_hit_window: "Muda o tempo máximo para acertar uma classificação de "Maravilhoso" em milisegundos."
+setting_sick_hit_window: "Janela de Acerto Perfeito"
+description_sick_hit_window: "Muda o tempo máximo para acertar uma classificação de "Perfeito" em milisegundos."
+setting_good_hit_window: "Janela de Acerto Bom"
+description_good_hit_window: "Muda o tempo máximo para acertar uma classificação de "Bom" em milisegundos."
+setting_bad_hit_window: "Janela de Acerto Ruim"
+description_bad_hit_window: "Muda o tempo máximo para acertar uma classificação de "Ruim" em milisegundos."
 setting_safe_frames: "Safe Frames"
 description_safe_frames: "Ajusta quanto tempo a mais ou a menos você terá\npara acertar uma nota mais cedo ou mais tarde."
 setting_sustains_as_one_note: "Notas Longas Fundidas"
@@ -283,38 +286,51 @@ description_sustains_as_one_note: "Se marcado, notas longas não poderão ser ac
 setting_use_marvelous_ratings: "Use as Avaliações Maravilhosas"
 description_use_marvelous_ratings: "Se marcado, adiciona "Maravilhoso" como um julgamento bônus acima de "Doente"."
 
-// Engine Setting
-setting_characters_note_skins: "Notes Skins de Personagens"
-description_characters_note_skins: "Se marcado, ativa as Note Skins nas músicas (específicos para cada personagem)."
-setting_characters_note_skins-disabled: "Desabilitado"
+// Pico Engine Setting Menu
+setting_characters_note_skins: "Notes Skins Para os Personagens"
+description_characters_note_skins: "Escolhe qual lado a Pele de Nota deve aparecer"
 setting_characters_note_skins-both: "Ambos"
 setting_characters_note_skins-player: "Jogador"
 setting_characters_note_skins-opponent: "Inimigo"
-setting_max_combo: "Combo Máximo"
-description_max_combo: "Se Marcado, Ativa o Max-Combo Durante a Musica"
-setting_v_slice_Hub: "V-Slice-Hub"
-description_v_slice_Hub: "Se Marcado, altera para o jogo base do FNF \nAtenção Isso so ira mudar a Barra de saude durante a musica"
-setting_hold_note: "Hold-Note"
-description_hold_note: "Se Marcado, aparecerá o uso de segurar a notas durante a sustain note"
+setting_max_combo: "habilitar o Max Combo"
+description_max_combo: "Se Marcado,\nO Uso de Max Combo Aparecera na tela durante a sua Gamplay e Conta Quantos Combos Voce fez durante uma Musica e contara tambem quantos Erros Voce fez na Musica\n(Observação Caso Voce Erre uma nota o seu combo Reseta para 0)."
+setting_time_bar_color: "Barra de Tempo Colorida"
+description_time_bar_color: "Se Marcado,\numa Cor Diferente aparecera na Barra do Tempo\n(Observação ela usa a color de um personagens do lado inimigo durande uma Musica)."
+setting_enable_developer_mode: "Habilitar o Uso do <odo Desinvolverdor"
+description_enable_developer_mode: "Se Marcado,\nVoce Consigura usar todos os editores do Motor."
 
-// Loading Screen
-now_loading: "Carregando Agora {1}"
+// V-Slice Setting Menu
+setting_enable_hold_note: "Habilitar Segurar Nota"
+description_enable_hold_note: "Se Marcado,\nDurante uma nota Sustentada aparecera uma Animação de Segurar na Nota."
+setting_disable_v-slice_hold_note_animation: "Habilitar V-Slice Segurar Nota Animação"
+description_enable_developer_mode: "Se Marcado\n Durante uma nota Sutentada o Personagen fara uma animação meio que sem vida e tambem meio Simples não igual a Psych Engine."
+
+// Chart Editor Setting Menu
+setting_enable_chart_auto_save: "Habilitar o uso de Auto Save no Editor De Graficos"
+description_enable_chart_auto_save: "Se Marcado\Pasará a Salvar todos os seus graficos numa pasta."
+setting_chart_autosave_time: "Define um Tempo Limite no Editor De Grafico"
+description_chart_autosave_time: "Mude,\no Tempo de limite para salvar um arquivo automaticamenrte."
+setting_chart_autosave_file_limit: "Difine um Tempo Limite para salvar um arquivo"
+description_chart_autosave_file_limit: "Mude,\no Tempo Limite Para Salvar um arquivo no Editor de Grafico automaticamenrte."
+
+// Loading Screen Menu
+now_loading: "Carregando A Musica {1}"
 
 // Difficulties
 difficulty_easy: "Fácil"
 difficulty_normal: "Normal"
 difficulty_hard: "Difícil"
 
-images/storymenu/difficulties/easy: "images/language/pt-BR/storymenu/difficulties/easy"
-images/storymenu/difficulties/hard: "images/language/pt-BR/storymenu/difficulties/hard"
+images/storymenu/difficulties/easy: "images/language/pt-br/storymenu/difficulties/easy"
+images/storymenu/difficulties/hard: "images/language/pt-br/storymenu/difficulties/hard"
 
-// Combo Stuff
-images/ui/popup/funkin/sick: "images/language/pt-BR/ui/popup/funkin/sick"
-images/ui/popup/funkin/good: "images/language/pt-BR/ui/popup/funkin/good"
-images/ui/popup/funkin/shit: "images/language/pt-BR/ui/popup/funkin/shit"
-images/ui/popup/funkin/bad:  "images/language/pt-BR/ui/popup/funkin/bad"
+// Combo
+images/ui/popup/funkin/sick: "images/language/pt-br/ui/popup/funkin/sick"
+images/ui/popup/funkin/good: "images/language/pt-br/ui/popup/funkin/good"
+images/ui/popup/funkin/shit: "images/language/pt-br/ui/popup/funkin/shit"
+images/ui/popup/funkin/bad:  "images/language/pt-br/ui/popup/funkin/bad"
 
-// Countdown Stuff
-images/ui/countdown/funkin/go: "images/language/pt-BR/ui/countdown/funkin/go"
-images/ui/countdown/funkin/ready: "images/language/pt-BR/ui/countdown/funkin/ready"
-images/ui/countdown/funkin/set: "images/language/pt-BR/ui/countdown/funkin/set"
+// Countdown
+images/ui/countdown/funkin/go: "images/language/pt-br/ui/countdown/funkin/go"
+images/ui/countdown/funkin/ready: "images/language/pt-br/ui/countdown/funkin/ready"
+images/ui/countdown/funkin/set: "images/language/pt-br/ui/countdown/funkin/set"
