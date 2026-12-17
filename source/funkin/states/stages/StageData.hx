@@ -122,8 +122,7 @@ class StageData
 			stage = SONG.stage;
 		else if(Song.loadedSongName != null)
 		{
-			stage = vanillaStage(Paths.formatToSongPath(Song.loadedSongName));
-			stage = vanillaErectStage(Paths.formatToSongPath(Song.loadedSongName));
+			stage = vanillaSongStage(Paths.formatToSongPath(Song.loadedSongName));
 		}
 		else
 			stage = 'mainStage';
@@ -636,6 +635,14 @@ class StageData
 		}
 		return 'mainStage';
 	}
+
+	public static function vanillaSongStage(songName:String):String
+	{
+		if(songName != null && StringTools.endsWith(songName, '-erect'))
+			return vanillaErectStage(songName);
+		return vanillaStage(songName);
+	}
+
 	public static function vanillaErectStage(songName):String
 	{
 		switch (songName)
