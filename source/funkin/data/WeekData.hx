@@ -3,6 +3,7 @@ package funkin.data;
 import lime.utils.Assets;
 import openfl.utils.Assets as OpenFlAssets;
 import haxe.Json;
+import funkin.play.data.Difficulty;
 using StringTools;
 
 #if MODS_ALLOWED
@@ -18,7 +19,7 @@ import sys.io.File;
  * (assets/songs/<song>/meta.json) — not from the week file.
  *
  * Week title image is independent from the JSON file name:
- *   "week_title_Path": "storyMode/weekTitles/weekend1"
+ *   "title_assets_Path": "storyMode/weekTitles/weekend1"
  * falls back to storymenu/titles/<weekFileName> if missing.
  *
  * songs entry formats still accepted for compatibility:
@@ -39,10 +40,20 @@ typedef WeekFile =
 	var hideStoryMode:Bool;
 	var hideFreeplay:Bool;
 	@:optional var hideStorySongs:Array<String>;
+	/** Where the week appears — prefer weekSection. e.g. ["storymode","freeplay"] */
+	@:optional var weekSection:Dynamic;
 	@:optional var section:Dynamic;
 	@:optional var sections:Dynamic;
-	/** Path to week title image (without images/ and .png), e.g. storyMode/weekTitles/weekend1 */
-	@:optional var week_title_Path:String;
+	/** Path to week title image (without images/ and .png) */
+	@:optional var title_assets_Path:String;
+	/** Base-game FNF style title asset path (alias of title_assets_Path) */
+	@:optional var titleAsset:String;
+	/** Display name (alias of weekName / storyName) */
+	@:optional var name:String;
+	/** Solid color BG instead of graphic when useBackgroundColor is true */
+	@:optional var backgroundColor:String;
+	@:optional var background:String;
+	@:optional var useBackgroundColor:Bool;
 	// New Pico week format (normalized into the fields above on load)
 	@:optional var week_Songs:Array<Dynamic>;
 	@:optional var Background:String;
@@ -73,9 +84,13 @@ class WeekData
 	public var hideStoryMode:Bool;
 	public var hideFreeplay:Bool;
 	public var hideStorySongs:Array<String>;
+	public var weekSection:Dynamic;
 	public var section:Dynamic;
 	public var sections:Dynamic;
-	public var week_title_Path:String;
+	public var title_assets_Path:String;
+	public var titleAsset:String;
+	public var backgroundColor:String;
+	public var useBackgroundColor:Bool;
 	public var fileName:String;
 
 	public static function createWeekFile():WeekFile
@@ -83,9 +98,9 @@ class WeekData
 		var weekFile:WeekFile =
 		{
 			songs: [
-				"Bopeebo",
-				"Fresh",
-				"Dad Battle"
+				"bopeebo",
+				"fresh",
+				"dadbattle"
 			],
 			weekCharacters: ['dad', 'bf', 'gf'],
 			weekBackground: 'stage',
@@ -97,8 +112,12 @@ class WeekData
 			hideStoryMode: false,
 			hideFreeplay: false,
 			hideStorySongs: [],
+			weekSection: ['storymode', 'freeplay'],
 			section: ['storyMode', 'freeplay'],
-			week_title_Path: 'storyMode/weekTitles/week1'
+			title_assets_Path: 'menus/storymode_menu/titles/week1',
+			titleAsset: 'menus/storymode_menu/titles/week1',
+			useBackgroundColor: false,
+			backgroundColor: '#F9CF51'
 		};
 		return weekFile;
 	}
@@ -124,20 +143,22 @@ class WeekData
 		if (hideStorySongs == null) hideStorySongs = [];
 
 		// Ensure title path always resolves for Story Mode menus
-		if (week_title_Path == null || Std.string(week_title_Path).trim().length < 1)
-			week_title_Path = defaultWeekTitlePath(this.fileName);
+		if (title_assets_Path == null || Std.string(title_assets_Path).trim().length < 1)
+			title_assets_Path = defaultWeekTitlePath(this.fileName);
 	}
 
 	/**
 	 * Resolve the week title image path used by Story Mode / Week Editor.
-	 * Prefers week_title_Path; falls back to legacy storymenu/titles/<fileName>.
+	 * Prefers title_assets_Path; falls back to legacy storymenu/titles/<fileName>.
 	 */
 	public static function getWeekTitlePath(week:Dynamic, ?fileName:String = null):String
 	{
 		var path:String = null;
 		if (week != null)
 		{
-			var raw:Dynamic = Reflect.field(week, 'week_title_Path');
+			var raw:Dynamic = Reflect.field(week, 'title_assets_Path');
+			if (raw == null) raw = Reflect.field(week, 'week_title_Path');
+			if (raw == null) raw = Reflect.field(week, 'titleAsset');
 			if (raw == null) raw = Reflect.field(week, 'weekTitlePath');
 			if (raw == null) raw = Reflect.field(week, 'week_title');
 			if (raw != null)
@@ -164,7 +185,7 @@ class WeekData
 	public static function defaultWeekTitlePath(?fileName:String = null):String
 	{
 		var name:String = (fileName != null && fileName.length > 0) ? fileName : 'week1';
-		return 'storyMode/weekTitles/' + name;
+		return 'menus/storymode_menu/titles/' + name;
 	}
 
 	/** Check whether a week title image exists for the given path (mods + shared). */
@@ -232,12 +253,14 @@ class WeekData
 			// If user stored only "weekend1", try under weekTitles
 			if (!p.contains('/'))
 			{
+				candidates.push('menus/storymode_menu/titles/' + p);
 				candidates.push('storyMode/weekTitles/' + p);
 				candidates.push('storymenu/titles/' + p);
 			}
 		}
 		if (fileName != null && fileName.length > 0)
 		{
+			candidates.push('menus/storymode_menu/titles/' + fileName);
 			candidates.push('storyMode/weekTitles/' + fileName);
 			candidates.push('storymenu/titles/' + fileName);
 		}
@@ -277,6 +300,53 @@ class WeekData
 			if (data.length > 0 && data[0] != null) return Std.string(data[0]);
 		}
 		return Std.string(song);
+	}
+
+	/** Codename-style variation for a week song: object {name, variation}, array [name, icon, color, variation], or week.storyVariations map */
+	public static function getWeekSongVariation(song:Dynamic, ?week:Dynamic = null):String
+	{
+		if (song != null && Std.isOfType(song, Array))
+		{
+			var data:Array<Dynamic> = cast song;
+			if (data.length > 3 && data[3] != null)
+			{
+				var v:String = Std.string(data[3]).trim();
+				if (v.length > 0 && v.toLowerCase() != 'default') return Difficulty.getSuffixName(v);
+			}
+		}
+		if (song != null)
+		{
+			try
+			{
+				var v:Dynamic = Reflect.field(song, 'variation');
+				if (v != null)
+				{
+					var vs:String = Std.string(v).trim();
+					if (vs.length > 0 && vs.toLowerCase() != 'default') return Difficulty.getSuffixName(vs);
+				}
+			}
+			catch (e:Dynamic) {}
+		}
+		if (week != null)
+		{
+			try
+			{
+				var map:Dynamic = Reflect.field(week, 'storyVariations');
+				if (map != null)
+				{
+					var name:String = Paths.formatToSongPath(getWeekSongName(song));
+					var v:Dynamic = Reflect.field(map, name);
+					if (v == null) v = Reflect.field(map, getWeekSongName(song));
+					if (v != null)
+					{
+						var vs:String = Std.string(v).trim();
+						if (vs.length > 0 && vs.toLowerCase() != 'default') return Difficulty.getSuffixName(vs);
+					}
+				}
+			}
+			catch (e:Dynamic) {}
+		}
+		return '';
 	}
 
 	/** Optional legacy icon from week song entry [name, icon, color] — meta overrides in freeplay */
@@ -406,11 +476,34 @@ class WeekData
 		return clean == 'true' || clean == '1' || clean == 'yes' || clean == 'hide' || clean == 'hidden';
 	}
 
+	static var lastReloadKey:String = null;
+
+	/** Force the next reloadWeekFiles() to really re-read from disk. */
+	public static function invalidateWeekCache():Void
+	{
+		lastReloadKey = null;
+	}
+
 	public static function reloadWeekFiles(section:Dynamic = false)
 	{
+		var targetSection:String = normalizeMenuSection(section);
+		// Freeplay/Story call this on every entry; re-reading every week
+		// JSON + scanning mod folders each time is the menu hitch. Skip
+		// when section and enabled-mod set are unchanged and weeks are
+		// already loaded. Week Editor / mod changes alter the key or can
+		// call invalidateWeekCache().
+		var reloadKey:String = Std.string(targetSection);
+		#if MODS_ALLOWED
+		try reloadKey += '|' + Mods.parseList().enabled.join(',') catch(e:Dynamic) {}
+		#end
+		if(reloadKey == lastReloadKey && weeksList.length > 0)
+		{
+			reloadTargetSection = targetSection;
+			return;
+		}
+		lastReloadKey = reloadKey;
 		weeksList = [];
 		weeksLoaded.clear();
-		var targetSection:String = normalizeMenuSection(section);
 		reloadTargetSection = targetSection;
 		#if MODS_ALLOWED
 		var directories:Array<String> = [Paths.mods(), Paths.getSharedPath()];
@@ -506,11 +599,11 @@ class WeekData
 
 		switch (clean.toLowerCase())
 		{
-			case 'story', 'storymode', 'story_mode':
+			case 'story', 'storymode', 'story_mode', 'story-mode':
 				return 'storyMode';
-			case 'free', 'freeplay', 'free_play':
+			case 'free', 'freeplay', 'free_play', 'free-play':
 				return 'freeplay';
-			case 'extra', 'extras', 'extrafreeplay', 'extra_freeplay', 'extra-freeplay':
+			case 'extra', 'extras', 'extrafreeplay', 'extra_freeplay', 'extra-freeplay', 'freeplayextra', 'extra songs':
 				return 'extraFreeplay';
 		}
 		return clean;
@@ -542,6 +635,8 @@ class WeekData
 	public static function getWeekSections(week:Dynamic):Array<String>
 	{
 		var output:Array<String> = [];
+		// Prefer weekSection (new format): ["storymode","freeplay"]
+		addWeekSections(output, week != null ? Reflect.field(week, 'weekSection') : null);
 		addWeekSections(output, week != null ? Reflect.field(week, 'section') : null);
 		addWeekSections(output, week != null ? Reflect.field(week, 'sections') : null);
 		return output;
@@ -597,12 +692,12 @@ class WeekData
 		{
 			rawJson = File.getContent(path);
 		}
-		#else
-		if (OpenFlAssets.exists(path))
+		#end
+		// Fallback: build assets (base_game/shared -> assets/shared)
+		if (rawJson == null && OpenFlAssets.exists(path))
 		{
 			rawJson = Assets.getText(path);
 		}
-		#end
 
 		if (rawJson != null && rawJson.length > 0)
 		{
@@ -615,7 +710,7 @@ class WeekData
 
 	/**
 	 * Map new Pico week JSON → Psych-compatible WeekFile fields.
-	 * New: week_Songs, Background, props, weekStoryMode_Name, weekStartUnlocked, weekHideTo_*, week_title_Path
+	 * New: week_Songs, Background, props, weekStoryMode_Name, weekStartUnlocked, weekHideTo_*, title_assets_Path
 	 */
 	public static function normalizeWeekFile(week:WeekFile):Void
 	{
@@ -682,26 +777,96 @@ class WeekData
 			if(h3 == true || h3 == false) week.hideFreeplay = h3;
 		}
 
-		// week_title_Path aliases
-		if(week.week_title_Path == null || Std.string(week.week_title_Path).trim().length < 1)
+		// title_assets_Path aliases
+		if(week.title_assets_Path == null || Std.string(week.title_assets_Path).trim().length < 1)
 		{
 			var alt:Dynamic = null;
-			if(Reflect.hasField(week, 'weekTitlePath')) alt = Reflect.field(week, 'weekTitlePath');
+			if(Reflect.hasField(week, 'week_title_Path')) alt = Reflect.field(week, 'week_title_Path');
+			else if(Reflect.hasField(week, 'weekTitlePath')) alt = Reflect.field(week, 'weekTitlePath');
 			else if(Reflect.hasField(week, 'week_title')) alt = Reflect.field(week, 'week_title');
 			if(alt != null)
 			{
 				var p = Std.string(alt).trim().replace('\\', '/');
 				if(p.startsWith('images/')) p = p.substr(7);
 				if(p.endsWith('.png')) p = p.substr(0, p.length - 4);
-				if(p.length > 0) week.week_title_Path = p;
+				if(p.length > 0) week.title_assets_Path = p;
 			}
 		}
 		else
 		{
-			var p = Std.string(week.week_title_Path).trim().replace('\\', '/');
+			var p = Std.string(week.title_assets_Path).trim().replace('\\', '/');
 			if(p.startsWith('images/')) p = p.substr(7);
 			if(p.endsWith('.png')) p = p.substr(0, p.length - 4);
-			week.week_title_Path = p;
+			week.title_assets_Path = p;
+		}
+
+		// name → weekName + storyName (display title)
+		if(Reflect.hasField(week, 'name'))
+		{
+			var nm:Dynamic = Reflect.field(week, 'name');
+			if(nm != null)
+			{
+				var ns:String = Std.string(nm).trim();
+				if(ns.length > 0)
+				{
+					if(week.weekName == null || week.weekName.length < 1) week.weekName = ns;
+					if(week.storyName == null || week.storyName.length < 1) week.storyName = ns;
+				}
+			}
+		}
+
+		// titleAsset (base-game FNF) → title_assets_Path
+		if(Reflect.hasField(week, 'titleAsset'))
+		{
+			var ta:Dynamic = Reflect.field(week, 'titleAsset');
+			if(ta != null)
+			{
+				var tp = Std.string(ta).trim().replace('\\', '/');
+				if(tp.startsWith('images/')) tp = tp.substr(7);
+				if(tp.endsWith('.png')) tp = tp.substr(0, tp.length - 4);
+				if(tp.length > 0)
+				{
+					Reflect.setField(week, 'titleAsset', tp);
+					if(week.title_assets_Path == null || Std.string(week.title_assets_Path).trim().length < 1)
+						week.title_assets_Path = tp;
+				}
+			}
+		}
+
+		// background / Background → weekBackground (graphic id under storymenu/menubackgrounds)
+		if((week.weekBackground == null || week.weekBackground.length < 1))
+		{
+			if(Reflect.hasField(week, 'background'))
+			{
+				var b:Dynamic = Reflect.field(week, 'background');
+				if(b != null) week.weekBackground = Std.string(b).trim();
+			}
+		}
+
+		// backgroundColor + useBackgroundColor (base-game style)
+		if(Reflect.hasField(week, 'backgroundColor'))
+		{
+			var bc:Dynamic = Reflect.field(week, 'backgroundColor');
+			if(bc != null) Reflect.setField(week, 'backgroundColor', Std.string(bc).trim());
+		}
+		if(Reflect.hasField(week, 'useBackgroundColor'))
+		{
+			var ub:Dynamic = Reflect.field(week, 'useBackgroundColor');
+			if(ub == true || ub == false) Reflect.setField(week, 'useBackgroundColor', ub);
+		}
+
+		// weekSection preferred; also copy into section for legacy readers
+		if(Reflect.hasField(week, 'weekSection'))
+		{
+			var ws:Dynamic = Reflect.field(week, 'weekSection');
+			if(ws != null)
+			{
+				if(week.section == null) Reflect.setField(week, 'section', ws);
+			}
+		}
+		else if(week.section != null)
+		{
+			Reflect.setField(week, 'weekSection', week.section);
 		}
 
 		// Defaults for fields that might be missing entirely in new format
@@ -711,6 +876,52 @@ class WeekData
 		if(week.storyName == null) week.storyName = week.weekName != null ? week.weekName : '';
 		if(week.weekName == null) week.weekName = '';
 		if(week.songs == null) week.songs = [];
+		if(week.title_assets_Path == null || Std.string(week.title_assets_Path).trim().length < 1)
+		{
+			if(Reflect.hasField(week, 'titleAsset') && Reflect.field(week, 'titleAsset') != null)
+				week.title_assets_Path = Std.string(Reflect.field(week, 'titleAsset'));
+		}
+	}
+
+	/** Parse backgroundColor string (#RRGGBB / 0xAARRGGBB) → FlxColor int */
+	public static function parseBackgroundColor(value:Dynamic, ?fallback:Int = 0xFFF9CF51):Int
+	{
+		if(value == null) return fallback;
+		var s:String = Std.string(value).trim();
+		if(s.length < 1) return fallback;
+		if(StringTools.startsWith(s, '#'))
+		{
+			var hex:String = s.substr(1);
+			if(hex.length == 6) hex = 'FF' + hex;
+			var n:Null<Int> = Std.parseInt('0x' + hex);
+			return n != null ? n : fallback;
+		}
+		if(StringTools.startsWith(s.toLowerCase(), '0x'))
+		{
+			var n2:Null<Int> = Std.parseInt(s);
+			return n2 != null ? n2 : fallback;
+		}
+		var n3:Null<Int> = Std.parseInt(s);
+		return n3 != null ? n3 : fallback;
+	}
+
+	/** Whether Story Mode should use a solid color instead of the week background graphic */
+	public static function shouldUseBackgroundColor(week:Dynamic):Bool
+	{
+		if(week == null) return false;
+		var flag:Dynamic = Reflect.field(week, 'useBackgroundColor');
+		if(flag == true) return true;
+		if(flag == false) return false;
+		// If only a color is set and background is empty/"none", treat as color mode
+		var bg:Dynamic = Reflect.field(week, 'weekBackground');
+		var col:Dynamic = Reflect.field(week, 'backgroundColor');
+		if(col != null && Std.string(col).trim().length > 0)
+		{
+			var bgs:String = bg != null ? Std.string(bg).trim().toLowerCase() : '';
+			if(bgs.length < 1 || bgs == 'none' || bgs == 'null' || bgs == 'color')
+				return true;
+		}
+		return false;
 	}
 
 	public static function getWeekFileName():String

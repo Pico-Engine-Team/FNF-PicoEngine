@@ -1,5 +1,8 @@
 package funkin.data;
 
+import funkin.states.stages.StageData;
+import funkin.states.LoadingScreenState;
+
 import haxe.Json;
 using StringTools;
 
@@ -460,6 +463,16 @@ class PreloadData
 
 	public static function prepareSong(?songFolder:String = null):PreloadList
 	{
+		// Graphics Settings > Preload Assets (Preferences.preloadAssets)
+		try
+		{
+			if(Reflect.field(Preferences.data, 'preloadAssets') == false)
+			{
+				lastList = empty();
+				return lastList;
+			}
+		}
+		catch(e:Dynamic) {}
 		var list:PreloadList = loadForSong(songFolder);
 		applyToLoadingScreenState(list);
 		return list;
