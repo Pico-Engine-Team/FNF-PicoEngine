@@ -1,4 +1,4 @@
-package funkin.stages.objects.levels.weekend1.characters;
+package funkin.states.stages.components.objects.levels.weekend1.characters;
 
 import funkin.data.objects.game.note.data.Note;
 import funkin.data.objects.CharactersData as Character;
