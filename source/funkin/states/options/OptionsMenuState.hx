@@ -18,6 +18,7 @@ class OptionsMenuState extends MusicBeatState
 		#if PICO_ALLOWED , 'Pico Engine Options' #end
 		#if VSLICE_ALLOWED , 'V-Slice Options' #end
 		#if TRANSLATIONS_ALLOWED , 'Language Options' #end
+		#if MODS_ALLOWED , 'Mods Menu' #end
 	];
 
 	function openSelectedSubstate(label:String)
@@ -36,6 +37,7 @@ class OptionsMenuState extends MusicBeatState
 			case 'V-Slice Options': openSubState(new funkin.states.options.data.VSliceOptionsSubState());
 			case 'Language Options': openSubState(new funkin.translations.options.LanguageSubState());
 			case 'Chart Editor Options': openSubState(new funkin.states.options.data.ChartEditorOptionsSubState());
+			case 'Mods Menu': MusicBeatState.switchState(new funkin.modding.ModsMenuState(null, true));
 		}
 	}
  
