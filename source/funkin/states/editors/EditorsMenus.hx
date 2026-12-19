@@ -124,7 +124,7 @@ class EditorsMenus extends MusicBeatState
 				case 'Note Splash Editor': MusicBeatState.switchState(new funkin.states.editors.data.NoteSplashEditorState());
 				case 'Converters Menu': MusicBeatState.switchState(new funkin.states.ConvertersMenuState());
 			}
-			FlxG.sound.music.volume = 0;
+			if(FlxG.sound.music != null) FlxG.sound.music.volume = 0;
 			FreeplayMenuState.destroyFreeplayVocals();
 		}
 		for (num => item in grpTexts.members)

@@ -31,6 +31,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 	var silhouettes:FlxSpriteGroup;
 	var dadPosition = FlxPoint.weak();
 	var bfPosition = FlxPoint.weak();
+	var gfPosition = FlxPoint.weak(); // additional: centro, lado GF
 
 	var helpBg:FlxSprite;
 	var helpTexts:FlxSpriteGroup;
@@ -234,16 +235,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		character = new Character(0, 0, _char, isPlayer);
 		if(!reload)
 		{
-			// Prefer JSON flip_x as Player/Opponent side (replaces characterType)
-			// flip_x true → Player | flip_x false → Opponent
-			// Keep Additional when name predicts GF/speaker
-			if(predictCharacterType(_char) == CHARACTER_TYPE_ADDITIONAL)
-				requestedType = CHARACTER_TYPE_ADDITIONAL;
-			else if(character.originalFlipX)
-				requestedType = CHARACTER_TYPE_PLAYER;
-			else
-				requestedType = CHARACTER_TYPE_OPPONENT;
-
+			// Type do JSON manda (player/opponent/additional); sem Type, _editor_isPlayer antigo; flipX e so facing
 			if(character.editorCharacterType != null)
 				requestedType = normalizeCharacterType(character.editorCharacterType);
 			else if(character.editorIsPlayer != null)
@@ -262,7 +254,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 	function makeUIMenu()
 	{
-		UI_box = new PsychUIBox(FlxG.width - 275, 25, 250, 165, ['Ghost', 'Settings']);
+		UI_box = new PsychUIBox(FlxG.width - 275, 25, 250, 190, ['Ghost', 'Settings']);
 		UI_box.scrollFactor.set();
 		UI_box.cameras = [camHUD];
 
@@ -491,10 +483,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		renderTypeDropDown = new PsychUIDropDownMenu(characterTypeDropDown.x, characterTypeDropDown.y + 70, Character.getSupportedRenderTypes(), function(id:Int, type:String)
 		{
-			character.setRenderType(type, true);
-			if(renderTypeDropDown != null)
-				renderTypeDropDown.selectedLabel = character.renderType != null ? character.renderType : 'sparrow';
-			unsavedProgress = true;
+			applyRenderType(type);
 		});
 		var currentRender:String = Character.normalizeRenderType(character.renderType);
 		if(currentRender.length < 1)
@@ -511,10 +500,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		{
 			var multi:String = Character.collectAnimationAssetPaths(character.imageFile, character.animationsArray);
 			var detected:String = Character.detectRenderType(character.imageFile, multi);
-			character.setRenderType(detected, true);
-			if(renderTypeDropDown != null)
-				renderTypeDropDown.selectedLabel = character.renderType;
-			unsavedProgress = true;
+			applyRenderType(detected);
 		}, 90);
 		tab_group.add(detectRenderBtn);
 		tab_group.add(reloadCharacter);
@@ -541,7 +527,18 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		animationLoopCheckBox = new PsychUICheckBox(animationNameInputText.x + 170, animationNameInputText.y - 1, "Is Loop?", 100);
 
 		animationDropDown = new PsychUIDropDownMenu(15, animationInputText.y - 55, [''], function(selectedAnimation:Int, pressed:String) {
+			// Dropdown also lists default animation names not yet in the JSON;
+			// those have no animationsArray entry yet.
+			if(character == null || character.animationsArray == null || selectedAnimation < 0 || selectedAnimation >= character.animationsArray.length)
+			{
+				animationInputText.text = pressed;
+				animationNameInputText.text = '';
+				animationAssetPathInputText.text = '';
+				animationIndicesInputText.text = '';
+				return;
+			}
 			var anim:Dynamic = character.animationsArray[selectedAnimation];
+			if(anim == null) return;
 			animationInputText.text = anim.anim;
 			animationNameInputText.text = anim.name;
 			animationAssetPathInputText.text = Character.getAnimationAssetPathInput(anim.assetPath);
@@ -774,18 +771,8 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		if(character.isPlayer) flipXCheckBox.checked = !flipXCheckBox.checked;
 		flipXCheckBox.onClick = function() {
 			character.originalFlipX = !character.originalFlipX;
-			// flip_x true → Player side, false → Opponent side
-			if(getCharacterType() != CHARACTER_TYPE_ADDITIONAL)
-			{
-				var sideType:String = character.originalFlipX ? CHARACTER_TYPE_PLAYER : CHARACTER_TYPE_OPPONENT;
-				character.editorCharacterType = sideType;
-				character.editorIsPlayer = (sideType == CHARACTER_TYPE_PLAYER);
-				character.isPlayer = character.editorIsPlayer;
-				if(characterTypeDropDown != null)
-					characterTypeDropDown.selectedLabel = sideType;
-				updateCharacterPositions();
-			}
-			character.flipX = (character.originalFlipX != character.isPlayer);
+			// flipX e so facing; quem decide o lado e o Type
+			character.flipX = (getCharacterType() == CHARACTER_TYPE_ADDITIONAL) ? character.originalFlipX : (character.originalFlipX != character.isPlayer);
 		};
 
 		positionXStepper = new PsychUINumericStepper(flipXCheckBox.x + 110, flipXCheckBox.y, 1, character.positionArray[0], -9000, 9000, 2);
@@ -1083,6 +1070,35 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		}
 	}
 
+	// Trocar o renderType recarrega frames/preview na hora, mantendo
+	// animacoes/offsets e a animacao atual. Se o arquivo do tipo escolhido
+	// nao existir, o preview cai pra sparrow mas o tipo escolhido fica
+	// (label e save nao voltam pro antigo) e o console avisa.
+	function applyRenderType(type:String)
+	{
+		if(character == null) return;
+
+		var curAnimName:String = (anims != null && curAnim >= 0 && curAnim < anims.length && anims[curAnim] != null)
+			? anims[curAnim].anim : character.getAnimationName();
+
+		character.setRenderType(type, true);
+
+		if(renderTypeDropDown != null)
+			renderTypeDropDown.selectedLabel = character.renderType != null ? character.renderType : 'sparrow';
+
+		if(character.renderTypeFallback)
+			trace('CharacterEditor: renderType "' + character.renderType + '" sem arquivo correspondente para "' + character.imageFile + '", preview em sparrow (tipo mantido pro save)');
+		else
+			trace('CharacterEditor: renderType atualizado para "' + character.renderType + '"');
+
+		character.scale.set(character.jsonScale, character.jsonScale);
+		character.updateHitbox();
+		reloadAnimList(curAnimName);
+		updateCharacterPositions();
+		updatePointerPos(false);
+		unsavedProgress = true;
+	}
+
 	function reloadCharacterImage()
 	{
 		character.color = FlxColor.WHITE;
@@ -1349,7 +1365,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 				if(!unsavedProgress)
 				{
 					MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
-					FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+					FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 				}
 				else openSubState(new funkin.states.editors.components.Prompt.ExitConfirmationPrompt());
 			}
@@ -1382,6 +1398,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		bfPosition.set(770, 100);
 		dadPosition.set(100, 100);
+		gfPosition.set(435, 100);
 
 		Paths.currentLevel = lastLoaded;
 	}
@@ -1505,7 +1522,8 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 	inline function updateCharacterPositions()
 	{
-		if((character != null && !character.isPlayer) || (character == null && predictCharacterIsNotPlayer(_char))) character.setPosition(dadPosition.x, dadPosition.y);
+		if(character != null && getCharacterType() == CHARACTER_TYPE_ADDITIONAL) character.setPosition(gfPosition.x, gfPosition.y);
+		else if((character != null && !character.isPlayer) || (character == null && predictCharacterIsNotPlayer(_char))) character.setPosition(dadPosition.x, dadPosition.y);
 		else character.setPosition(bfPosition.x, bfPosition.y);
 
 		character.x += character.positionArray[0];
@@ -1527,7 +1545,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		{
 			case 'player', 'playable', 'bf', 'boyfriend':
 				return CHARACTER_TYPE_PLAYER;
-			case 'additional', 'addtinal', 'extra', 'gf', 'girlfriend':
+			case 'additional', 'additiobal', 'addtional', 'extra', 'gf', 'girlfriend':
 				return CHARACTER_TYPE_ADDITIONAL;
 			case 'opponent', 'dad':
 				return CHARACTER_TYPE_OPPONENT;
@@ -1552,19 +1570,13 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		if(character == null) return;
 
 		var normalizedType:String = normalizeCharacterType(type);
-		character.editorCharacterType = normalizedType;
-		character.editorIsPlayer = (normalizedType == CHARACTER_TYPE_PLAYER);
+		character.editorCharacterType = normalizedType.toLowerCase();
+		character.characterType = normalizedType.toLowerCase();
+		character.isAdditional = (normalizedType == CHARACTER_TYPE_ADDITIONAL);
+		character.editorIsPlayer = character.isAdditional ? null : (normalizedType == CHARACTER_TYPE_PLAYER);
 		character.isPlayer = (normalizedType == CHARACTER_TYPE_PLAYER);
-		// flip_x (originalFlipX) replaces characterType in saved JSON:
-		//   true  → Player side
-		//   false → Opponent side
-		// Sprite facing still uses Psych rule: flipX = (originalFlipX != isPlayer)
-		if(normalizedType == CHARACTER_TYPE_PLAYER)
-			character.originalFlipX = true;
-		else if(normalizedType == CHARACTER_TYPE_OPPONENT)
-			character.originalFlipX = false;
-		// Additional keeps whatever originalFlipX the art needs
-		character.flipX = (character.originalFlipX != character.isPlayer);
+		// Type decide o lado; flipX e so facing da arte (additional/GF: flip direto)
+		character.flipX = character.isAdditional ? character.originalFlipX : (character.originalFlipX != character.isPlayer);
 
 		if(characterTypeDropDown != null)
 			characterTypeDropDown.selectedLabel = normalizedType;
@@ -1769,6 +1781,10 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			if(animAsset != null && animAsset.trim().length > 0)
 				Reflect.setField(animation, "assetPath", animAsset.trim());
 
+			var animRT:String = Character.normalizeRenderType(anim.renderAnimType);
+			if(animRT.length > 0)
+				Reflect.setField(animation, "renderAnimType", animRT);
+
 			if(anim.indices != null && anim.indices.length > 0)
 				Reflect.setField(animation, "indices", anim.indices);
 
@@ -1780,10 +1796,9 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 	function saveCharacter() {
 		if(_file != null) return;
 
-		// Exact character JSON format (new_format):
-		// renderType, assetPath, noteStyle?, gameOverChar?, flip_x, sing_duration, scale,
-		// healthBar, healthIcon, offsets, cameraOffsets, animations[]
-		// flip_x true  → Player side | flip_x false → Opponent side (replaces characterType in JSON)
+		// Formato novo: renderType, assetPath, noteStyle?, game-over?, Type, flipX, singTime, scale,
+		// healthIcon, healthBar, offsets, cameraOffsets, animations[]
+		// Type: player | opponent | additional (additional = lado GF)
 		var assetOut:String = character.imageFile != null ? character.imageFile : '';
 		while(assetOut.indexOf('//') >= 0) assetOut = assetOut.replace('//', '/');
 		if(assetOut.length > 0 && !StringTools.startsWith(assetOut, 'characters/') && assetOut.indexOf('/') < 0)
@@ -1796,10 +1811,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		if(iconOut == null || iconOut.trim().length < 1)
 			iconOut = _char != null ? _char : 'face';
 
-		// flip_x drives Player vs Opponent placement (no characterType field in JSON)
 		var flipSave:Bool = character.originalFlipX;
-		// Keep editor side in sync: Player → prefer true, Opponent → prefer false when user toggles type
-		// originalFlipX remains the sprite-facing flag saved as flip_x
 
 		var json:Dynamic = {};
 		Reflect.setField(json, "renderType", rtSave);
@@ -1807,12 +1819,13 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		if(character.noteStyle != null && character.noteStyle.trim().length > 0)
 			Reflect.setField(json, "noteStyle", character.noteStyle.trim());
 		if(character.gameOverChar != null && character.gameOverChar.trim().length > 0)
-			Reflect.setField(json, "gameOverChar", character.gameOverChar.trim());
-		Reflect.setField(json, "flip_x", flipSave);
-		Reflect.setField(json, "sing_duration", character.singDuration);
+			Reflect.setField(json, "game-over", character.gameOverChar.trim());
+		Reflect.setField(json, "Type", getCharacterType().toLowerCase());
+		Reflect.setField(json, "flipX", flipSave);
+		Reflect.setField(json, "singTime", character.singDuration);
 		Reflect.setField(json, "scale", character.jsonScale);
-		Reflect.setField(json, "healthBar", character.healthColorArray);
 		Reflect.setField(json, "healthIcon", iconOut);
+		Reflect.setField(json, "healthBar", character.healthColorArray);
 		Reflect.setField(json, "offsets", character.positionArray);
 		Reflect.setField(json, "cameraOffsets", character.cameraPosition);
 		Reflect.setField(json, "animations", getCharacterFileAnimationsNew());
@@ -1856,6 +1869,10 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			var animAsset:String = Character.getAnimationAssetPathInput(anim.assetPath);
 			if(animAsset != null && animAsset.trim().length > 0)
 				Reflect.setField(entry, "assetPath", animAsset.trim());
+
+			var animRT:String = Character.normalizeRenderType(anim.renderAnimType);
+			if(animRT.length > 0)
+				Reflect.setField(entry, "renderAnimType", animRT);
 
 			if(anim.playerOffsets != null && anim.playerOffsets.length > 1)
 			{

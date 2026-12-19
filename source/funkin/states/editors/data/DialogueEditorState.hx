@@ -385,7 +385,7 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 		characterInputText.text = curDialogue.portrait;
 		lineInputText.text = curDialogue.text;
 		angryCheckbox.checked = (curDialogue.boxState == 'angry');
-		speedStepper.value = curDialogue.speed;
+		speedStepper.value = curDialogue.speed != null ? curDialogue.speed : 0.05;
 
 		if (curDialogue.sound == null) curDialogue.sound = '';
 		soundInputText.text = curDialogue.sound;

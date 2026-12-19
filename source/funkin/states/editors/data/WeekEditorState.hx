@@ -486,7 +486,7 @@ class WeekEditorState extends MusicBeatState implements PsychUIEventHandler.Psyc
 				if(!unsavedProgress)
 				{
 					MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
-					FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+					FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 				}
 				else openSubState(new funkin.states.editors.components.Prompt.ExitConfirmationPrompt(function() unsavedProgress = false));
 			}
@@ -769,9 +769,10 @@ class WeekEditorFreeplayState extends MusicBeatState implements PsychUIEventHand
 				var splitted:Array<String> = Clipboard.text.trim().split(',');
 				for (i in 0...splitted.length)
 				{
-					var toPush:Int = Std.parseInt(splitted[i]);
-					if(!Math.isNaN(toPush))
+					var parsed:Null<Int> = Std.parseInt(splitted[i].trim());
+					if(parsed != null)
 					{
+						var toPush:Int = parsed;
 						if(toPush > 255) toPush = 255;
 						else if(toPush < 0) toPush *= -1;
 						leColor.push(toPush);
@@ -874,7 +875,7 @@ class WeekEditorFreeplayState extends MusicBeatState implements PsychUIEventHand
 				if(!WeekEditorState.unsavedProgress)
 				{
 					MusicBeatState.switchState(new funkin.states.editors.EditorsMenus());
-					FlxG.sound.playMusic(Paths.music('menu/freakyMenu'));
+					FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'));
 				}
 				else openSubState(new funkin.states.editors.components.Prompt.ExitConfirmationPrompt());
 			}

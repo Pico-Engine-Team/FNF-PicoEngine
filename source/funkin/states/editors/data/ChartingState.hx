@@ -466,11 +466,14 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		addEditTab();
 		addViewTab();
 
+		// debug_1 / menu entry: clean song id (tutorial-hard -> tutorial)
+		// and load metadata.json before audio, even when SONG came from PlayState.
+		normalizeSongIdentityAndMeta();
 		loadMusic();
 		reloadNotesDropdowns();
 		if(!_shouldReset)
 		{
-			vocals.time = opponentVocals.time = FlxG.sound.music.time = Conductor.songPosition - Conductor.offset;
+			vocals.time = opponentVocals.time = FlxG.sound.music.time = FlxMath.bound(Conductor.songPosition - Conductor.offset, 0, Math.max(0, FlxG.sound.music.length - 1));
 			if(FlxG.sound.music.time >= vocals.length)
 				vocals.pause();
 			if(FlxG.sound.music.time >= opponentVocals.length)
@@ -645,6 +648,23 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		curSec = 0;
 		loadSection();
 		forceDataUpdate = true;
+	}
+
+	function normalizeSongIdentityAndMeta():Void
+	{
+		if(PlayState.SONG == null) return;
+		var folder:String = Song.cleanSongId(Song.resolveSongFolder(PlayState.SONG, Song.loadedSongName));
+		if(folder.length < 1) return;
+		PlayState.SONG.songFileName = folder;
+		if(PlayState.SONG.song == null || Song.cleanSongId(PlayState.SONG.song) == folder)
+			PlayState.SONG.song = folder;
+		Song.loadedSongName = folder;
+		// Always (re)load metadata.json for this folder/variation.
+		try Song.applySongMeta(PlayState.SONG, folder) catch(e:Dynamic) {}
+		// applySongMeta may restore display fields; keep clean id.
+		PlayState.SONG.songFileName = folder;
+		if(PlayState.SONG.song == null || Song.cleanSongId(PlayState.SONG.song) == folder)
+			PlayState.SONG.song = folder;
 	}
 
 	function onChartLoaded()
@@ -1162,7 +1182,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					{
 						if(note == null) continue;
 			
-						while(cachedSectionTimes[noteSec + 1] <= note.strumTime)
+						while(noteSec + 1 < cachedSectionTimes.length && cachedSectionTimes[noteSec + 1] <= note.strumTime)
 						{
 							noteSec++;
 							nextSectionTime = cachedSectionTimes[noteSec + 1];
@@ -1839,7 +1859,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			else if(PlayState.SONG != null)
 				songFolder = Paths.formatToSongPath(PlayState.SONG.song);
 		}
-		if(songFolder == null) songFolder = '';
+		songFolder = Song.cleanSongId(songFolder);
 		// Normal songs use library "songs" → assets/songs/<folder>/audio/
 		Paths.songAudioRoot = null;
 		try
@@ -1886,11 +1906,25 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		try
 		{
-			// Paths.inst → assets/songs/<songFolder>/audio/Inst.ogg
-			FlxG.sound.playMusic(Paths.inst(songFolder), 0);
+			// Paths.inst -> assets/songs/<songFolder>/audio/Inst.ogg
+			// beepOnNull=false: missing Inst must not play the short beep,
+			// whose onComplete fired "song completed" immediately.
+			var instSound = Paths.inst(songFolder, true, false);
+			if(instSound == null || instSound.length <= 0)
+			{
+				FlxG.log.error('Inst nao encontrado: assets/songs/' + songFolder + '/audio/Inst.ogg');
+				songFinished = false;
+				return;
+			}
+			FlxG.sound.playMusic(instSound, 0);
 			FlxG.sound.music.pause();
-			FlxG.sound.music.time = time;
-			FlxG.sound.music.onComplete = (function() songFinished = true);
+			FlxG.sound.music.time = FlxMath.bound(time, 0, Math.max(0, FlxG.sound.music.length - 1));
+			songFinished = false;
+			FlxG.sound.music.onComplete = (function() {
+				// Only a real end, not a short/missing sound completing.
+				if(FlxG.sound.music != null && FlxG.sound.music.length > 1000)
+					songFinished = true;
+			});
 		}
 		catch(e:Exception)
 		{
@@ -1998,19 +2032,28 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	function reloadNotes()
 	{
 		selectedNotes = [];
-		for (note in notes) if(note != null) note.destroy();
-		for (event in events) if(event != null) event.destroy();
-		for (event in globalEvents) if(event != null) event.destroy();
+		if(notes != null) for (note in notes) if(note != null) note.destroy();
+		if(events != null) for (event in events) if(event != null) event.destroy();
+		if(globalEvents != null) for (event in globalEvents) if(event != null) event.destroy();
 		notes = [];
 		events = [];
 		globalEvents = [];
 		undoActions = [];
 
-		for (secNum => section in PlayState.SONG.notes)
-			for (note in section.sectionNotes)
-				if(note != null)
-					notes.push(createNote(note, secNum));
+		// Caches must exist before createNote reads cachedSectionCrochets[secNum];
+		// a missing/short cache unboxes null into Float and crashes (Null Object Reference).
+		if(cachedSectionCrochets == null || cachedSectionTimes == null
+			|| (PlayState.SONG != null && PlayState.SONG.notes != null && cachedSectionCrochets.length < PlayState.SONG.notes.length))
+			_cacheSections();
 
+		if(PlayState.SONG != null && PlayState.SONG.notes != null)
+			for (secNum => section in PlayState.SONG.notes)
+				if(section != null && section.sectionNotes != null)
+					for (note in section.sectionNotes)
+						if(note != null)
+							notes.push(createNote(note, secNum));
+
+		if(PlayState.SONG != null && PlayState.SONG.events != null)
 		for (eventNum => event in PlayState.SONG.events)
 			if(event != null && (cachedSectionTimes.length < 1 || event[0] < cachedSectionTimes[cachedSectionTimes.length-1])) //dont spawn events over the time limit
 				events.push(createEvent(event, false));
@@ -2031,28 +2074,44 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	function createNote(note:Dynamic, ?secNum:Null<Int> = null, ?fromStorage:Bool = true)
 	{
 		if(secNum == null) secNum = curSec;
-		var section = PlayState.SONG.notes[secNum];
+		if(PlayState.SONG != null && PlayState.SONG.notes != null && PlayState.SONG.notes.length > 0)
+			secNum = Std.int(FlxMath.bound(secNum, 0, PlayState.SONG.notes.length - 1));
+		else
+			secNum = 0;
+		var section = (PlayState.SONG != null && PlayState.SONG.notes != null) ? PlayState.SONG.notes[secNum] : null;
 
-		var daStrumTime:Float = note[0];
+		// Short notes like [time, data] (no sustain/type) must not unbox null into Float/Int.
+		var noteArr:Array<Dynamic> = Std.isOfType(note, Array) ? cast note : [];
+		var daStrumTime:Float = noteArr.length > 0 && noteArr[0] != null ? Std.parseFloat(Std.string(noteArr[0])) : 0;
+		if(Math.isNaN(daStrumTime)) daStrumTime = 0;
 		// Chart JSON = storage lanes (0-3 player, 4-7 opponent).
 		// While editing, songData[1] is always DISPLAY space (may be inverted).
-		var rawData:Int = Std.int(note[1]);
+		var rawData:Int = noteArr.length > 1 && noteArr[1] != null ? Std.int(Std.parseFloat(Std.string(noteArr[1]))) : 0;
 		var displayData:Int = fromStorage ? toDisplayNoteData(rawData) : rawData;
 		var storageData:Int = fromStorage ? rawData : toStorageNoteData(rawData);
 		var daNoteData:Int = Std.int(displayData % GRID_COLUMNS_PER_PLAYER);
 		var gottaHitNote:Bool = (storageData < GRID_COLUMNS_PER_PLAYER);
 
 		var noteCopy:Array<Dynamic> = [];
-		if(Std.isOfType(note, Array))
-			for (v in cast(note, Array<Dynamic>)) noteCopy.push(v);
-		if(noteCopy.length < 2) noteCopy = [daStrumTime, displayData, 0];
-		else noteCopy[1] = displayData;
+		for (v in noteArr) noteCopy.push(v);
+		while(noteCopy.length < 3) noteCopy.push(0);
+		noteCopy[0] = daStrumTime;
+		noteCopy[1] = displayData;
+		if(noteCopy[2] == null) noteCopy[2] = 0;
+
+		var sustainLen:Float = Std.parseFloat(Std.string(noteCopy[2]));
+		if(Math.isNaN(sustainLen) || sustainLen < 0) sustainLen = 0;
+		noteCopy[2] = sustainLen;
+
+		var stepCrochet:Float = (cachedSectionCrochets != null && secNum < cachedSectionCrochets.length && cachedSectionCrochets[secNum] > 0)
+			? cachedSectionCrochets[secNum] / 4 : Conductor.stepCrochet;
+		if(Math.isNaN(stepCrochet) || stepCrochet <= 0) stepCrochet = 150;
 
 		var swagNote:MetaNote = new MetaNote(daStrumTime, daNoteData, noteCopy);
 		swagNote.mustPress = gottaHitNote;
-		swagNote.setSustainLength(note[2], cachedSectionCrochets[secNum] / 4, curZoom);
+		swagNote.setSustainLength(sustainLen, stepCrochet, curZoom);
 		swagNote.gfNote = false; // GF camera != GF notes
-		swagNote.noteType = note[3];
+		swagNote.noteType = noteCopy.length > 3 && noteCopy[3] != null ? Std.string(noteCopy[3]) : null;
 		swagNote.scrollFactor.x = 0;
 		var txt:FlxText = swagNote.findNoteTypeText(swagNote.noteType != null ? noteTypes.indexOf(swagNote.noteType) : 0);
 		if(txt != null) txt.visible = showNoteTypeLabels;
@@ -2131,7 +2190,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			cachedSectionBPMs.push(bpm);
 
 			var lastTime:Float = time;
-			var rowRound:Int = Math.round(4 * section.sectionBeats);
+			var rowRound:Int = Std.int(Math.max(1, Math.round(4 * section.sectionBeats)));
 			row += rowRound;
 			time += beat * (rowRound / 4);
 
@@ -2168,7 +2227,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			var lastSection = PlayState.SONG.notes[PlayState.SONG.notes.length-1];
 			var beat:Float = Conductor.calculateCrochet(bpm);
 			var sectionBeats:Float = lastSection != null ? lastSection.sectionBeats : 4;
-			var rowRound:Int = Math.round(4 * sectionBeats);
+			var rowRound:Int = Std.int(Math.max(1, Math.round(4 * sectionBeats)));
 			var timeAdd:Float = beat * (rowRound / 4);
 			var mustHitSec:Bool = lastSection != null ? lastSection.mustHitSection : true;
 			var changeBpmSec:Bool = lastSection != null ? lastSection.changeBPM : false;
@@ -2811,7 +2870,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	{
 		if(PlayState.SONG == null) return;
 
-		var folder:String = Paths.formatToSongPath(PlayState.SONG.song != null ? PlayState.SONG.song : Song.loadedSongName);
+		var folder:String = Song.cleanSongId(Song.resolveSongFolder(PlayState.SONG, Song.loadedSongName));
 		var variation:String = null;
 		try
 		{
@@ -2863,17 +2922,17 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if(meta.vocalPlayerSuffix != null) vocPlayer = meta.vocalPlayerSuffix;
 			if(meta.vocalOpponentSuffix != null) vocOpp = meta.vocalOpponentSuffix;
 
-			// Song tab fields from meta when present
-			if(meta.player != null && meta.player.length > 0 && playerDropDown != null)
-				playerDropDown.selectedLabel = meta.player;
-			if(meta.girlfriend != null && meta.girlfriend.length > 0 && girlfriendDropDown != null)
-				girlfriendDropDown.selectedLabel = meta.girlfriend;
-			if(meta.opponent != null && meta.opponent.length > 0 && opponentDropDown != null)
-				opponentDropDown.selectedLabel = meta.opponent;
-			if(meta.stage != null && meta.stage.length > 0 && stageDropDown != null)
-				stageDropDown.selectedLabel = meta.stage;
-			if(meta.noteStyle != null && noteStyleInputText != null)
-				noteStyleInputText.text = meta.noteStyle;
+			// Song tab fields: chart root wins, legacy meta only fills gaps
+			if(playerDropDown != null)
+				playerDropDown.selectedLabel = PlayState.SONG.player != null && PlayState.SONG.player.length > 0 ? PlayState.SONG.player : meta.player;
+			if(girlfriendDropDown != null)
+				girlfriendDropDown.selectedLabel = PlayState.SONG.girlfriend != null && PlayState.SONG.girlfriend.length > 0 ? PlayState.SONG.girlfriend : meta.girlfriend;
+			if(opponentDropDown != null)
+				opponentDropDown.selectedLabel = PlayState.SONG.opponent != null && PlayState.SONG.opponent.length > 0 ? PlayState.SONG.opponent : meta.opponent;
+			if(stageDropDown != null)
+				stageDropDown.selectedLabel = PlayState.SONG.stage != null && PlayState.SONG.stage.length > 0 ? PlayState.SONG.stage : meta.stage;
+			if(noteStyleInputText != null)
+				noteStyleInputText.text = PlayState.SONG.noteStyle != null && PlayState.SONG.noteStyle.length > 0 ? PlayState.SONG.noteStyle : meta.noteStyle;
 			if(meta.pauseSong != null && pauseSongInputText != null)
 				pauseSongInputText.text = meta.pauseSong;
 			if(meta.useModcharts != null && useModchartsCheckBox != null)
@@ -2926,13 +2985,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		if(PlayState.SONG != null)
 		{
-			meta.songName = PlayState.SONG.song;
+			// songName + player/girlfriend/opponent live on chart root now.
 			meta.stage = PlayState.SONG.stage;
 			meta.noteStyle = PlayState.SONG.noteStyle;
-			// In-memory editor uses player1/player2/gfVersion; meta JSON uses player/opponent/girlfriend
-			meta.player = PlayState.SONG.player;
-			meta.girlfriend = PlayState.SONG.girlfriend;
-			meta.opponent = PlayState.SONG.opponent;
 			meta.pauseSong = PlayState.SONG.pauseSong;
 			meta.useModcharts = PlayState.SONG.useModcharts;
 
@@ -2964,7 +3019,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 
 		var meta = buildMetaFromEditorFields();
-		var folder:String = Paths.formatToSongPath(PlayState.SONG.song != null ? PlayState.SONG.song : Song.loadedSongName);
+		var folder:String = Song.cleanSongId(Song.resolveSongFolder(PlayState.SONG, Song.loadedSongName));
 		var content:String = meta.toJsonString();
 		var fileName:String = 'metadata.json';
 
@@ -3895,7 +3950,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				try
 				{
 					var filePath:String = fileDialog.path.replace('\\', '/');
-					var loadedChart:SwagSong = Song.parseJSON(fileDialog.data, filePath.substr(filePath.lastIndexOf('/')));
+					var loadedChart:SwagSong = Song.parseJSON(fileDialog.data, Song.cleanSongId(filePath));
 					if(loadedChart == null || !Reflect.hasField(loadedChart, 'song')) //Check if chart is ACTUALLY a chart and valid
 					{
 						showOutput('Error: File loaded is not a Psych Engine/FNF 0.2.x.x chart.', true);
@@ -4028,7 +4083,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					try
 					{
 						var filePath:String = fileDialog.path.replace('\\', '/');
-						var eventsFile:SwagSong = Song.parseJSON(fileDialog.data, filePath.substr(filePath.lastIndexOf('/')));
+						var eventsFile:SwagSong = Song.parseJSON(fileDialog.data, Song.cleanSongId(filePath));
 						if(eventsFile == null || Reflect.hasField(eventsFile, 'scrollSpeed') || eventsFile.events == null)
 						{
 							showOutput('Error: File loaded is not a Psych Engine chart/events file.', true);
@@ -4302,7 +4357,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			fileDialog.open('song.json', 'Open a Psych Engine Chart JSON', function()
 			{
 				var filePath:String = fileDialog.path.replace('\\', '/');
-				var loadedChart:SwagSong = Song.parseJSON(fileDialog.data, filePath.substr(filePath.lastIndexOf('/')));
+				var loadedChart:SwagSong = Song.parseJSON(fileDialog.data, Song.cleanSongId(filePath));
 				if(loadedChart == null || !Reflect.hasField(loadedChart, 'song')) //Check if chart is ACTUALLY a chart and valid
 				{
 					showOutput('Error: File loaded is not a Psych Engine 0.x.x/FNF 0.2.x.x chart.', true);
@@ -4988,7 +5043,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			if(note == null) continue;
 
-			while(cachedSectionTimes[noteSec + 1] <= note.strumTime)
+			while(noteSec + 1 < cachedSectionTimes.length && cachedSectionTimes[noteSec + 1] <= note.strumTime)
 			{
 				noteSec++;
 				nextSectionTime = cachedSectionTimes[noteSec + 1];
@@ -5019,45 +5074,18 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	}
 
 	/**
-	 * Fields owned by metadata.json — stripped from chart on save.
-	 * Runtime still uses PlayState.SONG.* filled from meta on load.
+	 * Chart save: exact new root format from Song.toSongDataV2
+	 * (player, girlfriend, opponent, chart_notes, stage, noteStyle,
+	 * songName, generatedChartBy, needsVoices, scroll-speed, BPM).
+	 * metadata.json is separate (File -> Save Meta); events -> events.json.
 	 */
-	static final CHART_META_OWNED_FIELDS:Array<String> = [
-		'player1', 'player2', 'gfVersion',
-		'player', 'girlfriend', 'opponent',
-		'pauseSong', 'stage',
-		'useModcharts', 'useModCharts',
-		'songVariation', 'variation', 'songVariations', 'variations',
-		'needsVoices',
-		'noteStyle', 'displayName', 'artist', 'charter',
-		'instSuffix', 'vocalsSuffix', 'vocalPlayerSuffix', 'vocalOpponentSuffix',
-		'enableSongScripts', 'freeplayDifficulties', 'freeplayIcon', 'freeplayColor'
-	];
-
 	function chartJsonForSave():String
 	{
 		updateChartData();
-		// Chart JSON: note_data (+ chartNoteTypes) only.
-		// metadata.json is NEVER written here — use File → Save Meta.
-		// events go to assets/songs/<song>/events.json
 		var v2:Dynamic = Song.toSongDataV2(PlayState.SONG);
-		// Safety: strip any accidental meta blob
-		if(v2 != null)
-		{
-			Reflect.deleteField(v2, 'meta');
-			if(Reflect.hasField(v2, 'chartSong_Data'))
-			{
-				var data:Dynamic = Reflect.field(v2, 'chartSong_Data');
-				if(data != null)
-				{
-					for (f in CHART_META_OWNED_FIELDS)
-						Reflect.deleteField(data, f);
-				}
-			}
-		}
-		return PsychJsonPrinter.print(v2, ['sectionNotes', 'note_data', 'chartNoteTypes']);
+		if(v2 != null) Reflect.deleteField(v2, 'meta');
+		return PsychJsonPrinter.print(v2, ['sectionNotes', 'chart_notes']);
 	}
-
 
 	/** Path: assets/songs/<song>/events-global.json */
 	/** Prefer Song.globalEventsJsonPath — kept for editor convenience */
@@ -5317,7 +5345,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			time = FlxG.sound.music.length - 1;
 			curSec = PlayState.SONG.notes.length - 1;
 		}
-		FlxG.sound.music.time = time;
+		if(FlxG.sound.music != null) FlxG.sound.music.time = time;
 		Conductor.songPosition = time;
 		forceDataUpdate = true;
 		loadSection();
@@ -5789,7 +5817,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		if (array == null) array = [[[0], [0]], [[0], [0]]];
 
-		while (index < (bytes.length - 1)) {
+		while (index * channels * 2 + 2 < bytes.length) {
 			if (index >= 0) {
 				var byte:Int = bytes.getUInt16(index * channels * 2);
 
