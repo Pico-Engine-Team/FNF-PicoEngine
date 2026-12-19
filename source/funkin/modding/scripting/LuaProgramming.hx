@@ -752,7 +752,7 @@ class LuaProgramming
 			game.addCharacterToList(name, charType);
 		});
 		Lua_helper.add_callback(lua, "precacheImage", function(name:String, ?allowGPU:Bool = true) {
-			Paths.image(name, allowGPU);
+			Paths.image(name, null, allowGPU);
 		});
 		Lua_helper.add_callback(lua, "precacheSound", function(name:String) {
 			Paths.sound(name);
@@ -1027,6 +1027,7 @@ class LuaProgramming
 		Lua_helper.add_callback(lua, "playAnim", function(obj:String, name:String, ?forced:Bool = false, ?reverse:Bool = false, ?startFrame:Int = 0)
 		{
 			var obj:Dynamic = LuaUtils.getObjectDirectly(obj);
+			if(obj == null) return false;
 			if(obj.playAnim != null)
 			{
 				obj.playAnim(name, forced, reverse, startFrame);
@@ -1597,7 +1598,9 @@ class LuaProgramming
 		#if DISCORD_ALLOWED DiscordClient.addLuaCallbacks(lua); #end
 		#if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
 		#if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
+#if HSCRIPT_ALLOWED
 		HScriptProgramming.implement(this);
+		#end
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 		ReflectionFunctions.implement(this);
 		TextFunctions.implement(this);
@@ -1787,7 +1790,7 @@ class LuaProgramming
 		var lua:State = lastCalledScript.lua;
 		if(lua == null) return false;
 
-		var result:String = null;
+		var result:Dynamic = null;
 		Lua.getglobal(lua, variable);
 		result = Convert.fromLua(lua, -1);
 		Lua.pop(lua, 1);
@@ -1795,7 +1798,7 @@ class LuaProgramming
 		if(result == null) {
 			return false;
 		}
-		return (result == 'true');
+		return (result == true || result == 'true');
 	}
 
 	function findScript(scriptFile:String, ext:String = '.lua')
@@ -1898,6 +1901,7 @@ class LuaProgramming
 				if(found)
 				{
 					runtimeShaders.set(name, [frag, vert]);
+					//trace('Found shader $name!');
 					return true;
 				}
 			}

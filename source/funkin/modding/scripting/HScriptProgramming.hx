@@ -347,7 +347,7 @@ class HScriptProgramming extends Iris
 		set('addHaxeLibrary', function(libName:String, ?libPackage:String = '') {
 			try {
 				var str:String = '';
-				if(libPackage.length > 0)
+				if(libPackage != null && libPackage.length > 0)
 					str = libPackage + '.';
 
 				set(libName, Type.resolveClass(str + libName));
@@ -416,7 +416,7 @@ class HScriptProgramming extends Iris
 		// This function is unnecessary because import already exists in HScript as a native feature
 		funk.addLocalCallback("addHaxeLibrary", function(libName:String, ?libPackage:String = '') {
 			var str:String = '';
-			if (libPackage.length > 0)
+			if (libPackage != null && libPackage.length > 0)
 				str = libPackage + '.';
 			else if (libName == null)
 				libName = '';
