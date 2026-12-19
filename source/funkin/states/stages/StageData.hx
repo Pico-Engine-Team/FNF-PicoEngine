@@ -130,23 +130,67 @@ class StageData
 		var stageFile:StageFile = getStageFile(stage);
 		forceNextDirectory = (stageFile != null) ? stageFile.directory : ''; // Preventing crashes
 	}
+	/**
+	 * V-Slice stage names (metadata/vanillaSongStage) vs Psych stage JSON
+	 * file names on disk. Without this map, "mainStage" never finds
+	 * stage.json and silently falls back to dummy() (no objects, wrong
+	 * positions, directory ""), while "stage" loads the JSON but matches
+	 * no hardcoded stage class. Exact name is always tried first.
+	 */
+	public static function stageJsonAlias(stage:String):String
+	{
+		return switch(stage)
+		{
+			case 'mainStage': 'stage';
+			case 'mainStageErect': 'stage-erect';
+			case 'spookyMansion': 'spooky';
+			case 'phillyTrain': 'philly';
+			case 'limoRide': 'limo';
+			case 'mallXmas': 'mall';
+			case 'mallXmasEvil': 'mallEvil';
+			case 'tankmanBattlefield': 'tank';
+			case 'tankReteke': 'tank-retake';
+			default: null;
+		}
+	}
+
 	public static function getStageFile(stage:String):StageFile
 	{
-		try
+		if(stage == null || stage.trim().length < 1)
+			stage = 'mainStage';
+
+		var candidates:Array<String> = [stage];
+		var alias:String = stageJsonAlias(stage);
+		if(alias != null && alias != stage)
+			candidates.push(alias);
+
+		var tried:Array<String> = [];
+		for(candidate in candidates)
 		{
-			var path:String = Paths.getPath('data/stages/' + stage + '.json', TEXT, null, true);
-			#if MODS_ALLOWED
-			if(FileSystem.exists(path))
-				return normalizeStageFile(cast tjson.TJSON.parse(File.getContent(path)));
-			#else
-			if(Assets.exists(path))
-				return normalizeStageFile(cast tjson.TJSON.parse(Assets.getText(path)));
-			#end
+			try
+			{
+				var path:String = Paths.getPath('data/stages/' + candidate + '.json', TEXT, null, true);
+				tried.push(path);
+				// Disk first (mods/loose files), then build assets:
+				// base_game is renamed to assets/ in the build, so a stage
+				// JSON may exist only inside OpenFL assets, not on disk.
+				// list.txt/directory/preload are NOT required to load.
+				#if sys
+				if(FileSystem.exists(path))
+					return normalizeStageFile(cast tjson.TJSON.parse(File.getContent(path)));
+				#end
+				if(Assets.exists(path, TEXT))
+					return normalizeStageFile(cast tjson.TJSON.parse(Assets.getText(path)));
+			}
+			catch(e:Dynamic)
+			{
+				trace('[StageData] Failed to load stage "' + candidate + '": ' + e);
+			}
 		}
-		catch(e:Dynamic)
-		{
-			trace('[StageData] Failed to load stage "' + stage + '": ' + e);
-		}
+		trace('[StageData] Stage "' + stage + '" not found, tried: ' + tried.join(', ')
+			+ ' - using dummy stage (no background objects). '
+			+ 'Check the stage name in metadata/chart and that data/stages/'
+			+ stage + '.json exists in shared, base_game or the mod.');
 		return dummy();
 	}
 
@@ -163,6 +207,9 @@ class StageData
 
 		mapNewStageFormat(stage);
 
+		// directory is optional: missing/null means shared assets
+		if(stage.directory == null)
+			stage.directory = '';
 		stage.defaultZoom = floatField(stage.defaultZoom, 0.9);
 		stage.camera_speed = stage.camera_speed != null ? floatField(stage.camera_speed, 1) : 1;
 		if(stage.stageUI == null || Std.string(stage.stageUI).trim().length < 1)

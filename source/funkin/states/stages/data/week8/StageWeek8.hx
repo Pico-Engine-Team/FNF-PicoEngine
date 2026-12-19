@@ -1,4 +1,4 @@
-package funkin.stages;
+package funkin.states.stages.data.week8;
 
 import flixel.FlxG;
 import flixel.FlxSprite;

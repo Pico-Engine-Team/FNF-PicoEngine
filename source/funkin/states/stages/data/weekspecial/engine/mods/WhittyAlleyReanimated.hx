@@ -1,4 +1,4 @@
-package funkin.states.stages.data.weekspecial.engine.modss;
+package funkin.states.stages.data.weekspecial.engine.mods;
 
 import flixel.FlxSprite;
 import flixel.util.FlxColor;

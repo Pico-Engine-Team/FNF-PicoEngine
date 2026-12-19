@@ -1,4 +1,4 @@
-package funkin.stages.data.weekspecial.engine.mods.exe.tails;
+package funkin.states.stages.data.weekspecial.engine.mods.exe.tails;
 
 class SBz extends BaseStage
 {

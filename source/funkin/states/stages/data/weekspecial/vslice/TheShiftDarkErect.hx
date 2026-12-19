@@ -1,4 +1,4 @@
-package funkin.stages.data.levels.weekspecial.vslice;
+package funkin.states.stages.data.weekspecial.vslice;
 
 // Pico Engine + (P-Slice and V-Slice)
 import funkin.utils.engines.vslice.shaders.AdjustColorShader;

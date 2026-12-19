@@ -1,4 +1,4 @@
-package funkin.stages.data.levels.weekspecial.vslice;
+package funkin.states.stages.data.weekspecial.vslice;
 
 class SelectCharacterStage extends BaseStage
 {

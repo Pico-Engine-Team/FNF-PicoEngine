@@ -1,4 +1,4 @@
-package funkin.states.stages.data.weekspecial.engine.exe.encore;
+package funkin.states.stages.data.weekspecial.engine.mods.exe.encore;
 
 class HillZoreEncore extends BaseStage
 {

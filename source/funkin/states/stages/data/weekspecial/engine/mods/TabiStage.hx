@@ -1,4 +1,4 @@
-package funkin.stages.data.weekspecial.engine.mods;
+package funkin.states.stages.data.weekspecial.engine.mods;
 
 class TabiStage extends BaseStage
 {

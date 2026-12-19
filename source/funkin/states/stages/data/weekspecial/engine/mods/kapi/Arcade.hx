@@ -1,4 +1,4 @@
-package funkin.states.stages.data.weekspecial.engine.exe.kapi;
+package funkin.states.stages.data.weekspecial.engine.mods.kapi;
 
 class Arcede extends BaseStage
 {
