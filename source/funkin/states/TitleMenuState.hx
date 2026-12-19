@@ -871,7 +871,7 @@ class TitleMenuState extends MusicBeatState
 				}
 
 				FlxG.camera.flash(Preferences.data.flashing ? FlxColor.WHITE : 0x4CFFFFFF, 1);
-				FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
+				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'), 0.7);
 				transitioning = true;
 
 				new FlxTimer().start(1, function(tmr:FlxTimer)
@@ -899,7 +899,7 @@ class TitleMenuState extends MusicBeatState
 							else
 								FlxG.save.data.psychDevsEasterEgg = word;
 							FlxG.save.flush();
-							FlxG.sound.play(Paths.sound('secret'));
+							FlxG.sound.play(Paths.sound('secret_sound'));
 
 							var black:FlxSprite = new FlxSprite(0, 0).makeGraphic(1, 1, FlxColor.BLACK);
 							black.scale.set(FlxG.width, FlxG.height);
@@ -1077,13 +1077,13 @@ class TitleMenuState extends MusicBeatState
 				switch(easteregg)
 				{
 					case 'RIVEREN':
-						sound = FlxG.sound.play(Paths.sound('JingleRiver'));
+						sound = FlxG.sound.play(Paths.sound('menus/title_menu/JingleRiver'));
 					case 'SHADOW':
-						FlxG.sound.play(Paths.sound('JingleShadow'));
+						FlxG.sound.play(Paths.sound('menus/title_menu/JingleShadow'));
 					case 'BBPANZU':
-						sound = FlxG.sound.play(Paths.sound('JingleBB'));
+						sound = FlxG.sound.play(Paths.sound('menus/title_menu/JingleBB'));
 					case 'PESSY':
-						sound = FlxG.sound.play(Paths.sound('JinglePessy'));
+						sound = FlxG.sound.play(Paths.sound('menus/title_menu/JinglePessy'));
 					default:
 						if(ngSpr != null) remove(ngSpr);
 						if(credGroup != null) remove(credGroup);

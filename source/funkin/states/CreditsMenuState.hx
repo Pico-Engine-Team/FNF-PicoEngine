@@ -263,7 +263,7 @@ class CreditsMenuState extends MusicBeatState
 		if(creditsStuff.length < 1 || curSelected < 0)
 			return;
 
-		if(playSound) FlxG.sound.play(Paths.sound('scrolmenus/main_menu/scroll_menu_soundlMenu'), 0.4);
+		if(playSound) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
 		var safety:Int = 0;
 		do
 		{

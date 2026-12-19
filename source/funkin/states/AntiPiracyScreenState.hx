@@ -52,7 +52,7 @@ class AntiPiracyScreenState extends MusicBeatState
 	 *
 	 *   menuDesat → Paths.image('menus/backgrounds/menuDesat')
 	 *               = Paths.getFolderPath('images/menus/backgrounds/menuDesat.png', 'shared')
-	 *   confirm   → Paths.sound('confirmMenu')
+	 *   confirm   → Paths.sound('menus/main_menu/confirm_menu_sound')
 	 *               = sounds/ under shared (Paths.getFolderPath)
 	 *
 	 * Optional anti-piracy pack under:

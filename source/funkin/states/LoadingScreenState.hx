@@ -279,7 +279,7 @@ class LoadingScreenState extends MusicBeatState
 				}
 				else stateChangeDelay = Math.max(0, stateChangeDelay - elapsed);
 			}
-			intendedPercent = loaded / loadMax;
+			intendedPercent = loadMax > 0 ? loaded / loadMax : 1;
 		}
 
 		if (curPercent != intendedPercent)
@@ -555,11 +555,16 @@ class LoadingScreenState extends MusicBeatState
 		initialThreadCompleted = false;
 		var threadsCompleted:Int = 0;
 		var threadsMax:Int = 0;
+		var threadsLaunched:Bool = false;
+		var threadsStarted:Bool = false;
 		function completedThread()
 		{
 			threadsCompleted++;
-			if(threadsCompleted == threadsMax)
+			// Only finish once every worker was launched; otherwise a fast
+			// opponent thread could start loading before GF is even queued.
+			if(threadsLaunched && !threadsStarted && threadsCompleted >= threadsMax)
 			{
+				threadsStarted = true;
 				clearInvalids();
 				startThreads();
 				initialThreadCompleted = true;
@@ -815,8 +820,10 @@ class LoadingScreenState extends MusicBeatState
 				});
 			}
 
-			if(threadsCompleted == threadsMax)
+			threadsLaunched = true;
+			if(!threadsStarted && threadsCompleted >= threadsMax)
 			{
+				threadsStarted = true;
 				clearInvalids();
 				startThreads();
 				initialThreadCompleted = true;
@@ -825,6 +832,10 @@ class LoadingScreenState extends MusicBeatState
 		}, isIntrusive))
 		.onError((err:Dynamic) -> {
 			trace('ERROR! while preparing song: $err');
+			// Never leave the loading screen waiting forever on a failed
+			// prepare future: start whatever was queued and unblock.
+			try { clearInvalids(); startThreads(); } catch(e:Dynamic) {}
+			initialThreadCompleted = true;
 		});
 	}
 
@@ -1058,11 +1069,8 @@ class LoadingScreenState extends MusicBeatState
 				var file:String = Paths.getPath(requestKey, IMAGE);
 				if (#if sys FileSystem.exists(file) || #end OpenFlAssets.exists(file, IMAGE))
 				{
-					#if sys
-					var bitmap:BitmapData = BitmapData.fromFile(file);
-					#else
-					var bitmap:BitmapData = OpenFlAssets.getBitmapData(file, false);
-					#end
+					// Build-only assets (base_game) are not loose files on sys.
+					var bitmap:BitmapData = #if sys (FileSystem.exists(file) ? BitmapData.fromFile(file) : OpenFlAssets.getBitmapData(file, false)) #else OpenFlAssets.getBitmapData(file, false) #end;
 
 					mutex.acquire();
 					requestedBitmaps.set(file, bitmap);

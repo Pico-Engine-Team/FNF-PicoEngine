@@ -40,7 +40,7 @@ class GameOverState extends MusicBeatSubstate
 		endSoundName = 'gameOverEnd';
 		deathDelay = 0;
 
-		var playerCharacter:Character = PlayState.instance != null ? PlayState.instance.boyfriend : null;
+		var playerCharacter:Character = PlayState.instance != null ? PlayState.instance.getPlayerCharacter() : null;
 		if(playerCharacter != null)
 		{
 			if(playerCharacter.gameOverChar != null && playerCharacter.gameOverChar.trim().length > 0) characterName = playerCharacter.gameOverChar;
@@ -67,9 +67,9 @@ class GameOverState extends MusicBeatSubstate
 			var py:Float = 0;
 			var ox:Float = 0;
 			var oy:Float = 0;
-			if(PlayState.instance != null && PlayState.instance.boyfriend != null)
+			if(PlayState.instance != null && PlayState.instance.getPlayerCharacter() != null)
 			{
-				var bf = PlayState.instance.boyfriend;
+				var bf = PlayState.instance.getPlayerCharacter();
 				try
 				{
 					var sp = bf.getScreenPosition();

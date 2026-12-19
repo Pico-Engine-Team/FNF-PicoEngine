@@ -65,7 +65,7 @@ class FlashingState extends MusicBeatState
 			if(!back) {
 				Preferences.data.flashing = !isYes;
 				Preferences.saveSettings();
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 				final button = (texts != null && texts.members != null && texts.members.length > 2)
 					? texts.members[isYes ? 1 : 2] : null;
 				if(button == null)

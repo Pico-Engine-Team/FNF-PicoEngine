@@ -1484,9 +1484,9 @@ class ConvertersMenuState extends MusicBeatState
 				if(note == null || !Std.isOfType(note, Array)) continue;
 
 				var noteData:Array<Dynamic> = cast note;
-				if(noteData.length > 0) noteData[0] = Std.parseFloat(Std.string(noteData[0]));
-				if(noteData.length > 1) noteData[1] = Std.int(Std.parseFloat(Std.string(noteData[1])));
-				if(noteData.length > 2) noteData[2] = Std.parseFloat(Std.string(noteData[2]));
+				if(noteData.length > 0) noteData[0] = codenameChartToFloat(noteData[0], 0);
+				if(noteData.length > 1) noteData[1] = Std.int(codenameChartToFloat(noteData[1], 0));
+				if(noteData.length > 2) noteData[2] = codenameChartToFloat(noteData[2], 0);
 				while(noteData.length > 3 && noteData[noteData.length - 1] == null)
 					noteData.pop();
 			}
@@ -1975,9 +1975,9 @@ class ConvertersMenuState extends MusicBeatState
 			{
 				var arr:Array<Dynamic> = cast value;
 				if(arr.length >= 3) return [
-					Std.int(Std.parseFloat(Std.string(arr[0]))),
-					Std.int(Std.parseFloat(Std.string(arr[1]))),
-					Std.int(Std.parseFloat(Std.string(arr[2])))
+					Std.int(codenameChartToFloat(arr[0], 0)),
+					Std.int(codenameChartToFloat(arr[1], 0)),
+					Std.int(codenameChartToFloat(arr[2], 0))
 				];
 			}
 
