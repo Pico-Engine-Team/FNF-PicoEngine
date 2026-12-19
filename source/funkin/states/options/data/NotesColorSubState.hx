@@ -114,7 +114,7 @@ class NotesColorSubState extends MusicBeatSubstate
 		colorGradientSelector.offset.y = 5;
 		add(colorGradientSelector);
 
-		colorPalette = new FlxSprite(820, 580).loadGraphic(Paths.image('menus/options_menu/menu_options_notesColors/palette', false));
+		colorPalette = new FlxSprite(820, 580).loadGraphic(Paths.image('menus/options_menu/menu_options_notesColors/palette', null, false));
 		colorPalette.scale.set(20, 20);
 		colorPalette.updateHitbox();
 		colorPalette.antialiasing = false;
@@ -189,7 +189,7 @@ class NotesColorSubState extends MusicBeatSubstate
 	override function update(elapsed:Float) {
 		if (controls.BACK) {
 			FlxG.mouse.visible = false;
-			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 			close();
 			return;
 		}
@@ -379,7 +379,7 @@ class NotesColorSubState extends MusicBeatSubstate
 						curSelectedMode = note.ID;
 						onModeColumn = true;
 						updateNotes();
-						FlxG.sound.play(Paths.sound('scromenus/main_menu/scroll_menu_soundllMenu'), 0.6);
+						FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.6);
 					}
 				});
 			}
@@ -502,7 +502,7 @@ class NotesColorSubState extends MusicBeatSubstate
 				}
 			}
 			setShaderColor(!onPixel ? Preferences.defaultData.arrowRGB[curSelectedNote][curSelectedMode] : Preferences.defaultData.arrowRGBPixel[curSelectedNote][curSelectedMode]);
-			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'), 0.6);
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'), 0.6);
 			updateColors();
 		}
 	}

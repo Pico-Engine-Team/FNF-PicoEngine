@@ -355,7 +355,7 @@ class ControlsSubState extends MusicBeatSubstate
 					createTexts();
 					curSelected = lastSel;
 					updateText();
-					FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
+					FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				}
 			}
 		}
@@ -368,7 +368,7 @@ class ControlsSubState extends MusicBeatSubstate
 				holdingEsc += elapsed;
 				if(holdingEsc > 0.5)
 				{
-					FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
+					FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 					closeBinding();
 				}
 			}
@@ -485,7 +485,7 @@ class ControlsSubState extends MusicBeatSubstate
 						}
 						updateBind(Math.floor(curSelected * 2) + n, key);
 					}
-					FlxG.sound.play(Paths.sound('confirmMenu'));
+					FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 					closeBinding();
 				}
 			}

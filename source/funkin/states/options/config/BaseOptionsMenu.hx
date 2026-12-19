@@ -142,7 +142,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		if (controls.BACK) {
 			close();
-			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
+			FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 		}
 
 		if(nextAccept <= 0 && curOption != null)
@@ -276,10 +276,10 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				else
 				{
 					leOption.setValue(!Controls.instance.controllerMode ? leOption.defaultKeys.keyboard : leOption.defaultKeys.gamepad);
-					updateBind(leOption);
+					updateBind(null, leOption);
 				}
 				leOption.change();
-				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_soundMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				reloadCheckboxes();
 			}
 		}
@@ -386,7 +386,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					key = InputFormatter.getGamepadName(FlxGamepadInputID.fromString(curOption.keys.gamepad));
 				}
 				updateBind(key);
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 				closeBinding();
 			}
 		}
@@ -485,7 +485,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 	function updateTextFrom(option:Option) {
 		if(option.type == KEYBIND)
 		{
-			updateBind(option);
+			updateBind(null, option);
 			return;
 		}
 

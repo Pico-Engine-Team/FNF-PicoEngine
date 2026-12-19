@@ -362,7 +362,7 @@ class NoteOffsetState extends MusicBeatState
 					Preferences.data.comboOffset[i] = 0;
 				}
 				repositionCombo();
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 			}
 		}
 		else
@@ -399,7 +399,7 @@ class NoteOffsetState extends MusicBeatState
 				holdTime = 0;
 				barPercent = 0;
 				updateNoteDelay();
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 			}
 		}
 

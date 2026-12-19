@@ -139,7 +139,7 @@ class OptionsMenuState extends MusicBeatState
 					}
 				}
 				Preferences.saveSettings();
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 				if(optionsReset != null)
 				{
 					optionsReset.text = Language.getPhrase('options_reset_done', 'Options Reset To Default');
@@ -197,7 +197,7 @@ class OptionsMenuState extends MusicBeatState
 				}
 			}
 		}
-		if(playSound) FlxG.sound.play(Paths.sound('scrolmenus/main_menu/scroll_menu_soundlMenu'));
+		if(playSound) FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 	}
 
 	override function destroy()

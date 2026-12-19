@@ -20,7 +20,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Disable Opponent Notes',
+		var option:Option = new Option('Opponent Notes',
 			'If unchecked,\nOpponent Notes Get Hidden.',
 			'opponentStrums',
 			BOOL);
