@@ -9,6 +9,7 @@ import funkin.utils.engines.pico.AntiPiracy;
 
 import haxe.Json;
 import lime.utils.Assets;
+
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -17,7 +18,6 @@ using StringTools;
 
 typedef SwagSong = {
 	var song:String;
-	/** Folder id: assets/songs/<songFileName>/ (same value as song when set from meta) */
 	@:optional var songFileName:String;
 	@:optional var displayName:String;
 	@:optional var opponentMode:String;
@@ -48,9 +48,7 @@ typedef SwagSong = {
 	@:optional var gameOverLoop:String;
 	@:optional var gameOverEnd:String;
 
-	/** @deprecated Migrated to noteStyle on load; ignored at runtime */
 	@:optional var arrowSkin:String;
-	/** @deprecated Migrated to noteStyle on load; ignored at runtime */
 	@:optional var splashSkin:String;
 	@:optional var variation:String;
 	@:optional var songVariation:String;
@@ -59,7 +57,6 @@ typedef SwagSong = {
 	@:optional var noteStyle:String;
 	@:optional var enableSongScripts:Bool;
 	@:optional var useModcharts:Bool;
-	/** Attached SongMeta from assets/songs/<song>/metadata.json (not saved inside chart). */
 	@:optional var meta:SongMeta;
 }
 
@@ -69,7 +66,6 @@ typedef SwagSection = {
 	var mustHitSection:Bool;
 	@:optional var altAnim:Bool;
 	@:optional var gfSection:Bool;
-	/** Pico cam focus flags (preferred over mustHitSection / gfSection) */
 	@:optional var playerCam:Bool;
 	@:optional var opponentCam:Bool;
 	@:optional var gfCam:Bool;
@@ -78,15 +74,14 @@ typedef SwagSection = {
 	@:optional var changeBPM:Bool;
 }
 
-class Song {
+class Song 
+{
 	public var song:String;
 	public var notes:Array<SwagSection>;
 	public var events:Array<Dynamic>;
 	public var bpm:Float;
 	public var needsVoices:Bool = true;
-	/** @deprecated use noteStyle — kept only for old chart migration */
 	public var arrowSkin:String;
-	/** @deprecated use noteStyle — kept only for old chart migration */
 	public var splashSkin:String;
 	public var variation:String;
 	public var songVariation:String;
@@ -280,11 +275,27 @@ class Song {
 		out.gfSection = focus == 'gf';
 	}
 
+	/** Clean song id: strips path, .json and difficulty suffix.
+	 *  "/tutorial-hard.json" -> "tutorial", "tutorial-hard" -> "tutorial". */
+	public static function cleanSongId(value:String):String
+	{
+		if(value == null) return '';
+		var v:String = value.trim().replace('\\', '/');
+		var slash:Int = v.lastIndexOf('/');
+		if(slash >= 0) v = v.substr(slash + 1);
+		if(v.toLowerCase().endsWith('.json')) v = v.substr(0, v.length - 5);
+		v = Paths.formatToSongPath(v);
+		for(diff in ['-easy', '-normal', '-hard', '-erect', '-nightmare'])
+			if(v.endsWith(diff) && v.length > diff.length)
+				v = v.substr(0, v.length - diff.length);
+		return v;
+	}
+
 	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
 	{
 		if(folder == null) folder = jsonInput;
 		PlayState.SONG = getChart(jsonInput, folder);
-		loadedSongName = folder;
+		loadedSongName = cleanSongId(folder);
 		chartPath = _lastPath;
 		#if windows
 		chartPath = chartPath.replace('/', '\\');
@@ -303,8 +314,6 @@ class Song {
 
 		var formattedFolder:String = Paths.formatToSongPath(folder);
 		var formattedSong:String = Paths.formatToSongPath(jsonInput);
-		// NEW: assets/songs/<song>/chart/<file>.json
-		// FALLBACK: assets/shared/data/songs/<song>/<file>.json
 		_lastPath = resolveChartPath(formattedFolder, formattedSong);
 
 		#if (MODS_ALLOWED && sys)
@@ -322,21 +331,28 @@ class Song {
 				rawData = null;
 			}
 		}
-
-		var song:SwagSong = rawData != null ? parseJSON(rawData, jsonInput) : null;
+		var song:SwagSong = rawData != null ? parseJSON(rawData, formattedFolder) : null;
 		if (song != null)
 		{
+			// Chart file may be tutorial-hard.json; song id is the folder.
+			var cleanFolder:String = cleanSongId(formattedFolder);
+			if(cleanFolder.length > 0)
+			{
+				song.songFileName = cleanFolder;
+				if(song.song == null || cleanSongId(song.song) == cleanFolder)
+					song.song = cleanFolder;
+			}
 			applySongMeta(song, formattedFolder);
-			// External events: assets/songs/<folder>/events.json (overrides empty / merges)
+			// Chart root wins; legacy metadata filled gaps above; defaults last
+			if(song.player == null || song.player.length < 1) song.player = 'bf';
+			if(song.opponent == null || song.opponent.length < 1) song.opponent = 'dad';
+			if(song.girlfriend == null || song.girlfriend.length < 1) song.girlfriend = 'gf';
+			if(song.stage == null || song.stage.length < 1) song.stage = 'stage';
+			if(song.noteStyle == null || song.noteStyle.length < 1) song.noteStyle = 'funkin';
 			loadExternalEvents(song, formattedFolder);
 		}
 		return song;
 	}
-
-	/**
-	 * Fill empty chart fields from assets/songs/<songFileName>/metadata.json
-	 * (displayName, pauseSong, stage, noteStyle, characters, variations, etc.)
-	 */
 	public static function applySongMeta(song:SwagSong, songFolder:String, ?extraFreeplay:Bool = false, ?variation:String = null):Void
 	{
 		if (song == null || songFolder == null) return;
@@ -495,8 +511,8 @@ class Song {
 		}
 		if(parsed == null) return null;
 
-		// Pico chart: chartSong_Data (new) or song_Data (legacy)
-		if(parsed != null && (Reflect.hasField(parsed, 'chartSong_Data') || Reflect.hasField(parsed, 'song_Data')))
+		// Pico chart: new root format (chart_notes) or chartSong_Data/song_Data (legacy)
+		if(parsed != null && (Reflect.hasField(parsed, 'chart_notes') || Reflect.hasField(parsed, 'chartSong_Data') || Reflect.hasField(parsed, 'song_Data')))
 			parsed = convertSongDataV2ToSwag(parsed, nameForError);
 
 		var songJson:SwagSong = cast parsed;
@@ -643,12 +659,19 @@ class Song {
 	 * song_Data.chart_events → events (Psych event array format)
 	 * song_Data.chart_notetypes → optional list of note-type names used (metadata only)
 	 */
+	static function strOrNull(v:Dynamic):String
+	{
+		if(v == null) return null;
+		var s:String = Std.string(v).trim();
+		return s.length > 0 ? s : null;
+	}
+
 	public static function convertSongDataV2ToSwag(root:Dynamic, ?nameForError:String = null):SwagSong
 	{
 		// Prefer new chartSong_Data; fall back to legacy song_Data
 		var data:Dynamic = Reflect.field(root, 'chartSong_Data');
 		if(data == null) data = Reflect.field(root, 'song_Data');
-		if(data == null) data = {};
+		if(data == null) data = root; // new format: everything on chart root
 
 		var song:SwagSong = cast {};
 		song.format = 'pico_engine_chart_v2';
@@ -675,8 +698,8 @@ class Song {
 		else if(Reflect.hasField(root, 'song') && root.song != null && Type.typeof(root.song) != TObject)
 			songFileName = Std.string(root.song).trim();
 		if(songFileName.length < 1 && nameForError != null)
-			songFileName = Paths.formatToSongPath(nameForError);
-		songFileName = Paths.formatToSongPath(songFileName);
+			songFileName = cleanSongId(nameForError);
+		songFileName = cleanSongId(songFileName);
 		song.song = songFileName;
 		song.songFileName = songFileName;
 
@@ -685,13 +708,15 @@ class Song {
 
 		// Chart owns scroll speed + BPM (not meta)
 		// JSON: "scrollSpeed" / "songBPM" (also accept root-level on chart file)
-		var speedRaw:Dynamic = Reflect.field(data, 'scrollSpeed');
+		var speedRaw:Dynamic = Reflect.field(root, 'scroll-speed');
+		if(speedRaw == null) speedRaw = Reflect.field(data, 'scrollSpeed');
 		if(speedRaw == null) speedRaw = Reflect.field(data, 'speed');
 		if(speedRaw == null) speedRaw = Reflect.field(root, 'scrollSpeed');
 		if(speedRaw == null) speedRaw = Reflect.field(root, 'speed');
 		song.speed = parseScrollSpeed(speedRaw);
 
-		var bpmRaw:Dynamic = Reflect.field(data, 'songBPM');
+		var bpmRaw:Dynamic = Reflect.field(root, 'BPM');
+		if(bpmRaw == null) bpmRaw = Reflect.field(data, 'songBPM');
 		if(bpmRaw == null) bpmRaw = Reflect.field(data, 'bpm');
 		if(bpmRaw == null) bpmRaw = Reflect.field(root, 'songBPM');
 		if(bpmRaw == null) bpmRaw = Reflect.field(root, 'bpm');
@@ -704,9 +729,23 @@ class Song {
 		else
 			song.bpm = 100;
 
-		// Sections: note_data (new), chart_notes (legacy), or chartSong_Data as array
+		// Characters/stage/noteStyle live on chart root now
+		// (metadata meta_characters is only a legacy fallback, applied later)
+		for(pair in [['player','player'], ['girlfriend','girlfriend'], ['opponent','opponent'], ['stage','stage'], ['noteStyle','noteStyle']])
+		{
+			var v:Dynamic = Reflect.field(root, pair[0]);
+			if(v == null && data != root) v = Reflect.field(data, pair[0]);
+			if(v != null && Std.string(v).trim().length > 0)
+				Reflect.setField(song, pair[1], Std.string(v).trim());
+		}
+		if(song.player == null) song.player = strOrNull(Reflect.field(root, 'player1'));
+		if(song.opponent == null) song.opponent = strOrNull(Reflect.field(root, 'player2'));
+		if(song.girlfriend == null) song.girlfriend = strOrNull(Reflect.field(root, 'gfVersion'));
+
+		// Sections: chart_notes (new root), note_data, or chartSong_Data as array
 		song.notes = [];
-		var chartNotes:Dynamic = Reflect.field(data, 'note_data');
+		var chartNotes:Dynamic = Reflect.field(root, 'chart_notes');
+		if(chartNotes == null) chartNotes = Reflect.field(data, 'note_data');
 		if(chartNotes == null) chartNotes = Reflect.field(data, 'chart_notes');
 		// Some saves store sections directly under chartSong_Data (array)
 		if(chartNotes == null && Std.isOfType(data, Array))
@@ -760,12 +799,9 @@ class Song {
 		if(song.events == null) song.events = [];
 		if(song.notes == null) song.notes = [];
 		if(Math.isNaN(song.bpm) || song.bpm <= 0) song.bpm = 100;
-		song.needsVoices = true;
 		if(Math.isNaN(song.offset)) song.offset = 0;
-		if(song.player == null || song.player.length < 1) song.player = 'bf';
-		if(song.opponent == null || song.opponent.length < 1) song.opponent = 'dad';
-		if(song.girlfriend == null || song.girlfriend.length < 1) song.girlfriend = 'gf';
-		if(song.stage == null || song.stage.length < 1) song.stage = 'stage';
+		// player/girlfriend/opponent/stage defaults are applied AFTER metadata
+		// fallback in getChart(), so legacy meta_characters still works.
 
 		trace('[Song] Loaded Pico chart' + (nameForError != null ? ' ($nameForError)' : '') +
 			' song=' + song.song + ' sections=' + song.notes.length + ' events=' + song.events.length);
@@ -949,16 +985,16 @@ class Song {
 			{
 				var sf:Dynamic = Reflect.field(song, 'songFileName');
 				if(sf != null && Std.string(sf).trim().length > 0)
-					return Paths.formatToSongPath(Std.string(sf));
+					return cleanSongId(Std.string(sf));
 			}
 			catch(e:Dynamic) {}
 			if(song.song != null && Std.string(song.song).trim().length > 0)
-				return Paths.formatToSongPath(Std.string(song.song));
+				return cleanSongId(Std.string(song.song));
 		}
 		if(fallback != null && fallback.trim().length > 0)
-			return Paths.formatToSongPath(fallback);
+			return cleanSongId(fallback);
 		if(loadedSongName != null && loadedSongName.trim().length > 0)
-			return Paths.formatToSongPath(loadedSongName);
+			return cleanSongId(loadedSongName);
 		return 'unknown';
 	}
 
@@ -1091,15 +1127,15 @@ class Song {
 			{
 				if(sec == null) continue;
 				var focus:String = resolveSectionCamFocus(sec);
-				// Field order matches target chart JSON (test-4 style)
+				// Exact new section order: sectionNotes, sectionBeats, gfCam, playerCam, opponentCam
 				var o:Dynamic = {};
-				Reflect.setField(o, 'playerCam', focus == 'player');
-				Reflect.setField(o, 'opponentCam', focus == 'opponent');
-				Reflect.setField(o, 'gfCam', focus == 'gf');
+				Reflect.setField(o, 'sectionNotes', sec.sectionNotes != null ? sec.sectionNotes : []);
 				var sectionBeats:Null<Float> = Reflect.field(sec, 'sectionBeats');
 				Reflect.setField(o, 'sectionBeats', (sectionBeats != null && !Math.isNaN(sectionBeats) && sectionBeats > 0) ? sectionBeats : 4);
-				Reflect.setField(o, 'sectionNotes', sec.sectionNotes != null ? sec.sectionNotes : []);
-				// changeBPM still allowed when active (not altAnim / mustHitSection)
+				Reflect.setField(o, 'gfCam', focus == 'gf');
+				Reflect.setField(o, 'playerCam', focus == 'player');
+				Reflect.setField(o, 'opponentCam', focus == 'opponent');
+				// Only when active, so BPM changes are not lost on save
 				if(sec.changeBPM == true)
 				{
 					Reflect.setField(o, 'changeBPM', true);
@@ -1110,50 +1146,23 @@ class Song {
 			}
 		}
 
-		// Optional note-type list only when used
-		var noteTypes:Array<String> = [];
-		try
-		{
-			var existing:Dynamic = Reflect.field(song, 'chart_notetypes');
-			if(existing == null) existing = Reflect.field(song, 'chartNoteTypes');
-			if(existing != null && Std.isOfType(existing, Array))
-				noteTypes = cast existing;
-		}
-		catch(e:Dynamic) {}
-		if(noteTypes.length < 1 && song.notes != null)
-		{
-			var seen:Map<String, Bool> = new Map();
-			for (sec in song.notes)
-			{
-				if(sec == null || sec.sectionNotes == null) continue;
-				for (n in sec.sectionNotes)
-				{
-					if(n == null || !Std.isOfType(n, Array)) continue;
-					var arr:Array<Dynamic> = cast n;
-					if(arr.length < 4) continue;
-					var nt:String = Std.string(arr[3]).trim();
-					if(nt.length > 0 && !seen.exists(nt))
-					{
-						seen.set(nt, true);
-						noteTypes.push(nt);
-					}
-				}
-			}
-		}
-
 		var bpmOut:Float = (!Math.isNaN(song.bpm) && song.bpm > 0) ? song.bpm : 100;
 		var speedOut:Float = (!Math.isNaN(song.speed) && song.speed > 0) ? song.speed : 1;
-		var needsVoicesOut:Bool = (song.needsVoices != false);
+		var songNameOut:String = cleanSongId(song.songFileName != null && song.songFileName.length > 0 ? song.songFileName : (song.song != null ? song.song : ''));
 
-		// Root matches test-4.json: chartSong_Data is the sections ARRAY directly
+		// Exact new chart root order (Lucas format)
 		var root:Dynamic = {};
-		Reflect.setField(root, 'chartSong_Data', sections);
-		if(noteTypes.length > 0)
-			Reflect.setField(root, 'chartNoteTypes', noteTypes);
-		Reflect.setField(root, 'needsVoices', needsVoicesOut);
-		Reflect.setField(root, 'scrollSpeed', speedOut);
-		Reflect.setField(root, 'songBPM', bpmOut);
+		Reflect.setField(root, 'player', song.player != null && song.player.length > 0 ? song.player : 'bf');
+		Reflect.setField(root, 'girlfriend', song.girlfriend != null && song.girlfriend.length > 0 ? song.girlfriend : 'gf');
+		Reflect.setField(root, 'opponent', song.opponent != null && song.opponent.length > 0 ? song.opponent : 'dad');
+		Reflect.setField(root, 'chart_notes', sections);
+		Reflect.setField(root, 'stage', song.stage != null && song.stage.length > 0 ? song.stage : 'stage');
+		Reflect.setField(root, 'noteStyle', song.noteStyle != null && song.noteStyle.length > 0 ? song.noteStyle : 'funkin');
+		Reflect.setField(root, 'songName', songNameOut);
 		Reflect.setField(root, 'generatedChartBy', defaultGeneratedChartBy());
+		Reflect.setField(root, 'needsVoices', song.needsVoices != false);
+		Reflect.setField(root, 'scroll-speed', speedOut);
+		Reflect.setField(root, 'BPM', bpmOut);
 		return root;
 	}
 }

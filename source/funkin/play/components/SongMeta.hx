@@ -378,13 +378,21 @@ class SongMeta
 			? ('metadata-' + variationKey + '.json')
 			: 'metadata.json';
 
+		// Freeplay Extra layout first when extraFreeplay:
+		//   assets/data/extra-songs/<song>/metadata.json
+		if(extraFreeplay)
+		{
+			try list.push(Paths.getPath('extra-songs/' + folder + '/' + fileName, TEXT, 'data', true)) catch(e:Dynamic) {}
+			list.push('assets/data/extra-songs/' + folder + '/' + fileName);
+		}
+
 		// NEW layout
 		try list.push(Paths.getPath(folder + '/' + fileName, TEXT, 'songs', true)) catch(e:Dynamic) {}
 		list.push('assets/songs/' + folder + '/' + fileName);
 		list.push('assets/base_game/songs/' + folder + '/' + fileName);
 		list.push('assets/base_game/shared/songs/' + folder + '/' + fileName);
 
-		// Extra freeplay
+		// Extra freeplay fallback
 		try list.push(Paths.getPath('extra-songs/' + folder + '/' + fileName, TEXT, 'data', true)) catch(e:Dynamic) {}
 		list.push('assets/data/extra-songs/' + folder + '/' + fileName);
 
@@ -778,14 +786,9 @@ class SongMeta
 	/** Pico flat metadata.json matching your format */
 	public function toJsonString():String
 	{
-		// New metadata.json format (meta_dataAssts + song_Path + playData)
-		var chars:Dynamic = {};
-		if(player != null) Reflect.setField(chars, 'player', player);
-		if(girlfriend != null) Reflect.setField(chars, 'girlfriend', girlfriend);
-		if(opponent != null) Reflect.setField(chars, 'opponent', opponent);
-
+		// Characters and songName live on the chart root now, not metadata.
+		// song_Path is written ONCE (root only) and without songName.
 		var songPathObj:Dynamic = {};
-		if(songFileName != null) Reflect.setField(songPathObj, 'songName', songFileName);
 		if(displayName != null) Reflect.setField(songPathObj, 'DisplayName', displayName);
 
 		var play:Dynamic = {};
@@ -823,11 +826,6 @@ class SongMeta
 		if(songSection != null) Reflect.setField(play, 'songSection', songSection);
 
 		var root:Dynamic = {};
-		var metaAssets:Dynamic = {};
-		Reflect.setField(metaAssets, 'meta_characters', chars);
-		Reflect.setField(metaAssets, 'song_Path', songPathObj);
-		Reflect.setField(root, 'meta_dataAssts', metaAssets);
-		// song_Path also at root for compatibility with sample files
 		Reflect.setField(root, 'song_Path', songPathObj);
 		Reflect.setField(root, 'playData', play);
 		return Json.stringify(root, null, '\t');
@@ -1064,12 +1062,13 @@ class SongMeta
 			var arr:Array<Dynamic> = cast raw;
 			if(arr.length == 1) return normalizeFreeplayColor(arr[0]);
 			if(arr.length < 3) return null;
-			var r:Int = Std.int(Std.parseFloat(Std.string(arr[0])));
-			var g:Int = Std.int(Std.parseFloat(Std.string(arr[1])));
-			var b:Int = Std.int(Std.parseFloat(Std.string(arr[2])));
-			if(Math.isNaN(r)) r = 128;
-			if(Math.isNaN(g)) g = 128;
-			if(Math.isNaN(b)) b = 128;
+			var rf:Float = Std.parseFloat(Std.string(arr[0]));
+			var gf:Float = Std.parseFloat(Std.string(arr[1]));
+			var bf:Float = Std.parseFloat(Std.string(arr[2]));
+			if(Math.isNaN(rf) || Math.isNaN(gf) || Math.isNaN(bf)) return null;
+			var r:Int = Std.int(rf);
+			var g:Int = Std.int(gf);
+			var b:Int = Std.int(bf);
 			r = Std.int(Math.max(0, Math.min(255, r)));
 			g = Std.int(Math.max(0, Math.min(255, g)));
 			b = Std.int(Math.max(0, Math.min(255, b)));
@@ -1081,14 +1080,15 @@ class SongMeta
 		{
 			var hex:String = s.substr(1);
 			if(hex.length == 8) hex = hex.substr(2);
-			if(hex.length == 6) return ('#' + hex).toUpperCase();
-			return s;
+			if(hex.length == 6 && isHexString(hex)) return ('#' + hex).toUpperCase();
+			return null;
 		}
 		if(StringTools.startsWith(s.toLowerCase(), '0x'))
 		{
 			var h:String = s.substr(2);
 			if(h.length == 8) h = h.substr(2);
-			if(h.length == 6) return ('#' + h).toUpperCase();
+			if(h.length == 6 && isHexString(h)) return ('#' + h).toUpperCase();
+			return null;
 		}
 		if(s.length == 6)
 		{
@@ -1106,13 +1106,28 @@ class SongMeta
 			var parts:Array<String> = s.split(',');
 			if(parts.length >= 3)
 			{
-				var rr:Int = Std.int(Std.parseFloat(parts[0].trim()));
-				var gg:Int = Std.int(Std.parseFloat(parts[1].trim()));
-				var bb:Int = Std.int(Std.parseFloat(parts[2].trim()));
+				var rrf:Float = Std.parseFloat(parts[0].trim());
+				var ggf:Float = Std.parseFloat(parts[1].trim());
+				var bbf:Float = Std.parseFloat(parts[2].trim());
+				if(Math.isNaN(rrf) || Math.isNaN(ggf) || Math.isNaN(bbf)) return null;
+				var rr:Int = Std.int(Math.max(0, Math.min(255, rrf)));
+				var gg:Int = Std.int(Math.max(0, Math.min(255, ggf)));
+				var bb:Int = Std.int(Math.max(0, Math.min(255, bbf)));
 				return ('#' + StringTools.hex(rr, 2) + StringTools.hex(gg, 2) + StringTools.hex(bb, 2)).toUpperCase();
 			}
 		}
-		return s;
+		return null;
+	}
+
+	static function isHexString(s:String):Bool
+	{
+		if(s == null || s.length < 1) return false;
+		for (i in 0...s.length)
+		{
+			var c:Int = s.charCodeAt(i);
+			if(!((c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102))) return false;
+		}
+		return true;
 	}
 
 	/** 0xAARRGGBB for Freeplay / UI */
