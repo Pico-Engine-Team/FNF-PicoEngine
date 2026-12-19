@@ -12,7 +12,7 @@ enum MainMenuColumn {
 
 class MainMenuState extends MusicBeatState
 {
-	public static var picoEngineVersion:String = '2.26.8 (Pre Release #2)'; // Version of Pico Engine
+	public static var picoEngineVersion:String = '2.26.8'; // Version of Pico Engine
 	public static var psychEngineVersion:String = '1.0.4'; // Version of Psych Engine
 	public static var funkinVersion:String = '0.8.6'; // Version of Friday Night Funkin'
 	public static var curSelected:Int = 0;
@@ -26,8 +26,9 @@ class MainMenuState extends MusicBeatState
 	var optionShit:Array<String> = [
 		'story_mode',
 		'freeplay',
+		'donate',
 		'credits',
-		#if MODS_ALLOWED 'mods' #end
+		//#if MODS_ALLOWED 'mods' #end
 	];
 
 	var rightOption:String = 'options';
@@ -287,10 +288,10 @@ class MainMenuState extends MusicBeatState
 							MusicBeatState.switchState(new funkin.states.menus.data.StoryModeMenuState());
 						case 'freeplay':
 							MusicBeatState.switchState(new funkin.states.menus.data.FreeplayMenuState());
-						#if MODS_ALLOWED
-						case 'mods':
-							MusicBeatState.switchState(new funkin.modding.ModsMenuState());
-						#end
+						//#if MODS_ALLOWED
+						//case 'mods':
+							//MusicBeatState.switchState(new funkin.modding.ModsMenuState());
+						//#end
 						#if ACHIEVEMENTS_ALLOWED
 						case 'achievements':
 							MusicBeatState.switchState(new funkin.states.achievements.AchievementsMenuState());
@@ -300,12 +301,7 @@ class MainMenuState extends MusicBeatState
 						case 'options':
 							MusicBeatState.switchState(new funkin.states.options.OptionsMenuState());
 							OptionsMenuState.onPlayState = false;
-							if (PlayState.SONG != null)
-							{
-								PlayState.SONG.arrowSkin = null;
-								PlayState.SONG.splashSkin = null;
-								PlayState.stageUI = 'normal';
-							}
+							PlayState.stageUI = 'normal';
 						case 'donate':
 							CoolUtil.browserLoad('https://lucas-sanches.itch.io/pico-funkin');
 							selectedSomethin = false;
