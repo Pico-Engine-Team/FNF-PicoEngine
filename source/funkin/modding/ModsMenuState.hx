@@ -402,7 +402,7 @@ class ModsMenuState extends MusicBeatState
 
 		rebuildCards();
 		refreshSelectionVisuals();
-		FlxG.sound.play(Paths.sound('confirmMenu'), 0.5);
+		FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'), 0.5);
 	}
 
 	function syncAllOrder():Void
@@ -434,7 +434,7 @@ class ModsMenuState extends MusicBeatState
 		#else
 		trace('[ModsMenu] Open folder not available on this target');
 		#end
-		FlxG.sound.play(Paths.sound('scrolmenus/main_menu/scroll_menu_soundlMenu'), 0.5);
+		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.5);
 	}
 
 	function saveTxt():Void
@@ -446,7 +446,9 @@ class ModsMenuState extends MusicBeatState
 
 	function doneAndExit():Void
 	{
+		var needsRestart:Bool = waitingToRestart || modsDirty;
 		saveTxt();
+		if(needsRestart) waitingToRestart = true;
 		FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 
 		if (waitingToRestart || modsDirty)
@@ -620,7 +622,7 @@ class ModCard extends FlxSpriteGroup
 		#end
 		if (bmp != null)
 		{
-			icon.loadGraphic(Paths.cacheBitmap(file, bmp), true, 150, 150);
+			icon.loadGraphic(Paths.cacheBitmap(file, null, bmp), true, 150, 150);
 			if (isPixel) icon.antialiasing = false;
 		}
 		else

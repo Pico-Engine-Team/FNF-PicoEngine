@@ -764,19 +764,23 @@ class Mods
 			var arr:Array<Dynamic> = cast colorRaw;
 			var color:Array<Int> = [];
 			for (i in 0...Std.int(Math.min(3, arr.length)))
-				color.push(Std.parseInt(Std.string(arr[i])));
+			{
+				var parsed:Null<Int> = Std.parseInt(Std.string(arr[i]));
+				color.push(parsed != null ? Std.int(Math.max(0, Math.min(255, parsed))) : 255);
+			}
 			while(color.length < 3) color.push(255);
 			return color;
 		}
 		var s:String = Std.string(colorRaw).trim();
 		if(StringTools.startsWith(s, '#'))
 		{
-			try
+			var hex:String = s.substr(1);
+			if(hex.length == 8) hex = hex.substr(2);
+			if(hex.length == 6)
 			{
-				var c:Int = Std.parseInt('0x' + s.substr(1));
-				return [(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF];
+				var c:Null<Int> = Std.parseInt('0x' + hex);
+				if(c != null) return [(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF];
 			}
-			catch(e:Dynamic) {}
 		}
 		return null;
 	}
