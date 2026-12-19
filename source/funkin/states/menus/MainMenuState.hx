@@ -12,7 +12,7 @@ enum MainMenuColumn {
 
 class MainMenuState extends MusicBeatState
 {
-	public static var picoEngineVersion:String = '2.26.8 (Pre Release)'; // Version of Pico Engine
+	public static var picoEngineVersion:String = '2.26.8 (Pre Release #2)'; // Version of Pico Engine
 	public static var psychEngineVersion:String = '1.0.4'; // Version of Psych Engine
 	public static var funkinVersion:String = '0.8.6'; // Version of Friday Night Funkin'
 	public static var curSelected:Int = 0;
