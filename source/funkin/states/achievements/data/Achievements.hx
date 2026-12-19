@@ -2,6 +2,7 @@ package funkin.states.achievements.data;
 
 #if ACHIEVEMENTS_ALLOWED
 import haxe.Exception;
+import funkin.states.achievements.config.AchievementPopup;
 import haxe.Json;
 
 #if LUA_ALLOWED
@@ -172,7 +173,7 @@ class Achievements
 		var time:Int = openfl.Lib.getTimer();
 		if(Math.abs(time - _lastUnlock) >= 100)
 		{
-			FlxG.sound.play(Paths.sound('confirmMenu'), 0.5);
+			FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'), 0.5);
 			_lastUnlock = time;
 		}
 
@@ -187,7 +188,7 @@ class Achievements
 		return achievementsUnlocked.contains(name);
 
 	#if ACHIEVEMENTS_ALLOWED
-	@:allow(funkin.data.objects.AchievementPopup)
+	@:allow(funkin.states.achievements.config.AchievementPopup)
 	private static var _popups:Array<Dynamic> = [];
 	#else
 	private static var _popups:Array<Dynamic> = [];
@@ -206,16 +207,18 @@ class Achievements
 
 		try
 		{
-			// AchievementPopup class path may differ per fork
-			var newPop:Dynamic = Type.createInstance(Type.resolveClass('funkin.data.objects.AchievementPopup'), [achieve, endFunc]);
-			if(newPop == null)
-				newPop = Type.createInstance(Type.resolveClass('objects.AchievementPopup'), [achieve, endFunc]);
+			var newPop = new AchievementPopup(achieve, endFunc);
 			if(newPop != null) _popups.push(newPop);
 		}
 		catch(e:Dynamic)
 		{
 			trace('[Achievements] Popup failed: $e');
 		}
+	}
+
+	public static function removePopup(popup:Dynamic):Void
+	{
+		if(popup != null) _popups.remove(popup);
 	}
 
 	static var _sortID = 0;
