@@ -55,28 +55,61 @@ private class BaseBoxStyle
 	private var currentText:String = '';
 	private var currentSpeed:Float = 0.05;
 	private var currentSound:String = 'dialogue';
+	private var boxSprite:FlxSprite = null;
+	private var textSprite:FlxText = null;
+	private var shownChars:Int = 0;
+	private var typeTimer:Float = 0;
+	public var boxColor:Int = 0xFFFFFFFF;
+	public var textColor:Int = 0xFF000000;
+	public var textSize:Int = 32;
 
 	public function makeDialogueBox():FlxSprite
 	{
-		return new FlxSprite();
+		// Real visible box (styles were empty stubs: no box, no text).
+		boxSprite = new FlxSprite(100, 420).makeGraphic(1080, 180, boxColor);
+		boxSprite.scrollFactor.set();
+		return boxSprite;
 	}
 
 	public function initText():FlxText
 	{
-		return new FlxText(0, 0, 0, '', 20);
+		textSprite = new FlxText(175, 460, 930, '', textSize);
+		textSprite.setFormat(null, textSize, textColor, LEFT);
+		textSprite.scrollFactor.set();
+		return textSprite;
 	}
 
 	public function rowCount():Int
 	{
-		return 1;
+		if(textSprite == null || currentText.length < 1) return 1;
+		return Std.int(Math.max(1, Math.ceil(currentText.length / 42)));
 	}
 
 	public function prepareLine(text:String, speed:Float, sound:String)
 	{
-		currentText = text;
-		currentSpeed = speed;
+		currentText = text != null ? text : '';
+		currentSpeed = (!Math.isNaN(speed) && speed > 0) ? speed : 0.05;
 		currentSound = sound;
-		lineFinished = false;
+		lineFinished = currentText.length < 1;
+		shownChars = 0;
+		typeTimer = 0;
+		if(textSprite != null) textSprite.text = '';
+		if(boxSprite != null) boxSprite.visible = true;
+	}
+
+	public function updateLine(elapsed:Float):Void
+	{
+		if(lineFinished || textSprite == null) return;
+		typeTimer += elapsed;
+		var step:Float = Math.max(0.01, currentSpeed);
+		while(typeTimer >= step && shownChars < currentText.length)
+		{
+			typeTimer -= step;
+			shownChars++;
+			try FlxG.sound.play(Paths.sound(currentSound), 0.6) catch(e:Dynamic) {}
+		}
+		textSprite.text = currentText.substr(0, shownChars);
+		if(shownChars >= currentText.length) lineFinished = true;
 	}
 
 	public function isLineFinished():Bool
@@ -87,6 +120,8 @@ private class BaseBoxStyle
 	public function finishLine():Void
 	{
 		lineFinished = true;
+		shownChars = currentText.length;
+		if(textSprite != null) textSprite.text = currentText;
 	}
 
 	public function playBoxAnim(position:String, state:String, type:String):Void
@@ -111,11 +146,11 @@ private class PsychBoxStyle extends BaseBoxStyle
 }
 private class PixelBoxStyle extends BaseBoxStyle
 {
-	public function new() { super(); }
+	public function new() { super(); boxColor = 0xFF000000; textColor = 0xFFFFFFFF; textSize = 28; }
 }
 private class DecayBoxStyle extends BaseBoxStyle
 {
-	public function new() { super(); }
+	public function new() { super(); boxColor = 0xFF1A1A1A; textColor = 0xFFCCCCCC; }
 }
 
 // TO DO: Clean code? Maybe? idk
@@ -313,6 +348,7 @@ class DialogueBoxPsych extends FlxSpriteGroup
 
 		if (!dialogueEnded)
 		{
+			try activeStyle.updateLine(elapsed_real) catch(e:Dynamic) {}
 			var back:Bool = false;
 			#if android
 			try { if (FlxG.android != null && FlxG.android.justReleased.BACK) back = true; } catch (e:Dynamic) {}
@@ -577,8 +613,10 @@ class DialogueBoxPsych extends FlxSpriteGroup
 		{
 			// Music was paused by the pause menu; resume so the fade-out can run
 			try FlxG.sound.music.resume() catch (e:Dynamic) {}
-			try FlxG.sound.music.fadeOut(1, 0, function(_) {
-				if (FlxG.sound.music != null) FlxG.sound.music.stop();
+			var fadingMusic = FlxG.sound.music;
+			try fadingMusic.fadeOut(1, 0, function(_) {
+				// Only stop the dialogue music, never an Inst that started since.
+				if (FlxG.sound.music == fadingMusic) fadingMusic.stop();
 			}) catch (e:Dynamic) {}
 		}
 		#if LEGACY_PSYCH

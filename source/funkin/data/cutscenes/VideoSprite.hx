@@ -36,6 +36,7 @@ class VideoSprite extends FlxSpriteGroup
 	/** Set by PlayState when the window loses focus (pausable cutscene, V-Slice style). */
 	public var forcePause:Bool = false;
 	var alreadyDestroyed:Bool = false;
+	var finishingVideo:Bool = false;
 
 	public function new(videoName:String, isWaiting:Bool, canSkip:Bool = false, shouldLoop:Dynamic = false)
 	{
@@ -262,10 +263,14 @@ class VideoSprite extends FlxSpriteGroup
 
 	function finishVideo()
 	{
-		if (alreadyDestroyed) return;
-		if (finishCallback != null)
+		if (alreadyDestroyed || finishingVideo) return;
+		finishingVideo = true;
+		var cb = finishCallback;
+		finishCallback = null;
+		onSkip = null;
+		if (cb != null)
 		{
-			try finishCallback() catch (e:Dynamic) {}
+			try cb() catch (e:Dynamic) {}
 		}
 		destroy();
 	}

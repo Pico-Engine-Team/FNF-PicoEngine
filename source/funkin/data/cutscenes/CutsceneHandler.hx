@@ -92,6 +92,8 @@ class CutsceneHandler extends FlxBasic
 			}
 		}
 
+		if (disposed) return;
+
 		// Pause → open PauseMenuState (CUTSCENE)
 		// Parentheses required so (pause || BACK) is evaluated before && !pauseJustClosed
 		// Pause is always available (V-Slice); _canSkip only hides the Skip option
@@ -195,8 +197,7 @@ class CutsceneHandler extends FlxBasic
 							pausedSounds = [];
 							for (t in pausedTweens) if (t != null) t.active = true;
 							pausedTweens = [];
-						case NOTHING:
-						case RESTART:
+						case NOTHING, RESTART:
 							// Fall back to resuming so nothing stays frozen
 							for (s in pausedSounds)
 								if (s != null) try s.resume() catch (e:Dynamic) {}
@@ -286,6 +287,9 @@ class CutsceneHandler extends FlxBasic
 			objects = [];
 		}
 
+		// Stop cutscene music on natural finish too, not only on skip.
+		if (musicObj != null) try musicObj.stop() catch (e:Dynamic) {}
+		musicObj = null;
 		timedEvents = [];
 		pausedSounds = [];
 		finishCallback = null;

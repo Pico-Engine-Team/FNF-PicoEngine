@@ -90,6 +90,7 @@ class WeekData
 	public var title_assets_Path:String;
 	public var titleAsset:String;
 	public var backgroundColor:String;
+	public var storyVariations:Dynamic;
 	public var useBackgroundColor:Bool;
 	public var fileName:String;
 
@@ -298,8 +299,16 @@ class WeekData
 		{
 			var data:Array<Dynamic> = cast song;
 			if (data.length > 0 && data[0] != null) return Std.string(data[0]);
+			return '';
 		}
-		return Std.string(song);
+		if (Std.isOfType(song, String)) return cast song;
+		// Object form: {name: 'bopeebo', variation: 'erect'}
+		for (field in ['name', 'song', 'songName', 'songFileName'])
+		{
+			var v:Dynamic = Reflect.field(song, field);
+			if (v != null && Std.string(v).trim().length > 0) return Std.string(v);
+		}
+		return '';
 	}
 
 	/** Codename-style variation for a week song: object {name, variation}, array [name, icon, color, variation], or week.storyVariations map */
@@ -701,9 +710,17 @@ class WeekData
 
 		if (rawJson != null && rawJson.length > 0)
 		{
-			var week:WeekFile = cast tjson.TJSON.parse(rawJson);
-			normalizeWeekFile(week);
-			return week;
+			try
+			{
+				var week:WeekFile = cast tjson.TJSON.parse(rawJson);
+				normalizeWeekFile(week);
+				return week;
+			}
+			catch (e:Dynamic)
+			{
+				trace('[WeekData] Invalid week JSON at ' + path + ': ' + e);
+				return null;
+			}
 		}
 		return null;
 	}
