@@ -1,6 +1,6 @@
-package ffunkin.states.menus;
+package funkin.states.menus.data;
 
-import funkin.states.AchievementsMenuState;
+import funkin.states.achievements.AchievementsMenuState;
 import flixel.FlxObject;
 import flixel.effects.FlxFlicker;
 
@@ -182,7 +182,7 @@ class PlayMenuState extends MusicBeatState
 		var option:String = options[curSelected];
 		selectedSomethin = true;
 		FlxG.mouse.visible = false;
-		FlxG.sound.play(Paths.sound('confirmMenu'));
+		FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 
 		FlxFlicker.flicker(cards[curSelected], 1, 0.06, false, false);
 		FlxFlicker.flicker(icons[curSelected], 1, 0.06, false, false, function(flick:FlxFlicker)
@@ -190,7 +190,7 @@ class PlayMenuState extends MusicBeatState
 			switch (option)
 			{
 				case 'story_mode':
-					MusicBeatState.switchState(new StoryMenuState());
+					MusicBeatState.switchState(new StoryModeMenuState());
 				case 'freeplay':
 					MusicBeatState.switchState(new FreeplayMenuState());
 				#if ACHIEVEMENTS_ALLOWED

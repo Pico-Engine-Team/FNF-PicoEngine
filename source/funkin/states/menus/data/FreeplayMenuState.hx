@@ -210,7 +210,7 @@ class FreeplayMenuState extends MusicBeatState
 
 	function acceptSelectItem():Void
 	{
-		FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
+		FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'), 0.7);
 		switch (optionShit[selectCurSelected])
 		{
 			case 'Story Mode':
@@ -316,14 +316,7 @@ class FreeplayMenuState extends MusicBeatState
 			if(weekIsLocked(WeekData.weeksList[i])) continue;
 
 			var leWeek:WeekData = WeekData.weeksLoaded.get(WeekData.weeksList[i]);
-			var leSongs:Array<String> = [];
-			var leChars:Array<String> = [];
-
-			for (j in 0...leWeek.songs.length)
-			{
-				leSongs.push(leWeek.songs[j][0]);
-				leChars.push(leWeek.songs[j][1]);
-			}
+			if(leWeek == null) continue;
 
 			WeekData.setDirectoryFromWeek(leWeek);
 			for (song in WeekData.visibleStorySongs(leWeek))
@@ -412,8 +405,8 @@ class FreeplayMenuState extends MusicBeatState
 		missingText.visible = false;
 		add(missingText);
 
-		if(curSelected >= songs.length) curSelected = 0;
-		bg.color = songs[curSelected].color;
+		if(curSelected >= songs.length || curSelected < 0) curSelected = 0;
+		bg.color = songs.length > 0 ? songs[curSelected].color : 0xFF353535;
 		intendedColor = bg.color;
 		lerpSelected = curSelected;
 
@@ -541,7 +534,7 @@ class FreeplayMenuState extends MusicBeatState
 			if (controls.UI_DOWN_P) changeSelectItem(1);
 			if (controls.BACK)
 			{
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				MusicBeatState.switchState(new MainMenuState());
 			}
 			if (controls.ACCEPT)
@@ -662,12 +655,12 @@ class FreeplayMenuState extends MusicBeatState
 				player.playingMusic = false;
 				player.switchPlayMusic();
 
-				FlxG.sound.playMusic(Paths.music('menu/freakyMenu'), 0);
+				FlxG.sound.playMusic(Paths.music('menus/main_menu/freakyMenu'), 0);
 				FlxTween.tween(FlxG.sound.music, {volume: 1}, 1);
 			}
 			else 
 			{
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 				hideFreeplaySongList();
 				createSelectMenu();
 			}
@@ -782,7 +775,7 @@ class FreeplayMenuState extends MusicBeatState
 				missingText.screenCenter(Y);
 				missingText.visible = true;
 				missingTextBG.visible = true;
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 
 				updateTexts(elapsed);
 				super.update(elapsed);
@@ -869,6 +862,7 @@ class FreeplayMenuState extends MusicBeatState
 		songData.applyVariationMeta();
 		refreshSongListItem(curSelected);
 		FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.4);
+		// Meta difficulties may change per variation
 		applySongMetaDifficultyList(songData);
 		if(curDifficulty >= Difficulty.list.length)
 			curDifficulty = Difficulty.list.length - 1;
@@ -876,6 +870,7 @@ class FreeplayMenuState extends MusicBeatState
 		changeDiff();
 	}
 
+	/** Update alphabet text + icon + bg color for one freeplay entry */
 	function refreshSongListItem(index:Int):Void
 	{
 		if(index < 0 || index >= songs.length) return;

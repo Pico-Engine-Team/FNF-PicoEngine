@@ -20,21 +20,18 @@ using StringTools;
  *
  * Aligned with FreeplayMenuState (Psych scoreBG, Rank score line, meta).
  *
- * List:
- *   data/extra-songs/freeplayExtraSonglist.txt
- *   data/freeplayExtraSonglist.json
+ * List (only source of songs):
+ *   data/extra-songs/freeplayExtraSonglist.txt (one song per line)
  *
- * Charts:
- *   assets/data/extra-songs/<song>/<file>.json
- *
- * Meta (optional):
- *   assets/data/extra-songs/<song>/meta.json
- *
- * Audio:
- *   assets/data/extra-songs/<song>/song/Inst.ogg
- *   assets/data/extra-songs/<song>/song/Voices.ogg
- *
- * Uses Paths.songAudioRoot = "data/extra-songs" while playing.
+ * Song files, Lucas layout first:
+ *   assets/data/extra-songs/<song>/chart/<song>-<diff>.json
+ *     (also chart/<diff>.json and chart/chart.json)
+ *   assets/data/extra-songs/<song>/metadata.json
+ *   assets/data/extra-songs/<song>/audio/Inst.ogg (+ Voices*.ogg)
+ * Paths.songAudioRoot is set for that layout so PlayState/Paths find
+ * Inst/Voices in data/extra-songs/<song>/audio/.
+ * Fallbacks after it: songs/<song>/charts/ normal layout and the
+ * old extra layout data/extra-songs/<song>/<song>-<diff>-extra.json.
  */
 class FreeplayExtraSongsMenuState extends MusicBeatState
 {
@@ -47,6 +44,8 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 	var scoreText:FlxText;
 	var diffText:FlxText;
 	var noSongsText:FlxText;
+	var bottomBG:FlxSprite;
+	var bottomText:FlxText;
 
 	var lerpScore:Int = 0;
 	var lerpRating:Float = 0;
@@ -97,8 +96,9 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 			noSongsText = new FlxText(60, 0, FlxG.width - 120,
 				'NO EXTRA SONGS FOUND\n\n'
 				+ '1) data/extra-songs/freeplayExtraSonglist.txt (one song per line)\n'
-				+ '2) Charts: assets/data/extra-songs/<song>/<song>-<diff>-extra.json\n'
-				+ '3) Audio: assets/data/extra-songs/<song>/song/Inst.ogg\n\n'
+				+ '2) Chart: data/extra-songs/<song>/chart/<song>-<diff>.json\n'
+				+ '3) Audio: data/extra-songs/<song>/audio/Inst.ogg\n'
+				+ '4) Meta: data/extra-songs/<song>/metadata.json\n\n'
 				+ 'Press BACK to return to Freeplay.',
 				22);
 			noSongsText.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -111,19 +111,15 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 		for (i in 0...songs.length)
 		{
 			var songText:Alphabet = new Alphabet(90, 320, songs[i].getDisplayTitle(), true);
-			songText.isMenuItem = true;
 			songText.targetY = i;
-			songText.changeX = false;
-			songText.snapToPosition();
-			songText.screenCenter(X);
-			songText.x += 60;
-			songText.scaleX = Math.min(1, 900 / songText.width);
-			songText.visible = songText.active = false;
 			grpSongs.add(songText);
+			songText.scaleX = Math.min(1, 980 / songText.width);
+			songText.snapToPosition();
 
 			Mods.currentModDirectory = songs[i].folder ?? '';
 			var icon:HealthIcon = new HealthIcon(songs[i].songCharacter);
 			icon.sprTracker = songText;
+			songText.visible = songText.active = songText.isMenuItem = false;
 			icon.visible = icon.active = false;
 			iconArray.push(icon);
 			add(icon);
@@ -141,7 +137,7 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 		add(scoreBG);
 
 		diffText = new FlxText(scoreText.x, scoreText.y + 36, 0, "", 24);
-		diffText.font = scoreText.font;
+		diffText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, CENTER);
 		diffText.borderStyle = FlxTextBorderStyle.OUTLINE;
 		diffText.borderSize = 1.25;
 		add(diffText);
@@ -154,7 +150,18 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 		bg.color = songs[curSelected].color;
 		intendedColor = bg.color;
 
+		// Same footer as FreeplayMenuState
+		bottomBG = new FlxSprite(0, FlxG.height - 26).makeGraphic(FlxG.width, 26, 0xFF000000);
+		bottomBG.alpha = 0.6;
+		add(bottomBG);
+		var leText:String = Language.getPhrase("freeplay_tip", "Press SPACE to listen to the Song / CTRL+LEFT/RIGHT to change Mod Directory / Press CTRL to open Gameplay Changers / Press RESET to Reset Score.");
+		bottomText = new FlxText(bottomBG.x, bottomBG.y + 4, FlxG.width, leText, 16);
+		bottomText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
+		bottomText.scrollFactor.set();
+		add(bottomText);
+
 		changeSelection(0, false);
+		updateTexts();
 		super.create();
 	}
 
@@ -246,9 +253,9 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 	function loadExtraSongs():Void
 	{
 		songs = [];
-		if (!loadFromJsonList())
-			loadFromTxtList();
-		scanExtraSongFolders();
+		// Only the txt list: no json list, no folder scan adding songs
+		// that are not in freeplayExtraSonglist.txt.
+		loadFromTxtList();
 
 		for (song in songs)
 			song.applyMeta();
@@ -472,8 +479,8 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 		else if (Std.isOfType(c, String))
 		{
 			var s:String = Std.string(c).trim();
-			if (StringTools.startsWith(s, '#'))
-				return Std.parseInt('0xFF' + s.substr(1));
+			if (StringTools.startsWith(s, '#') || s.length == 6 || s.length == 8)
+				return SongMeta.parseFreeplayColor(s, 0xFF808080);
 			var rgb:Array<String> = s.split(',');
 			if (rgb.length >= 3)
 				return FlxColor.fromRGB(Std.parseInt(rgb[0]) ?? 128, Std.parseInt(rgb[1]) ?? 128, Std.parseInt(rgb[2]) ?? 128);
@@ -590,67 +597,141 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 		}
 	}
 
+	/** Lucas layout candidates: data/extra-songs/<song>/chart/*.json */
+	function findLucasExtraChart(song:ExtraSongData, diff:String):Dynamic
+	{
+		var pathName:String = song.pathName;
+		var cleanDiff:String = Paths.formatToSongPath(diff);
+		var names:Array<String> = [
+			pathName + '-' + cleanDiff,
+			cleanDiff,
+			'chart',
+			pathName
+		];
+		for (name in names)
+		{
+			var rel:String = 'extra-songs/' + pathName + '/chart/' + name + '.json';
+			var candidates:Array<String> = [];
+			#if sys
+			if (song.folder != null && song.folder.length > 0)
+				candidates.push(Paths.mods(song.folder + '/data/' + rel));
+			candidates.push(Paths.getPath(rel, TEXT, 'data', false));
+			candidates.push('assets/data/' + rel);
+			candidates.push(Paths.getSharedPath('data/' + rel));
+			#end
+			try candidates.push(Paths.getPath(rel, TEXT, 'data', true)) catch (e:Dynamic) {}
+			candidates.push('assets/data/' + rel);
+			for (path in candidates)
+			{
+				if (path != null && assetTextExists(path))
+					return {path: path, key: name};
+			}
+		}
+		return null;
+	}
+
 	function acceptSong():Void
 	{
 		var song:ExtraSongData = songs[curSelected];
 		var diff:String = song.diffs[curDiffSelected];
 		var pathName:String = song.pathName;
-		var chartKey:String = findExtraChartKey(song, diff);
-		var chartPath:String = chartKey != null
-			? extraChartPath(pathName, chartKey, song.folder)
-			: extraChartPath(pathName, pathName + '-extra', song.folder);
-		var raw:String = chartKey != null ? readText(chartPath) : null;
+		Mods.currentModDirectory = song.folder ?? '';
+		Difficulty.copyFrom(song.diffs);
+		curDifficulty = curDiffSelected;
 
-		if (raw == null)
+		// 1) Lucas layout first:
+		//    data/extra-songs/<song>/chart/<song>-<diff>.json
+		//    data/extra-songs/<song>/metadata.json
+		//    data/extra-songs/<song>/audio/Inst.ogg (+ Voices*.ogg)
+		var loadedExtra:Bool = false;
+		var lucasChart:Dynamic = findLucasExtraChart(song, diff);
+		if (lucasChart != null)
 		{
-			showChartError(song, diff, chartPath);
-			return;
+			var rawExtra:String = readText(Std.string(lucasChart.path));
+			if (rawExtra != null)
+			{
+				try
+				{
+					PlayState.SONG = Song.parseJSON(rawExtra, Std.string(lucasChart.key));
+					Song.chartPath = Std.string(lucasChart.path);
+					Paths.songAudioRoot = EXTRA_DATA_ROOT;
+					loadedExtra = PlayState.SONG != null;
+				}
+				catch (e:Dynamic)
+				{
+					trace('[ExtraSongs] lucas layout failed for ' + pathName + ' [' + diff + ']: ' + e);
+				}
+			}
 		}
 
-		try
+		// 2) Normal layout fallback, same loader as FreeplayMenuState.
+		var loadedNormal:Bool = false;
+		if (!loadedExtra)
 		{
-			PlayState.SONG = Song.parseJSON(raw, chartKey != null ? chartKey : pathName);
-			Reflect.setField(PlayState.SONG, 'extraFreeplay', true);
-			Song.loadedSongName = pathName;
 			try
 			{
-				Reflect.setField(PlayState.SONG, 'song', pathName);
-				Reflect.setField(PlayState.SONG, 'songFileName', pathName);
-			}
-			catch (e:Dynamic) {}
-			Song.chartPath = chartPath;
-
-			try
-			{
-				var meta = SongMeta.load(pathName, null, true, null);
-				if (meta != null)
-					SongMeta.applyToSong(PlayState.SONG, meta, true);
+				Paths.songAudioRoot = null;
+				var loaded = PlayState.loadSongWithVariationFallback(pathName, null, curDiffSelected, false);
+				loadedNormal = loaded != null && PlayState.SONG != null;
 			}
 			catch (e:Dynamic)
 			{
-				trace('[ExtraSongs] meta apply skipped: ' + e);
+				trace('[ExtraSongs] normal layout failed for ' + pathName + ' [' + diff + ']: ' + e);
 			}
-
-			Paths.songAudioRoot = EXTRA_DATA_ROOT;
-			StageData.loadDirectory(PlayState.SONG);
 		}
-		catch (e:haxe.Exception)
+
+		if (!loadedExtra && !loadedNormal)
 		{
-			showChartError(song, diff, e.message);
-			return;
+			// 3) Old extra layout: data/extra-songs/<song>/<song>-<diff>-extra.json
+			var chartKey:String = findExtraChartKey(song, diff);
+			var chartPath:String = chartKey != null
+				? extraChartPath(pathName, chartKey, song.folder)
+				: extraChartPath(pathName, pathName + '-extra', song.folder);
+			var raw:String = chartKey != null ? readText(chartPath) : null;
+			if (raw == null)
+			{
+				showChartError(song, diff,
+					'assets/data/extra-songs/' + pathName + '/chart/' + pathName + '-' + Paths.formatToSongPath(diff) + '.json'
+					+ ' | assets/songs/' + pathName + '/charts/' + pathName + '-' + Paths.formatToSongPath(diff) + '.json'
+					+ ' | ' + chartPath);
+				return;
+			}
+			try
+			{
+				PlayState.SONG = Song.parseJSON(raw, chartKey);
+				Song.chartPath = chartPath;
+				Paths.songAudioRoot = EXTRA_DATA_ROOT;
+			}
+			catch (e:haxe.Exception)
+			{
+				showChartError(song, diff, e.message);
+				return;
+			}
 		}
 
 		if (PlayState.SONG == null)
 		{
-			showChartError(song, diff, chartPath);
+			showChartError(song, diff, pathName);
 			return;
 		}
 
+		Reflect.setField(PlayState.SONG, 'extraFreeplay', true);
+		Song.loadedSongName = pathName;
+		try
+		{
+			Reflect.setField(PlayState.SONG, 'song', pathName);
+			Reflect.setField(PlayState.SONG, 'songFileName', pathName);
+		}
+		catch (e:Dynamic) {}
+
+		// metadata.json (data/extra-songs/<song>/ first in Extra, songs/ after);
+		// chart root player/girlfriend/opponent/songName wins over metadata.
+		try Song.applySongMeta(PlayState.SONG, pathName, true) catch (e:Dynamic)
+			trace('[ExtraSongs] meta apply skipped: ' + e);
+		StageData.loadDirectory(PlayState.SONG);
+
 		PlayState.isStoryMode = false;
 		PlayState.storyDifficulty = curDiffSelected;
-		Difficulty.copyFrom(song.diffs);
-		Mods.currentModDirectory = song.folder ?? '';
-
 		if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
 		LoadingScreenState.prepareToSong();
 		LoadingScreenState.loadAndSwitchState(new PlayState());
@@ -785,9 +866,6 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 			item.x = ((item.targetY - lerpSelected) * item.distancePerItem.x) + item.startPosition.x;
 			item.y = ((item.targetY - lerpSelected) * 1.3 * item.distancePerItem.y) + item.startPosition.y;
 
-			item.screenCenter(X);
-			item.x += 60;
-
 			if (i < iconArray.length && iconArray[i] != null)
 				iconArray[i].visible = iconArray[i].active = true;
 			_lastVisibles.push(i);
@@ -798,17 +876,17 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 	{
 		Paths.songAudioRoot = null;
 		Difficulty.resetList();
-		FlxG.sound.play(Paths.sound('cancelMenu'));
+		FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 		MusicBeatState.switchState(new FreeplayMenuState());
 	}
 
 	function showChartError(song:ExtraSongData, diff:String, expected:String):Void
 	{
-		FlxG.sound.play(Paths.sound('cancelMenu'));
+		FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
 		trace('[ExtraSongs] Chart not found: ${song.songName} [$diff] -> $expected');
 
 		var errTxt:FlxText = new FlxText(0, FlxG.height - 66, FlxG.width,
-			'Chart not found: ${song.getDisplayTitle()} [$diff]\nExpected: assets/data/extra-songs/<song>/<song>-${diff}-extra.json', 16);
+			'Chart not found: ${song.getDisplayTitle()} [$diff]\nExpected: $expected', 16);
 		errTxt.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.RED, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		errTxt.scrollFactor.set();
 		add(errTxt);
@@ -937,13 +1015,15 @@ class ExtraSongData
 		return songName;
 	}
 
-	/** assets/data/extra-songs/<pathName>/meta.json */
+	/** metadata.json: data/extra-songs/<pathName>/ first, songs/<pathName>/ after */
 	public function applyMeta():Void
 	{
 		try
 		{
 			var meta = SongMeta.load(pathName, null, true, null);
-			if (meta == null) return;
+			// MetaDefault (no metadata.json found) must not override
+			// the txt list name/icon/color/difficulties.
+			if (meta == null || meta.loadedPath == 'MetaDefault') return;
 
 			if (meta.displayName != null && meta.displayName.trim().length > 0)
 				displayName = meta.displayName.trim();
@@ -951,15 +1031,19 @@ class ExtraSongData
 			if (meta.freeplayIcon != null && meta.freeplayIcon.trim().length > 0)
 				songCharacter = meta.freeplayIcon.trim();
 
-			if (meta.difficulties != null && meta.difficulties.length > 0)
-				diffs = meta.difficulties.copy();
-
-			try
+			// Difficulties: songFreeplayExtraDificuldades first, then
+			// freeplay difficulties from metadata, then general list.
+			if (meta.songFreeplayExtraDificuldades != null && meta.songFreeplayExtraDificuldades.length > 0)
+				diffs = meta.songFreeplayExtraDificuldades.copy();
+			else
 			{
-				color = SongMeta.parseFreeplayColor(meta.freeplayColor, color);
-			if(meta.songFreeplayExtraDificuldades != null && meta.songFreeplayExtraDificuldades.length > 0) diffs = meta.songFreeplayExtraDificuldades.copy();
+				var fpDiffs:Array<String> = meta.getFreeplayDifficulties();
+				if (fpDiffs != null && fpDiffs.length > 0)
+					diffs = fpDiffs;
+				else if (meta.difficulties != null && meta.difficulties.length > 0)
+					diffs = meta.difficulties.copy();
 			}
-			catch (e:Dynamic) {}
+			color = SongMeta.parseFreeplayColor(meta.freeplayColor, color);
 		}
 		catch (e:Dynamic)
 		{
