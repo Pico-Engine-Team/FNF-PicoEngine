@@ -611,8 +611,8 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		} catch(e:Dynamic) {}
 		setGraphicSize(Std.int(width * pxZoom));
 		updateHitbox();
-		if(noteSkinConfig != null && !noteSkinConfig.allowRGB)
-			rgbShader.enabled = false;
+		if(noteSkinConfig != null && rgbShader != null)
+			rgbShader.enabled = noteSkinConfig.allowRGB;
 
 		if(isSustainNote) {
 			offsetX += _lastNoteOffX;
@@ -637,8 +637,8 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 			return;
 		// Psych: scale is applied ONCE inside loadNoteAnims (setGraphicSize width * 0.7)
 		loadNoteAnims(isSustainNote ? 'holdNote' : 'note');
-		if(noteSkinConfig != null && !noteSkinConfig.allowRGB)
-			rgbShader.enabled = false;
+		if(noteSkinConfig != null && rgbShader != null)
+			rgbShader.enabled = noteSkinConfig.allowRGB;
 		if(!isSustainNote)
 		{
 			centerOffsets();
@@ -1059,7 +1059,12 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 
 	static function isNoteStyleJson(raw:Dynamic):Bool
 	{
-		return raw != null && !Std.isOfType(raw, Array) && (Reflect.hasField(raw, 'assets') || Reflect.hasField(raw, 'animations'));
+		// Official (assets/animations) and Pico (data_Assets/UI_Assets) formats.
+		// Without the Pico fields, character noteStyles (allowRGB:false, already
+		// coloured image) never parsed and fell back to allowRGB:true, so the
+		// RGB shader washed the notes out to pale pink/cyan.
+		return raw != null && !Std.isOfType(raw, Array) && (Reflect.hasField(raw, 'assets') || Reflect.hasField(raw, 'animations')
+			|| Reflect.hasField(raw, 'data_Assets') || Reflect.hasField(raw, 'noteStyle_Assets') || Reflect.hasField(raw, 'UI_Assets'));
 	}
 
 	public static function createNoteSkinConfig():NoteSkinConfig
@@ -1132,10 +1137,18 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		config.pixelNoteScale = PlayState.daPixelZoom;
 		config.pixelHoldScale = PlayState.daPixelZoom;
 		config.pixelStrumScale = PlayState.daPixelZoom;
-		config.allowRGB = noteSkinBool(Reflect.field(raw, 'allowRGB'), config.allowRGB);
+		// allowRGB/allowPixel may live at the root, in data_Assets or in
+		// UI_Assets (Pico character styles put them in UI_Assets). An explicit
+		// false anywhere wins, so an already-coloured skin is never RGB-shaded.
+		for (block in [raw, Reflect.field(raw, 'data_Assets'), Reflect.field(raw, 'noteStyle_Assets'), Reflect.field(raw, 'UI_Assets'), Reflect.field(raw, 'ui_Assets')])
+		{
+			if (block == null) continue;
+			if (Reflect.field(block, 'allowRGB') == false) config.allowRGB = false;
+			if (Reflect.field(block, 'allowPixel') == true || Reflect.field(block, 'isPixel') == true) config.allowPixel = true;
+		}
 		// allowPixel / isPixel no root → pixel mode do estilo (sem stageUI)
 		var rootPixel:Bool = noteSkinBool(Reflect.field(raw, 'isPixel'), false);
-		config.allowPixel = noteSkinBool(Reflect.field(raw, 'allowPixel'), rootPixel);
+		if (Reflect.hasField(raw, 'allowPixel')) config.allowPixel = noteSkinBool(Reflect.field(raw, 'allowPixel'), rootPixel);
 		parseNoteSplashAsset(config, firstNoteSkinField(raw, ['noteSplashes', 'noteSplash', 'splashSkin']));
 
 		var assets:Dynamic = Reflect.field(raw, 'assets');
@@ -2173,7 +2186,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 
 			if (!wasGoodHit && strumTime <= Conductor.songPosition)
 			{
-				if(!isSustainNote || (prevNote != null && prevNote.wasGoodHit && !ignoreNote))
+				if(!isSustainNote || (prevNote != null && (prevNote.wasGoodHit || prevNote.hitByOpponent) && !ignoreNote) || (parent != null && (parent.wasGoodHit || parent.hitByOpponent) && !ignoreNote))
 					wasGoodHit = true;
 			}
 		}
@@ -2231,7 +2244,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		var center:Float = myStrum.y + offsetY + Note.swagWidth / 2;
 		var clipPlayerSide:Bool = true;
 		try { clipPlayerSide = PlayState.isPlayerNoteSide(mustPress); } catch(e:Dynamic) { clipPlayerSide = mustPress; }
-		if((clipPlayerSide || !ignoreNote) && (wasGoodHit || (prevNote != null && prevNote.wasGoodHit && !canBeHit)))
+		if((clipPlayerSide || !ignoreNote) && (wasGoodHit || hitByOpponent || (prevNote != null && (prevNote.wasGoodHit || prevNote.hitByOpponent) && !canBeHit)))
 		{
 			var swagRect:FlxRect = clipRect;
 			if(swagRect == null) swagRect = new FlxRect(0, 0, frameWidth, frameHeight);

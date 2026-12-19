@@ -59,6 +59,8 @@ typedef CharacterFile = {
 	@:optional var healthIcon:String;
 	@:optional var color:Dynamic;
 	@:optional var singDuration:Float;
+	@:optional var flipX:Bool;
+	@:optional var singTime:Float;
 }
 
 typedef AnimArray = {
@@ -154,12 +156,16 @@ class CharactersData extends FlxSprite
 	public var originalFlipX:Bool = false;
 	public var editorIsPlayer:Null<Bool> = null;
 	public var editorCharacterType:String = null;
+	public var characterType:String = null; // player | opponent | additional (Type no JSON)
+	public var isAdditional:Bool = false; // additional = lado GF: danca no beat, sem sing de notas
 	public var gameOverChar:String = null;
 	public var gameOverSound:String = null;
 	public var gameOverLoop:String = null;
 	public var gameOverEnd:String = null;
 	public var noteStyle:String = null;
 	public var renderType:String = null;
+	/** True when the chosen renderType had no matching file and the preview fell back to sparrow frames. The chosen renderType itself is kept, so the editor dropdown/save do not snap back. */
+	public var renderTypeFallback:Bool = false;
 
 	public function new(x:Float, y:Float, ?character:String = 'bf', ?isPlayer:Bool = false)
 	{
@@ -297,14 +303,18 @@ class CharactersData extends FlxSprite
 			healthIcon = (curCharacter != null && curCharacter.length > 0) ? curCharacter : 'face';
 		singDuration = json.sing_duration != null ? json.sing_duration : 4;
 		var jsonFlipX:Bool = json.flip_x == true;
-		flipX = (jsonFlipX != isPlayer);
+		// Type: player | opponent | additional (additiobal aceito), equivalente ao _editor_isPlayer da Psych
+		characterType = normalizeCharacterType(getCharacterString(json, ['Type', 'characterType'], null));
+		editorCharacterType = characterType;
+		isAdditional = (characterType == 'additional');
+		editorIsPlayer = characterTypeToIsPlayer(characterType);
+		if(editorIsPlayer == null && !isAdditional)
+			editorIsPlayer = json._editor_isPlayer;
+		// additional (GF): flip direto do JSON, sem inverter pelo lado
+		flipX = isAdditional ? jsonFlipX : (jsonFlipX != isPlayer);
 		healthColorArray = (json.healthbar_colors != null && json.healthbar_colors.length > 2) ? json.healthbar_colors : [161, 161, 161];
 		originalFlipX = jsonFlipX;
-		editorCharacterType = getCharacterString(json, ['Type', 'characterType'], null);
-		editorIsPlayer = characterTypeToIsPlayer(editorCharacterType);
-		if(editorIsPlayer == null)
-			editorIsPlayer = json._editor_isPlayer;
-		gameOverChar = getCharacterString(json, ['gameOverChar'], null);
+		gameOverChar = getCharacterString(json, ['gameOverChar', 'game-over', 'gameOver'], null);
 		gameOverSound = getCharacterString(json, ['gameOverSound'], null);
 		gameOverLoop = getCharacterString(json, ['gameOverLoop'], null);
 		gameOverEnd = getCharacterString(json, ['gameOverEnd'], null);
@@ -356,31 +366,17 @@ class CharactersData extends FlxSprite
 			if(hi != null) Reflect.setField(json, 'healthicon', hi);
 		}
 
-		// healthBar → healthbar_colors
-		if(Reflect.field(json, 'healthbar_colors') == null)
+		// healthBar / healthbar_colors (RGB or hex) -> healthbar_colors RGB
 		{
-			var colorRaw:Dynamic = Reflect.field(json, 'healthBar');
+			var colorRaw:Dynamic = Reflect.field(json, 'healthbar_colors');
+			if(colorRaw == null) colorRaw = Reflect.field(json, 'healthBar');
 			if(colorRaw == null) colorRaw = Reflect.field(json, 'characterHealthBarColor');
 			if(colorRaw == null) colorRaw = Reflect.field(json, 'color');
 			if(colorRaw != null)
 			{
-				if(Std.isOfType(colorRaw, Array))
-				{
-					var ca:Array<Dynamic> = cast colorRaw;
-					var rgbArr:Array<Int> = [];
-					for (i in 0...3)
-					{
-						var v:Float = i < ca.length ? Std.parseFloat(Std.string(ca[i])) : 161;
-						if(Math.isNaN(v)) v = 161;
-						rgbArr.push(Std.int(v));
-					}
-					Reflect.setField(json, 'healthbar_colors', rgbArr);
-				}
-				else
-				{
-					var rgb:Array<Int> = parseColorToRgb(colorRaw);
-					if(rgb != null) Reflect.setField(json, 'healthbar_colors', rgb);
-				}
+				// RGB [r,g,b], hex "#AF66CE"/"AF66CE" or hex in array ["AF66CE"]
+				var rgb:Array<Int> = parseColorToRgb(colorRaw);
+				if(rgb != null) Reflect.setField(json, 'healthbar_colors', rgb);
 			}
 		}
 
@@ -413,6 +409,28 @@ class CharactersData extends FlxSprite
 				Reflect.setField(json, 'sing_duration', Reflect.field(json, 'singDuration'));
 			else if(Reflect.hasField(json, 'characterSingDuration'))
 				Reflect.setField(json, 'sing_duration', Reflect.field(json, 'characterSingDuration'));
+		}
+
+		if(Reflect.field(json, 'sing_duration') == null && Reflect.hasField(json, 'singTime'))
+			Reflect.setField(json, 'sing_duration', Reflect.field(json, 'singTime'));
+
+		// flipX -> flip_x | game-over -> gameOverChar
+		if(Reflect.field(json, 'flip_x') == null && Reflect.hasField(json, 'flipX'))
+			Reflect.setField(json, 'flip_x', Reflect.field(json, 'flipX') == true);
+		if(Reflect.field(json, 'gameOverChar') == null)
+		{
+			var go:Dynamic = Reflect.field(json, 'game-over');
+			if(go == null) go = Reflect.field(json, 'gameOver');
+			if(go != null) Reflect.setField(json, 'gameOverChar', go);
+		}
+
+		// Type canonico (player/opponent/additional; additiobal = additional)
+		var typeRaw:Dynamic = Reflect.field(json, 'Type');
+		if(typeRaw == null) typeRaw = Reflect.field(json, 'characterType');
+		if(typeRaw != null)
+		{
+			var canon:String = normalizeCharacterType(Std.string(typeRaw));
+			if(canon != null) Reflect.setField(json, 'Type', canon);
 		}
 
 		// scale
@@ -553,10 +571,13 @@ class CharactersData extends FlxSprite
 			var arr:Array<Dynamic> = cast raw;
 			if(arr.length >= 3 && !Std.isOfType(arr[0], String))
 			{
-				var r:Int = Std.int(Std.parseFloat(Std.string(arr[0])));
-				var g:Int = Std.int(Std.parseFloat(Std.string(arr[1])));
-				var b:Int = Std.int(Std.parseFloat(Std.string(arr[2])));
-				return [r, g, b];
+				var rf:Float = Std.parseFloat(Std.string(arr[0]));
+				var gf:Float = Std.parseFloat(Std.string(arr[1]));
+				var bf:Float = Std.parseFloat(Std.string(arr[2]));
+				if(Math.isNaN(rf)) rf = 161;
+				if(Math.isNaN(gf)) gf = 161;
+				if(Math.isNaN(bf)) bf = 161;
+				return [Std.int(Math.max(0, Math.min(255, rf))), Std.int(Math.max(0, Math.min(255, gf))), Std.int(Math.max(0, Math.min(255, bf)))];
 			}
 			if(arr.length >= 1 && Std.isOfType(arr[0], String))
 				return hexToRgb(Std.string(arr[0]));
@@ -572,6 +593,7 @@ class CharactersData extends FlxSprite
 		var s:String = hex.trim();
 		if(StringTools.startsWith(s, '#')) s = s.substr(1);
 		if(StringTools.startsWith(s, '0x') || StringTools.startsWith(s, '0X')) s = s.substr(2);
+		if(s.length == 8) s = s.substr(2); // AARRGGBB: drop alpha
 		if(s.length < 6) return null;
 		try
 		{
@@ -712,15 +734,22 @@ class CharactersData extends FlxSprite
 		return fallback.copy();
 	}
 
-	static function characterTypeToIsPlayer(type:String):Null<Bool>
+	public static function normalizeCharacterType(type:String):String
 	{
 		if(type == null) return null;
 		var clean:String = type.trim().toLowerCase();
-		if(clean == 'player' || clean == 'boyfriend' || clean == 'bf' || clean == 'playable') return true;
-		if(clean == 'opponent' || clean == 'dad' || clean == 'enemy') return false;
-		// Additional / GF is neither forced player nor opponent for editor side
-		if(clean == 'additional' || clean == 'gf' || clean == 'girlfriend') return null;
+		if(clean == 'player' || clean == 'boyfriend' || clean == 'bf' || clean == 'playable') return 'player';
+		if(clean == 'opponent' || clean == 'dad' || clean == 'enemy') return 'opponent';
+		if(clean == 'additional' || clean == 'additiobal' || clean == 'addtional' || clean == 'extra' || clean == 'gf' || clean == 'girlfriend') return 'additional';
 		return null;
+	}
+
+	static function characterTypeToIsPlayer(type:String):Null<Bool>
+	{
+		var clean:String = normalizeCharacterType(type);
+		if(clean == 'player') return true;
+		if(clean == 'opponent') return false;
+		return null; // additional/GF: nem player nem opponent
 	}
 
 
@@ -895,7 +924,7 @@ class CharactersData extends FlxSprite
 	}
 
 	/** Runtime/editor: change type, reload frames, re-bind animations. */
-	public function setRenderType(type:String, reapplyAnims:Bool = true):Void
+	public function setRenderType(type:String, reapplyAnims:Bool = true):Bool
 	{
 		var lastAnim:String = getAnimationName();
 		var resolved:String = normalizeRenderType(type);
@@ -915,8 +944,12 @@ class CharactersData extends FlxSprite
 
 		if(lastAnim != null && lastAnim.length > 0 && hasAnimation(lastAnim))
 			playAnim(lastAnim, true);
-		else
+		else if(!debugMode)
 			dance();
+		else if(animationsArray != null && animationsArray.length > 0 && animationsArray[0] != null)
+			playAnim(animationsArray[0].anim, true);
+
+		return !renderTypeFallback;
 	}
 
 	/**
@@ -1024,9 +1057,12 @@ class CharactersData extends FlxSprite
 	public function loadCharacterFrames(assetPath:String, animationAssetPaths:String, type:String):Void
 	{
 		isAnimateAtlas = false;
+		renderTypeFallback = false;
 		var resolved:String = normalizeRenderType(type);
 		if(resolved.length < 1)
 			resolved = detectRenderType(assetPath, animationAssetPaths);
+		// Keep the chosen type even if its file is missing: only the frames
+		// fall back, so editor dropdowns and saving keep the user's choice.
 		renderType = resolved;
 
 		var primary:String = assetPath != null ? assetPath.trim() : '';
@@ -1034,25 +1070,55 @@ class CharactersData extends FlxSprite
 			? animationAssetPaths
 			: primary;
 
+		#if !flxanimate
+		if(resolved == RENDER_ANIMATE || resolved == RENDER_MULTIANIMATE)
+		{
+			FlxG.log.warn('Character $curCharacter: renderType $resolved needs flxanimate, preview falling back to sparrow/multisparrow');
+			renderTypeFallback = true;
+		}
+		#end
+		#if flxanimate
+		if(resolved == RENDER_MULTIANIMATE && multiSrc.indexOf(',') >= 0)
+			trace('Character $curCharacter: multianimateatlas loads the primary Animate atlas ($primary); extra sparrow/packer anim sheets are not merged');
+		#end
+
 		switch(resolved)
 		{
 			#if flxanimate
 			case RENDER_ANIMATE | RENDER_MULTIANIMATE:
 				atlas = FlxDestroyUtil.destroy(atlas);
-				atlas = new FlxAnimate();
-				atlas.showPivot = false;
 				try
 				{
+					// loadAnimateAtlas does not throw when the folder is missing,
+					// it would leave an empty atlas and an invisible preview
+					var animJson:String = Paths.getPath('images/' + primary + '/Animation.json', TEXT);
+					var animateExists:Bool = Assets.exists(animJson);
+					#if MODS_ALLOWED
+					if(FileSystem.exists(animJson)) animateExists = true;
+					#end
+					if(!animateExists)
+					{
+						try
+						{
+							if(Reflect.hasField(Paths, 'hasAnimateAtlas') && Reflect.callMethod(Paths, Reflect.field(Paths, 'hasAnimateAtlas'), [primary]) == true)
+								animateExists = true;
+						}
+						catch(e:Dynamic) {}
+					}
+					if(!animateExists)
+						throw 'missing images/$primary/Animation.json';
+
+					atlas = new FlxAnimate();
+					atlas.showPivot = false;
 					// Primary Animate atlas (V-Slice AnimateAtlas / MultiAnimate primary)
 					Paths.loadAnimateAtlas(atlas, primary);
 					isAnimateAtlas = true;
-					renderType = resolved;
 				}
 				catch(e:Dynamic)
 				{
-					FlxG.log.warn('Could not load animateatlas $primary: $e — falling back');
+					FlxG.log.warn('Could not load animateatlas $primary: $e — preview falling back to sparrow, renderType kept as $resolved');
 					isAnimateAtlas = false;
-					renderType = (multiSrc.indexOf(',') >= 0) ? RENDER_MULTISPARROW : RENDER_SPARROW;
+					renderTypeFallback = true;
 					loadSparrowOrMulti(multiSrc);
 				}
 
@@ -1060,34 +1126,48 @@ class CharactersData extends FlxSprite
 			case RENDER_PACKER:
 				try
 				{
-					var packFrames = Paths.getPackerAtlas(primary);
-					if(packFrames != null)
+					// getPackerAtlas returns frames even without the .txt, so check first
+					var packerTxt:String = Paths.getPath('images/' + primary + '.txt', TEXT);
+					var packerExists:Bool = Assets.exists(packerTxt);
+					#if MODS_ALLOWED
+					if(FileSystem.exists(packerTxt)) packerExists = true;
+					#end
+					var packFrames = packerExists ? Paths.getPackerAtlas(primary) : null;
+					if(packFrames != null && packFrames.frames != null && packFrames.frames.length > 0)
+					{
+						// Extra per-anim sheets (packer/sparrow) join the same frames
+						if(multiSrc.indexOf(',') >= 0)
+						{
+							for (part in multiSrc.split(','))
+							{
+								var extra:String = part.trim();
+								if(extra.length < 1 || extra == primary) continue;
+								var extraFrames = Paths.getAtlas(extra);
+								if(extraFrames != null) packFrames.addAtlas(extraFrames, true);
+							}
+						}
 						frames = packFrames;
+					}
 					else
 					{
-						FlxG.log.warn('Packer atlas missing for $primary — falling back to sparrow');
-						renderType = RENDER_SPARROW;
+						FlxG.log.warn('Packer atlas missing for $primary (images/$primary.txt) — preview falling back to sparrow, renderType kept as packer');
+						renderTypeFallback = true;
 						loadSparrowOrMulti(multiSrc);
 					}
 				}
 				catch(e:Dynamic)
 				{
-					FlxG.log.warn('Packer load failed $primary: $e');
-					renderType = RENDER_SPARROW;
+					FlxG.log.warn('Packer load failed $primary: $e — preview falling back to sparrow, renderType kept as packer');
+					renderTypeFallback = true;
 					loadSparrowOrMulti(multiSrc);
 				}
 
 			case RENDER_MULTISPARROW:
 				// Concatenate multiple sparrow sheets (like V-Slice MultiSparrowCharacter)
 				loadSparrowOrMulti(multiSrc);
-				renderType = RENDER_MULTISPARROW;
 
-			default: // sparrow
+			default: // sparrow (extra per-anim sheets still load, type stays sparrow)
 				loadSparrowOrMulti(multiSrc);
-				if(multiSrc != null && multiSrc.indexOf(',') >= 0)
-					renderType = RENDER_MULTISPARROW;
-				else
-					renderType = RENDER_SPARROW;
 		}
 	}
 

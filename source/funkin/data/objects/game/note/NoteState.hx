@@ -45,6 +45,11 @@ typedef PicoNoteAnim = {
 	@:optional var fps:Null<Int>;
 	@:optional var loop:Null<Bool>;
 	@:optional var indices:Array<Int>;
+	/** Official FNF animation fields: flip the frames horizontally/vertically */
+	@:optional var flipX:Null<Bool>;
+	@:optional var flipY:Null<Bool>;
+	/** Official FNF per-animation offsets [x, y] */
+	@:optional var offsets:Array<Float>;
 }
 
 typedef PicoSplashData = {
@@ -88,6 +93,8 @@ typedef PicoNoteStyleRuntime = {
 	var strumAnims:Map<String, PicoNoteAnim>;
 	var splashSprite:String;
 	var splashOffsets:Array<Float>;
+	/** assets.noteStrumline.offsets from the official format */
+	var strumOffsets:Array<Float>;
 	var splashAnims:Map<String, Array<PicoNoteAnim>>;
 	/** noteSplash_splashEnabled — when false, note splashes are not spawned */
 	var splashEnabled:Bool;
@@ -132,10 +139,13 @@ class NoteState
 class NoteStyleData
 {
 	var runtimeCache:Map<String, PicoNoteStyleRuntime> = new Map();
+	/** Styles currently loading, to block fallback loops (A -> B -> A) like Note.hx does */
+	var loadingStack:Array<String> = [];
 	public function new() {}
 	public function clearCache():Void
 	{
 		runtimeCache = new Map();
+		loadingStack = [];
 		try
 		{
 			Note.noteSkinConfigs.clear();
@@ -213,7 +223,8 @@ class NoteStyleData
 	{
 		try
 		{
-			var raw:Dynamic = Reflect.field(Preferences.data, 'useNoteSkins');
+			var raw:Dynamic = Reflect.field(Preferences.data, 'useCharactersNoteSkins');
+			if(raw == null) raw = Reflect.field(Preferences.data, 'useNoteSkins');
 			if(raw == null) raw = Reflect.field(Preferences.data, 'noteskinsCharacters');
 			if(raw == null) return 'Both';
 			return normalizeUseNoteSkinsMode(Std.string(raw));
@@ -268,7 +279,8 @@ class NoteStyleData
 			try
 			{
 				var data:Dynamic = Json.parse(rawText);
-				var uns:Dynamic = Reflect.field(data, 'useNoteSkins');
+				var uns:Dynamic = Reflect.field(data, 'useCharactersNoteSkins');
+				if(uns == null) uns = Reflect.field(data, 'useNoteSkins');
 				if(uns == null) uns = Reflect.field(data, 'useNoteSkin');
 				if(uns == null) continue;
 				var mode:String = Std.string(uns).trim().toLowerCase();
@@ -401,11 +413,49 @@ class NoteStyleData
 			}
 		}
 
-		// fallback merge
-		if(rt.fallback != null && rt.fallback.length > 0 && rt.fallback != style)
+		// Recursive fallback, FNF style: anything this style does not define
+		// is inherited from the fallback style, then ITS fallback, and so on.
+		// A style with no JSON at all inherits from the default style
+		// (funkin/pixel) instead of loading empty.
+		var fallbackStyle:String = rt.fallback;
+		if((fallbackStyle == null || fallbackStyle.length < 1) && rawText == null)
 		{
-			var parent:PicoNoteStyleRuntime = getRuntime(rt.fallback, false);
-			rt = mergeRuntime(parent, rt);
+			var def:String = defaultSongNoteStyle();
+			if(def != null && def.length > 0 && def != style)
+				fallbackStyle = def;
+		}
+		if(fallbackStyle != null && fallbackStyle.length > 0 && fallbackStyle != style)
+		{
+			var stackKey:String = style + (fromCharacter ? '#char' : '#song');
+			if(loadingStack.indexOf(stackKey) >= 0)
+			{
+				trace('[NoteData] Fallback loop blocked: ' + stackKey);
+			}
+			else
+			{
+				loadingStack.push(stackKey);
+				try
+				{
+					var parent:PicoNoteStyleRuntime = null;
+					if(fromCharacter)
+					{
+						// Character style falls back inside pico_assets first,
+						// then to the shared data/notestyles (same as Note.hx)
+						parent = getRuntime(fallbackStyle, true);
+						if(parent == null || parent.jsonPath == null)
+							parent = getRuntime(fallbackStyle, false);
+					}
+					else
+						parent = getRuntime(fallbackStyle, false);
+					if(parent != null)
+						rt = mergeRuntime(parent, rt);
+				}
+				catch(e:Dynamic)
+				{
+					trace('[NoteData] Failed fallback "' + fallbackStyle + '" for ' + style + ': ' + e);
+				}
+				loadingStack.remove(stackKey);
+			}
 		}
 
 		rt.luaPath = findLuaPath(style, fromCharacter);
@@ -438,6 +488,7 @@ class NoteStyleData
 			strumAnims: new Map(),
 			splashSprite: null,
 			splashOffsets: [0, 0],
+			strumOffsets: [0, 0],
 			splashAnims: new Map(),
 			splashEnabled: true,
 			splashOpacity: 1.0,
@@ -460,6 +511,16 @@ class NoteStyleData
 		if(data == null) return;
 		rt.raw = data;
 
+		// Official format version (FNF is on 1.1.0): warn, but still load,
+		// so a newer style degrades gracefully instead of breaking.
+		if(Reflect.hasField(data, 'version') && Reflect.field(data, 'version') != null)
+		{
+			var ver:String = Std.string(Reflect.field(data, 'version')).trim();
+			var major:Null<Int> = Std.parseInt(ver.split('.')[0]);
+			if(major != null && major > 1)
+				trace('[NoteData] noteStyle "' + rt.name + '" uses format version ' + ver + ' (newer than 1.1.0); unknown fields will be ignored.');
+		}
+
 		// Shared header (official + Pico)
 		if(Reflect.hasField(data, 'name'))
 			rt.name = Std.string(Reflect.field(data, 'name'));
@@ -474,7 +535,8 @@ class NoteStyleData
 			rt.fallback = Std.string(fb).trim();
 
 		// useNoteSkins: Player | Opponent | Both | Disabled
-		var uns:Dynamic = Reflect.field(data, 'useNoteSkins');
+		var uns:Dynamic = Reflect.field(data, 'useCharactersNoteSkins');
+		if(uns == null) uns = Reflect.field(data, 'useNoteSkins');
 		if(uns == null) uns = Reflect.field(data, 'useNoteSkin');
 		if(uns == null) uns = Reflect.field(data, 'noteSkins');
 		if(uns != null)
@@ -502,8 +564,11 @@ class NoteStyleData
 			if(uiRoot == null) uiRoot = Reflect.field(data, 'ui_Assets');
 			if(uiRoot == null) uiRoot = Reflect.field(dataAssets, 'UI_Assets');
 			parseUiBlocks(rt, uiRoot);
-			applyAllowFlags(rt, uiRoot);
+			// Root first, UI_Assets last: Pico character styles declare
+			// allowRGB/allowPixel inside UI_Assets and that must win.
+			applyAllowFlags(rt, data);
 			applyAllowFlags(rt, dataAssets);
+			applyAllowFlags(rt, uiRoot);
 			syncScalesFromStrum(rt);
 			return;
 		}
@@ -674,7 +739,14 @@ class NoteStyleData
 			}
 
 			var soff:Dynamic = Reflect.field(strum, 'offsets');
-			// offsets applied at strum spawn time via notePosition-like if needed — stored as notePosition only for notes
+			if(soff != null && Std.isOfType(soff, Array))
+			{
+				var sarr:Array<Dynamic> = cast soff;
+				rt.strumOffsets = [
+					sarr.length > 0 ? Std.parseFloat(Std.string(sarr[0])) : 0,
+					sarr.length > 1 ? Std.parseFloat(Std.string(sarr[1])) : 0
+				];
+			}
 
 			if(Reflect.field(strum, 'isPixel') == true)
 				rt.allowPixel = true;
@@ -827,6 +899,17 @@ class NoteStyleData
 			for (ix2 in (cast Reflect.field(entry, 'indices'):Array<Dynamic>))
 				idxs2.push(Std.int(Std.parseFloat(Std.string(ix2))));
 			anim.indices = idxs2;
+		}
+		if(Reflect.hasField(entry, 'flipX'))
+			anim.flipX = Reflect.field(entry, 'flipX') == true;
+		if(Reflect.hasField(entry, 'flipY'))
+			anim.flipY = Reflect.field(entry, 'flipY') == true;
+		if(Reflect.hasField(entry, 'offsets') && Std.isOfType(Reflect.field(entry, 'offsets'), Array))
+		{
+			var offs:Array<Float> = [];
+			for (ov in (cast Reflect.field(entry, 'offsets'):Array<Dynamic>))
+				offs.push(Std.parseFloat(Std.string(ov)));
+			anim.offsets = offs;
 		}
 		return anim;
 	}
@@ -1411,11 +1494,31 @@ class NoteStyleData
 
 		if(Reflect.hasField(v, 'fps'))
 			anim.fps = Std.parseInt(Std.string(Reflect.field(v, 'fps')));
+		else if(Reflect.hasField(v, 'frameRate'))
+			anim.fps = Std.parseInt(Std.string(Reflect.field(v, 'frameRate')));
 		if(Reflect.hasField(v, 'loop'))
 			anim.loop = Reflect.field(v, 'loop') == true;
+		else if(Reflect.hasField(v, 'looped'))
+			anim.loop = Reflect.field(v, 'looped') == true;
 		if(Reflect.hasField(v, 'indices') && Std.isOfType(Reflect.field(v, 'indices'), Array))
 			anim.indices = cast Reflect.field(v, 'indices');
+		else if(Reflect.hasField(v, 'frameIndices') && Std.isOfType(Reflect.field(v, 'frameIndices'), Array))
+			anim.indices = cast Reflect.field(v, 'frameIndices');
+		if(Reflect.hasField(v, 'flipX'))
+			anim.flipX = Reflect.field(v, 'flipX') == true;
+		if(Reflect.hasField(v, 'flipY'))
+			anim.flipY = Reflect.field(v, 'flipY') == true;
+		if(Reflect.hasField(v, 'offsets') && Std.isOfType(Reflect.field(v, 'offsets'), Array))
+			anim.offsets = cast Reflect.field(v, 'offsets');
 		return anim;
+	}
+
+	static function isZeroOffset(off:Array<Float>):Bool
+	{
+		if(off == null || off.length < 1) return true;
+		for (v in off)
+			if(v != 0 && !Math.isNaN(v)) return false;
+		return true;
 	}
 
 	function mergeRuntime(parent:PicoNoteStyleRuntime, child:PicoNoteStyleRuntime):PicoNoteStyleRuntime
@@ -1439,7 +1542,50 @@ class NoteStyleData
 		for (k => v in parent.splashAnims)
 			if(!child.splashAnims.exists(k)) child.splashAnims.set(k, v);
 		for (k => v in parent.uiAssets)
-			if(!child.uiAssets.exists(k)) child.uiAssets.set(k, v);
+		{
+			if(!child.uiAssets.exists(k))
+				child.uiAssets.set(k, v);
+			else
+			{
+				// Fill only the missing fields of a UI asset the child
+				// partially defined (e.g. countdown with only audioPath)
+				var c:NoteSkinUiAsset = child.uiAssets.get(k);
+				if(c != null && v != null)
+				{
+					if(c.assetPath == null) c.assetPath = v.assetPath;
+					if(c.audioPath == null) c.audioPath = v.audioPath;
+					if(c.scale == null) c.scale = v.scale;
+					if(c.isPixel == null) c.isPixel = v.isPixel;
+					if(c.hidden == null) c.hidden = v.hidden;
+				}
+			}
+		}
+		// Scalar fields: inherit when the child kept the engine default,
+		// so a partial style really behaves like its fallback (FNF rule).
+		if((child.author == null || child.author.length < 1) && parent.author != null)
+			child.author = parent.author;
+		if(child.noteScale == 0.7 && parent.noteScale > 0 && parent.noteScale != 0.7)
+			child.noteScale = parent.noteScale;
+		if(child.holdScale == 0.7 && parent.holdScale > 0 && parent.holdScale != 0.7)
+			child.holdScale = parent.holdScale;
+		if(child.strumScale == 0.7 && parent.strumScale > 0 && parent.strumScale != 0.7)
+			child.strumScale = parent.strumScale;
+		if(child.splashScale == 1.0 && parent.splashScale > 0 && parent.splashScale != 1.0)
+			child.splashScale = parent.splashScale;
+		if(child.splashOpacity == 1.0 && parent.splashOpacity >= 0 && parent.splashOpacity != 1.0)
+			child.splashOpacity = parent.splashOpacity;
+		if(child.splashEnabled && !parent.splashEnabled)
+			child.splashEnabled = false;
+		if(child.allowRGB && !parent.allowRGB)
+			child.allowRGB = false;
+		if(!child.allowPixel && parent.allowPixel)
+			child.allowPixel = true;
+		if(isZeroOffset(child.notePosition) && !isZeroOffset(parent.notePosition))
+			child.notePosition = parent.notePosition;
+		if(isZeroOffset(child.splashOffsets) && !isZeroOffset(parent.splashOffsets))
+			child.splashOffsets = parent.splashOffsets;
+		if(isZeroOffset(child.strumOffsets) && !isZeroOffset(parent.strumOffsets))
+			child.strumOffsets = parent.strumOffsets;
 		return child;
 	}
 
@@ -1471,7 +1617,7 @@ class NoteStyleData
 		for (dir => anim in rt.noteAnims)
 		{
 			var base:String = mapDir.exists(dir) ? mapDir.get(dir) : dir;
-			var na:NoteSkinAnim = {prefix: anim.prefix, fps: anim.fps, loop: anim.loop, indices: anim.indices};
+			var na:NoteSkinAnim = {prefix: anim.prefix, fps: anim.fps, loop: anim.loop, indices: anim.indices, flipX: anim.flipX, flipY: anim.flipY, offsets: anim.offsets};
 			cfg.animations.set(base + 'Scroll', na);
 			cfg.animations.set(dir + 'Scroll', na);
 			cfg.animations.set(base, na);
@@ -1481,7 +1627,7 @@ class NoteStyleData
 		for (dir => anim in rt.holdAnims)
 		{
 			var base:String = mapDir.exists(dir) ? mapDir.get(dir) : dir;
-			var na:NoteSkinAnim = {prefix: anim.prefix, fps: anim.fps, loop: anim.loop == null ? true : anim.loop, indices: anim.indices};
+			var na:NoteSkinAnim = {prefix: anim.prefix, fps: anim.fps, loop: anim.loop == null ? true : anim.loop, indices: anim.indices, flipX: anim.flipX, flipY: anim.flipY, offsets: anim.offsets};
 			var key:String = dir.toLowerCase();
 			if(key.indexOf('end') >= 0 || key.indexOf('holdend') >= 0)
 			{
@@ -1498,7 +1644,7 @@ class NoteStyleData
 		// strum static / pressed / confirm
 		for (key => anim in rt.strumAnims)
 		{
-			var na:NoteSkinAnim = {prefix: anim.prefix, fps: anim.fps, loop: anim.loop, indices: anim.indices};
+			var na:NoteSkinAnim = {prefix: anim.prefix, fps: anim.fps, loop: anim.loop, indices: anim.indices, flipX: anim.flipX, flipY: anim.flipY, offsets: anim.offsets};
 			cfg.animations.set(key, na);
 			cfg.animations.set(key.toLowerCase(), na);
 		}
@@ -1518,7 +1664,10 @@ class NoteStyleData
 		return getNoteSkinConfig(songNoteStyle().length > 0 ? songNoteStyle() : defaultSongNoteStyle(), false);
 
 	public function config(?style:String, ?fromCharacter:Null<Bool> = null):NoteSkinConfig
-		return getNoteSkinConfig(normalizeStyle(style), fromCharacter == true);
+		// null = auto (pico_assets character style first, then data/notestyles).
+		// Forcing false here made character styles load the default config
+		// (allowRGB:true) even when their JSON says allowRGB:false.
+		return getNoteSkinConfig(normalizeStyle(style), fromCharacter == null ? true : fromCharacter);
 
 	public function psychTexture(?texture:String, ?mustPress:Bool = true):String
 	{
@@ -1578,6 +1727,16 @@ class NoteStyleData
 		return (rt != null && rt.splashOffsets != null) ? rt.splashOffsets : [0, 0];
 	}
 
+	/** assets.noteStrumline.offsets of the active style ([0, 0] when unset) */
+	public function strumOffsets(?style:String, ?mustPress:Bool = true):Array<Float>
+	{
+		var rt:PicoNoteStyleRuntime = getRuntime(style != null ? style : songStyle(mustPress),
+			style == null && usesCharacterNoteStyle(mustPress));
+		if(rt != null && rt.strumOffsets != null && rt.strumOffsets.length >= 2)
+			return rt.strumOffsets;
+		return [0, 0];
+	}
+
 	public function splashAnims(directionKey:String, ?style:String, ?mustPress:Bool = true):Array<PicoNoteAnim>
 	{
 		var rt:PicoNoteStyleRuntime = getRuntime(style != null ? style : songStyle(mustPress),
@@ -1597,9 +1756,10 @@ class NoteStyleData
 	public function songSplashSkinForMustPress(mustPress:Bool):Null<String>
 		return noteSplash(null, mustPress);
 
-	public function allowRGB(?style:String):Bool
+	public function allowRGB(?style:String, ?mustPress:Bool = true):Bool
 	{
-		var rt:PicoNoteStyleRuntime = getRuntime(style != null ? style : songStyle(true));
+		var rt:PicoNoteStyleRuntime = getRuntime(style != null ? style : songStyle(mustPress),
+			style == null && usesCharacterNoteStyle(mustPress));
 		return rt == null || rt.allowRGB;
 	}
 

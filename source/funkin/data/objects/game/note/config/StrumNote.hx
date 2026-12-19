@@ -40,7 +40,7 @@ class StrumNote extends FlxSprite
 		if(Note.noteStyleUsesPixel())
 			arr = Preferences.data.arrowRGBPixel[leData];
 		
-		if(arr != null && leData > -1 && leData <= arr.length)
+		if(arr != null && arr.length >= 3)
 		{
 			@:bypassAccessor
 			{
@@ -73,7 +73,7 @@ class StrumNote extends FlxSprite
 		var lastAnim:String = null;
 		if(animation.curAnim != null) lastAnim = animation.curAnim.name;
 
-		noteSkinConfig = NoteData.notestyles.config(texture);
+		noteSkinConfig = NoteData.notestyles.config(texture, NoteData.noteStyle.usesCharacterNoteStyle(player == 1));
 		if(Note.noteStyleUsesPixel())
 		{
 			var assetType:String = 'noteStrumlinePixel';
@@ -109,8 +109,8 @@ class StrumNote extends FlxSprite
 			setGraphicSize(Std.int(width * sc));
 
 			// Agora também respeita o allowRGB no pixel
-			if(noteSkinConfig != null && !noteSkinConfig.allowRGB)
-				useRGBShader = false;
+			if(noteSkinConfig != null)
+				useRGBShader = noteSkinConfig.allowRGB;
 		}
 		else
 		{
@@ -122,8 +122,8 @@ class StrumNote extends FlxSprite
 				return;
 
 			antialiasing = Preferences.data.antialiasing;
-			if(noteSkinConfig != null && !noteSkinConfig.allowRGB)
-				useRGBShader = false;
+			if(noteSkinConfig != null)
+				useRGBShader = noteSkinConfig.allowRGB;
 			// Psych StrumNote: setGraphicSize(Std.int(width * 0.7));
 			var sc2:Float = 0.7;
 			try {
@@ -212,6 +212,6 @@ class StrumNote extends FlxSprite
 			centerOffsets();
 			centerOrigin();
 		}
-		if(useRGBShader) rgbShader.enabled = (animation.curAnim != null && animation.curAnim.name != 'static');
+		rgbShader.enabled = useRGBShader && (animation.curAnim != null && animation.curAnim.name != 'static');
 	}
 }
