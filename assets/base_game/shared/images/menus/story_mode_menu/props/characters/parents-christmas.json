@@ -1,0 +1,24 @@
+{
+  "assetPath": "menus/story_mode_menu/props/menu_mommy_and_daddy",
+  "characters": "opponent",
+  "flipX": false,
+  "scale": 0.9,
+  "offsets": [10, 60],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "idle0",
+      "offsets": [0, 0],
+      "frameRate": 24,
+	    "looped": false
+    },
+    {
+      "name": "confirm",
+      "prefix": "idle0",
+      "offsets": [0,0],
+      "frameIndices": [],
+      "frameRate": 24,
+	    "looped": false
+    }
+  ]
+}
