@@ -1,0 +1,12 @@
+mainStage
+mainStageErect
+spookyMansion
+phillyTrain
+limoRide
+mallXmas
+mallXmasEvil
+school
+schoolEvil
+tankmanBattlefield
+phillyStreets
+phillyStreetsErect
