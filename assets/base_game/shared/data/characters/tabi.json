@@ -1,88 +1,87 @@
 {
-	"animations": [
-		{
-			"offsets": [0, -29],
-			"indices": [],
-			"fps": 24,
-			"anim": "idle",
-			"loop": false,
-			"name": "tabiidle instance"
-		},
-		{
-			"offsets": [73, 44],
-			"indices": [],
-			"fps": 24,
-			"anim": "singUP",
-			"loop": false,
-			"name": "tabiup instance"
-		},
-		{
-			"offsets": [76, -100],
-			"indices": [],
-			"fps": 24,
-			"anim": "singDOWN",
-			"loop": false,
-			"name": "tabidown instance"
-		},
-		{
-			"offsets": [61, -53],
-			"indices": [],
-			"fps": 24,
-			"anim": "singLEFT",
-			"loop": false,
-			"name": "tabileft instance"
-		},
-		{
-			"offsets": [21, -4],
-			"indices": [],
-			"fps": 24,
-			"anim": "singRIGHT",
-			"loop": false,
-			"name": "tabiright instance"
-		},
-		{
-			"offsets": [112, -37],
-			"indices": [],
-			"fps": 24,
-			"anim": "pre-snap",
-			"loop": false,
-			"name": "tabisnapup instance 1"
-		},
-		{
-			"offsets": [144, 104],
-			"indices": [],
-			"fps": 24,
-			"anim": "snap",
-			"loop": false,
-			"name": "tabisnapdown instance 10"
-		},
-		{
-			"offsets": [150, 105],
-			"indices": [],
-			"fps": 24,
-			"anim": "wake-snap",
-			"loop": false,
-			"name": "tabisnapwake"
-		},
-		{
-			"offsets": [19, 0],
-			"indices": [],
-			"fps": 24,
-			"anim": "glare",
-			"loop": false,
-			"name": "tabimidsong"
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"image": "characters/tabi",
-	"position": [0, 170],
-	"healthicon": "tabi",
-	"noteStyle": "NOTE-Tabi",
-	"flip_x": false,
-	"healthbar_colors": [243, 196, 116],
-	"camera_position": [20, 60],
-	"sing_duration": 8,
-	"scale": 1.25,
-	"_editor_isPlayer": false
+  "renderType": "sparrow",
+  "assetPath": "characters/tabi",
+  "noteStyle": "NOTE-Tabi",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 8,
+  "scale": 1.25,
+  "healthIcon": "tabi",
+  "healthBar": [243, 196, 116],
+  "offsets": [0, 170],
+  "cameraOffsets": [20, 60],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "tabiidle instance",
+      "offsets": [0, -29],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "tabiup instance",
+      "offsets": [73, 44],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "tabidown instance",
+      "offsets": [76, -100],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "tabileft instance",
+      "offsets": [61, -53],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "tabiright instance",
+      "offsets": [21, -4],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "pre-snap",
+      "prefix": "tabisnapup instance 1",
+      "offsets": [112, -37],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "snap",
+      "prefix": "tabisnapdown instance 10",
+      "offsets": [144, 104],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "wake-snap",
+      "prefix": "tabisnapwake",
+      "offsets": [150, 105],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "glare",
+      "prefix": "tabimidsong",
+      "offsets": [19, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

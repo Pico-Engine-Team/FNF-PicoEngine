@@ -1,118 +1,86 @@
 {
-	"animations": [
-		{
-			"assetPath": "",
-			"offsets": [30, 9],
-			"name": "idle",
-			"prefix": "Pico Idle Dance xmas",
-			"fps": 24,
-			"loop": false,
-			"frameIndices": []
-		},
-		{
-			"assetPath": "",
-			"offsets": [54, 34],
-			"name": "singUP",
-			"prefix": "pico Up note xmas",
-			"fps": 24,
-			"loop": false,
-			"frameIndices": []
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pico Down Note xmas",
-			"assetPath": "",
-			"offsets": [
-				93,
-				-75
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singDOWN"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pico NOTE LEFT xmas",
-			"assetPath": "",
-			"offsets": [
-				102,
-				-4
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singLEFT"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pico Note Right xmas",
-			"assetPath": "",
-			"offsets": [
-				-51,
-				6
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singRIGHT"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "pico Up note miss xmas0",
-			"assetPath": "",
-			"offsets": [
-				50,
-				77
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singUPmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pico Down Note MISS xmas0",
-			"assetPath": "",
-			"offsets": [
-				93,
-				-39
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singDOWNmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pico NOTE LEFT miss xmas0",
-			"assetPath": "",
-			"offsets": [
-				100,
-				32
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singLEFTmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pico Note Right Miss xmas0",
-			"assetPath": "",
-			"offsets": [
-				-44,
-				54
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singRIGHTmiss"
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"animatedIcon": false,
-	"assetPath": "characters/pico/christmas/picoChristmas",
-	"positionOffsets": [0, 300],
-	"cameraOffsets": [31, -20],
-	"healthicon": "pico",
-	"Type": "Player",
-	"flip_x": true,
-	"healthbar_colors": [183, 216, 85],
-	"sing_duration": 4,
-	"scale": 1
+  "renderType": "sparrow",
+  "assetPath": "characters/pico/christmas/picoChristmas",
+  "Type": "player",
+  "flipX": true,
+  "singTime": 4,
+  "scale": 1,
+  "healthIcon": "pico",
+  "healthBar": [183, 216, 85],
+  "offsets": [0, 300],
+  "cameraOffsets": [31, -20],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Pico Idle Dance xmas",
+      "offsets": [30, 9],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "pico Up note xmas",
+      "offsets": [54, 34],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Pico Down Note xmas",
+      "offsets": [93, -75],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Pico NOTE LEFT xmas",
+      "offsets": [102, -4],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Pico Note Right xmas",
+      "offsets": [-51, 6],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUPmiss",
+      "prefix": "pico Up note miss xmas0",
+      "offsets": [50, 77],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWNmiss",
+      "prefix": "Pico Down Note MISS xmas0",
+      "offsets": [93, -39],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFTmiss",
+      "prefix": "Pico NOTE LEFT miss xmas0",
+      "offsets": [100, 32],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHTmiss",
+      "prefix": "Pico Note Right Miss xmas0",
+      "offsets": [-44, 54],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

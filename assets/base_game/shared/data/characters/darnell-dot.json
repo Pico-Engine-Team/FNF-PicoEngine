@@ -1,63 +1,62 @@
 {
-	"animations": [
-		{
-			"offsets": [35, 3],
-			"loop": false,
-			"fps": 24,
-			"anim": "idle",
-			"indices": [],
-			"name": "DarnellIDLE"
-		},
-		{
-			"offsets": [6, 9],
-			"loop": false,
-			"fps": 24,
-			"anim": "singLEFT",
-			"indices": [],
-			"name": "darnell pose left"
-		},
-		{
-			"offsets": [72, 26],
-			"loop": false,
-			"fps": 24,
-			"anim": "singDOWN",
-			"indices": [],
-			"name": "Darnell Pose Down"
-		},
-		{
-			"offsets": [23, -29],
-			"loop": false,
-			"fps": 24,
-			"anim": "singUP",
-			"indices": [],
-			"name": "Darnell pose up"
-		},
-		{
-			"offsets": [35, 3],
-			"loop": false,
-			"fps": 24,
-			"anim": "singRIGHT",
-			"indices": [],
-			"name": "Darnell pose right"
-		},
-		{
-			"offsets": [34, 2],
-			"loop": false,
-			"fps": 24,
-			"anim": "singLaugh",
-			"indices": [],
-			"name": "DarnellMISSPOSE"
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"image": "characters/dot/darnell/Darnell",
-	"position": [0, 0],
-	"healthicon": "darnell",
-	"flip_x": false,
-	"healthbar_colors": [98, 23, 147],
-	"camera_position": [210, -20],
-	"sing_duration": 5,
-	"scale": 1,
-	"characterType": "Additional"
+  "renderType": "sparrow",
+  "assetPath": "characters/dot/darnell/Darnell",
+  "Type": "additional",
+  "flipX": false,
+  "singTime": 5,
+  "scale": 1,
+  "healthIcon": "darnell",
+  "healthBar": [98, 23, 147],
+  "offsets": [0, 0],
+  "cameraOffsets": [210, -20],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "DarnellIDLE",
+      "offsets": [35, 3],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "darnell pose left",
+      "offsets": [6, 9],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Darnell Pose Down",
+      "offsets": [72, 26],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "Darnell pose up",
+      "offsets": [23, -29],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Darnell pose right",
+      "offsets": [35, 3],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLaugh",
+      "prefix": "DarnellMISSPOSE",
+      "offsets": [34, 2],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

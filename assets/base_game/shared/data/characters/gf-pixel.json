@@ -1,89 +1,39 @@
 {
-	"animations": [
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
-			"anim": "danceLeft",
-			"fps": 24,
-			"name": "GF IDLE",
-			"indices": [
-				30,
-				0,
-				1,
-				2,
-				3,
-				4,
-				5,
-				6,
-				7,
-				8,
-				9,
-				10,
-				11,
-				12,
-				13,
-				14
-			]
-		},
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
-			"anim": "danceRight",
-			"fps": 24,
-			"name": "GF IDLE",
-			"indices": [
-				15,
-				16,
-				17,
-				18,
-				19,
-				20,
-				21,
-				22,
-				23,
-				24,
-				25,
-				26,
-				27,
-				28,
-				29
-			]
-		},
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
-			"anim": "singUP",
-			"fps": 24,
-			"name": "GF IDLE",
-			"indices": []
-		}
-	],
-	"no_antialiasing": true,
-	"image": "characters/gfPixel",
-	"position": [
-		0,
-		0
-	],
-	"healthicon": "gf",
-	"flip_x": false,
-	"healthbar_colors": [
-		165,
-		0,
-		77
-	],
-	"camera_position": [
-		-20,
-		80
-	],
-	"sing_duration": 4,
-	"scale": 5.99999999999999
+  "renderType": "sparrow",
+  "assetPath": "characters/gfPixel",
+  "Type": "additional",
+  "flipX": false,
+  "singTime": 4,
+  "scale": 5.99999999999999,
+  "healthIcon": "gf",
+  "healthBar": [165, 0, 77],
+  "offsets": [0, 0],
+  "cameraOffsets": [-20, 80],
+  "animations": [
+    {
+      "name": "danceLeft",
+      "prefix": "GF IDLE",
+      "offsets": [0, 0],
+      "frameIndices": [30, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "danceRight",
+      "prefix": "GF IDLE",
+      "offsets": [0, 0],
+      "frameIndices": [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "GF IDLE",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ],
+  "isPixel": true
 }

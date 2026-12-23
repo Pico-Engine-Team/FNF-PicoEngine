@@ -1,13 +1,14 @@
 {
   "renderType": "sparrow",
-  "assetPath": "characters/bf/car/boyfriend-car",
+  "assetPath": "characters/bf/boyfriend-car",
   "noteStyle": "boyfriend",
-  "gameOverChar": "bf-dead",
-  "flip_x": true,
-  "sing_duration": 4,
+  "game-over": "bf-dead",
+  "Type": "player",
+  "flipX": true,
+  "singTime": 4,
   "scale": 1,
-  "healthBar": [49, 176, 209],
   "healthIcon": "bf",
+  "healthBar": ["#31B0D1"],
   "offsets": [0, 100],
   "cameraOffsets": [0, 0],
   "animations": [
@@ -17,7 +18,7 @@
       "offsets": [0, 0],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singUP",
@@ -25,7 +26,7 @@
       "offsets": [-29, 27],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singDOWN",
@@ -33,7 +34,7 @@
       "offsets": [-10, -50],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singLEFT",
@@ -41,7 +42,7 @@
       "offsets": [12, -6],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singRIGHT",
@@ -49,7 +50,7 @@
       "offsets": [-38, -7],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
 	},
 	{
       "name": "singUP-Miss",
@@ -57,7 +58,7 @@
       "offsets": [-29, 27],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singDOWN-Miss",
@@ -65,7 +66,7 @@
       "offsets": [-11, -19],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singLEFT-Miss",
@@ -73,7 +74,7 @@
       "offsets": [12, 24],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singRIGHT-Miss",
@@ -81,7 +82,7 @@
       "offsets": [-30, 21],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
 	},
 	{
       "name": "idle-loop",
@@ -89,7 +90,7 @@
       "offsets": [0, 0],
       "frameIndices": [10, 11, 12, 13],
       "frameRate": 24,
-	  "looped": true
+	    "looped": true
     }
   ]
 }

@@ -1,54 +1,54 @@
 {
-	"animations": [
-		{
-			"loop": false,
-			"offsets": [0, 0],
-			"anim": "idle",
-			"fps": 24,
-			"name": "CASS-IDLE",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [23, 34],
-			"anim": "singUP",
-			"fps": 24,
-			"name": "CASS-UP",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [38, -71],
-			"anim": "singDOWN",
-			"fps": 24,
-			"name": "CASS-DOWN",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [47, 0],
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "CASS-LEFT",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [-13, 0],
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "CASS-RIGHT",
-			"indices": []
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"image": "characters/extraCharacters/cassandra/cassandra",
-	"position": [-10, 180],
-	"healthicon": "face",
-	"flip_x": false,
-	"healthbar_colors": [161, 161, 161],
-	"camera_position": [0, 50],
-	"sing_duration": 4,
-	"scale": 1
+  "renderType": "sparrow",
+  "assetPath": "characters/extraCharacters/cassandra/cassandra",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
+  "scale": 1,
+  "healthIcon": "face",
+  "healthBar": [161, 161, 161],
+  "offsets": [-10, 180],
+  "cameraOffsets": [0, 50],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "CASS-IDLE",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "CASS-UP",
+      "offsets": [23, 34],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "CASS-DOWN",
+      "offsets": [38, -71],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "CASS-LEFT",
+      "offsets": [47, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "CASS-RIGHT",
+      "offsets": [-13, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

@@ -1,55 +1,54 @@
 {
-	"animations": [
-		{
-			"loop": false,
-			"offsets": [-30, 0],
-			"anim": "idle",
-			"fps": 24,
-			"name": "Pico Idle Dance",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [3, 4],
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "Pico NOTE LEFT",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [-76, -118],
-			"anim": "singDOWN",
-			"fps": 24,
-			"name": "Pico Down Note",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [-18, 11],
-			"anim": "singUP",
-			"fps": 24,
-			"name": "pico Up note",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [-68, -5],
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "Pico Note Right",
-			"indices": []
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"image": "characters/dot/pico/pico-remake",
-	"position": [-20, 240],
-	"healthicon": "pico-remake",
-	"flip_x": false,
-	"healthbar_colors": [171, 235, 59],
-	"characterType": "Opponent",
-	"camera_position": [110, 20],
-	"sing_duration": 5,
-	"scale": 1
+  "renderType": "sparrow",
+  "assetPath": "characters/dot/pico/pico-remake",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 5,
+  "scale": 1,
+  "healthIcon": "pico-remake",
+  "healthBar": [171, 235, 59],
+  "offsets": [-20, 240],
+  "cameraOffsets": [110, 20],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Pico Idle Dance",
+      "offsets": [-30, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Pico NOTE LEFT",
+      "offsets": [3, 4],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Pico Down Note",
+      "offsets": [-76, -118],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "pico Up note",
+      "offsets": [-18, 11],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Pico Note Right",
+      "offsets": [-68, -5],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

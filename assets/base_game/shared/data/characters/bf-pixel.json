@@ -1,12 +1,13 @@
 {
   "renderType": "sparrow",
-  "assetPath": "characters/bf/pixel/boyfriend-pixel",
-  "gameOverChar": "bf-dead-pixel",
-  "flip_x": true,
-  "sing_duration": 4,
+  "assetPath": "characters/bf/boyfriend-pixel",
+  "game-over": "bf-dead-pixel",
+  "Type": "player",
+  "flipX": true,
+  "singTime": 4,
   "scale": 1,
-  "healthBar": [49, 176, 209],
   "healthIcon": "bf-pixel",
+  "healthBar": [49, 176, 209],
   "offsets": [0, 350],
   "cameraOffsets": [0, 0],
   "animations": [

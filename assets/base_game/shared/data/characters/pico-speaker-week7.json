@@ -1,127 +1,78 @@
 {
-	"animations": [
-		{
-			"offsets": [
-				0,
-				0
-			],
-			"loop": false,
-			"fps": 24,
-			"anim": "shoot1",
-			"indices": [],
-			"name": "Pico shoot 1"
-		},
-		{
-			"offsets": [
-				-1,
-				-128
-			],
-			"loop": false,
-			"fps": 24,
-			"anim": "shoot2",
-			"indices": [],
-			"name": "Pico shoot 2"
-		},
-		{
-			"offsets": [
-				412,
-				-64
-			],
-			"loop": false,
-			"fps": 24,
-			"anim": "shoot3",
-			"indices": [],
-			"name": "Pico shoot 3"
-		},
-		{
-			"offsets": [
-				439,
-				-19
-			],
-			"loop": false,
-			"fps": 24,
-			"anim": "shoot4",
-			"indices": [],
-			"name": "Pico shoot 4"
-		},
-		{
-			"offsets": [
-				412,
-				-64
-			],
-			"loop": true,
-			"fps": 24,
-			"anim": "shoot3-loop",
-			"indices": [
-				50,
-				51,
-				52
-			],
-			"name": "Pico shoot 3"
-		},
-		{
-			"offsets": [
-				0,
-				0
-			],
-			"loop": true,
-			"fps": 24,
-			"anim": "shoot1-loop",
-			"indices": [
-				23,
-				24,
-				25
-			],
-			"name": "Pico shoot 1"
-		},
-		{
-			"offsets": [
-				1,
-				-128
-			],
-			"loop": true,
-			"fps": 24,
-			"anim": "shoot2-loop",
-			"indices": [
-				57,
-				58,
-				59
-			],
-			"name": "Pico shoot 2"
-		},
-		{
-			"offsets": [
-				439,
-				-19
-			],
-			"loop": true,
-			"fps": 24,
-			"anim": "shoot4-loop",
-			"indices": [
-				50,
-				51,
-				52
-			],
-			"name": "Pico shoot 4"
-		}
-	],
-	"no_antialiasing": false,
-	"image": "characters/picoSpeaker",
-	"position": [
-		120,
-		-125
-	],
-	"healthicon": "pico",
-	"flip_x": false,
-	"healthbar_colors": [
-		183,
-		216,
-		85
-	],
-	"camera_position": [
-		-310,
-		100
-	],
-	"sing_duration": 4,
-	"scale": 1
+  "renderType": "sparrow",
+  "assetPath": "characters/picoSpeaker",
+  "Type": "additional",
+  "flipX": false,
+  "singTime": 4,
+  "scale": 1,
+  "healthIcon": "pico",
+  "healthBar": [183, 216, 85],
+  "offsets": [120, -125],
+  "cameraOffsets": [-310, 100],
+  "animations": [
+    {
+      "name": "shoot1",
+      "prefix": "Pico shoot 1",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "shoot2",
+      "prefix": "Pico shoot 2",
+      "offsets": [-1, -128],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "shoot3",
+      "prefix": "Pico shoot 3",
+      "offsets": [412, -64],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "shoot4",
+      "prefix": "Pico shoot 4",
+      "offsets": [439, -19],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "shoot3-loop",
+      "prefix": "Pico shoot 3",
+      "offsets": [412, -64],
+      "frameIndices": [50, 51, 52],
+      "frameRate": 24,
+      "looped": true
+    },
+    {
+      "name": "shoot1-loop",
+      "prefix": "Pico shoot 1",
+      "offsets": [0, 0],
+      "frameIndices": [23, 24, 25],
+      "frameRate": 24,
+      "looped": true
+    },
+    {
+      "name": "shoot2-loop",
+      "prefix": "Pico shoot 2",
+      "offsets": [1, -128],
+      "frameIndices": [57, 58, 59],
+      "frameRate": 24,
+      "looped": true
+    },
+    {
+      "name": "shoot4-loop",
+      "prefix": "Pico shoot 4",
+      "offsets": [439, -19],
+      "frameIndices": [50, 51, 52],
+      "frameRate": 24,
+      "looped": true
+    }
+  ]
 }

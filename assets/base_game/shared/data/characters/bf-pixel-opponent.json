@@ -1,12 +1,13 @@
 {
   "renderType": "sparrow",
   "assetPath": "characters/bf/pixel/boyfriend-pixel-reamastered",
-  "gameOverChar": "bf-dead-pixel",
-  "flip_x": false,
-  "sing_duration": 4,
+  "game-over": "bf-dead-pixel",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
   "scale": 1,
-  "healthBar": [49, 176, 209],
   "healthIcon": "bf-pixel",
+  "healthBar": [49, 176, 209],
   "offsets": [0, 350],
   "cameraOffsets": [210, -50],
   "animations": [
@@ -81,8 +82,8 @@
       "frameIndices": [],
       "frameRate": 12,
       "looped": false
-	},
-  {
+    },
+    {
       "name": "singUP-Alt",
       "prefix": "upalt",
       "offsets": [-216, -150],
@@ -113,22 +114,22 @@
       "frameIndices": [],
       "frameRate": 12,
       "looped": false
-	},
-	{
+    },
+    {
       "name": "hey",
       "prefix": "hey",
       "offsets": [-156, -174],
       "frameIndices": [],
       "frameRate": 12,
       "looped": false
-	  },
-	  {
+    },
+    {
       "name": "dodge",
       "prefix": "dodge",
       "offsets": [-120, -126],
       "frameIndices": [],
       "frameRate": 12,
       "looped": false
-	  }
+    }
   ]
 }

@@ -2,12 +2,13 @@
   "renderType": "sparrow",
   "assetPath": "characters/bf/Boyfriend-opp",
   "noteStyle": "boyfriend",
-  "gameOverChar": "bf-dead",
-  "flip_x": false,
-  "sing_duration": 4,
+  "game-over": "bf-dead",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
   "scale": 1,
-  "healthBar": [49, 176, 209],
   "healthIcon": "bf",
+  "healthBar": [49, 176, 209],
   "offsets": [-550, 320],
   "cameraOffsets": [150, -130],
   "animations": [
@@ -50,8 +51,8 @@
       "frameIndices": [],
       "frameRate": 24,
       "looped": false
-	},
-	{
+    },
+    {
       "name": "turn",
       "prefix": "BF turn sequence",
       "offsets": [93, 13],

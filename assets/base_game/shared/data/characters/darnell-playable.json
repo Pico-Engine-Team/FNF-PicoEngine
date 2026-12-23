@@ -1,161 +1,117 @@
 {
-	"gameOverChar": "darnell-dead",
-	"noteStyle": "Darnell-Notes",
-	"animations": [
-		{
-			"frameIndices": [],
-			"prefix": "Idle",
-			"assetPath": "",
-			"offsets": [
-				0,
-				0
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "idle"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pose Left",
-			"assetPath": "",
-			"offsets": [
-				0,
-				0
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singLEFT"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pose Down",
-			"assetPath": "",
-			"offsets": [
-				0,
-				-10
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singDOWN"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pose Up",
-			"assetPath": "",
-			"offsets": [
-				0,
-				0
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singUP"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Pose Right",
-			"assetPath": "",
-			"offsets": [
-				0,
-				2
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singRIGHT"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell weave",
-			"assetPath": "",
-			"offsets": [
-				-225,
-				-31
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "dodge"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell hit",
-			"assetPath": "",
-			"offsets": [
-				-183,
-				-23
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "hurt"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell up miss",
-			"assetPath": "extraAnims/darnell/darnell-extraAnimation",
-			"offsets": [
-				-227,
-				2
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singUPmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell down miss",
-			"assetPath": "extraAnims/darnell/darnell-extraAnimation",
-			"offsets": [
-				-172,
-				-90
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singDOWNmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell right miss",
-			"assetPath": "extraAnims/darnell/darnell-extraAnimation",
-			"offsets": [
-				-167,
-				-43
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singRIGHTmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell left miss",
-			"assetPath": "extraAnims/darnell/darnell-extraAnimation",
-			"offsets": [
-				-206,
-				-67
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singLEFTmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "Darnell HEY",
-			"assetPath": "darnell/playable-darnell-anims",
-			"offsets": [
-				0,
-				0
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "hey"
-		}
-	],
-	"vocals_file": "",
-	"assetPath": "characters/darnell",
-	"positionOffsets": [-200, 220],
-	"cameraOffsets": [10, 20],
-	"healthicon": "darnell",
-	"Type": "Player",
-	"flip_x": false,
-	"healthbar_colors": [115, 94, 176],
-	"isPixel": false,
-	"sing_duration": 6.1,
-	"scale": 1
+  "renderType": "sparrow",
+  "assetPath": "characters/darnell",
+  "noteStyle": "Darnell-Notes",
+  "game-over": "darnell-dead",
+  "Type": "player",
+  "flipX": false,
+  "singTime": 6.1,
+  "scale": 1,
+  "healthIcon": "darnell",
+  "healthBar": [115, 94, 176],
+  "offsets": [-200, 220],
+  "cameraOffsets": [10, 20],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Idle",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Pose Left",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Pose Down",
+      "offsets": [0, -10],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "Pose Up",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Pose Right",
+      "offsets": [0, 2],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "dodge",
+      "prefix": "darnell weave",
+      "offsets": [-225, -31],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "hurt",
+      "prefix": "darnell hit",
+      "offsets": [-183, -23],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUPmiss",
+      "prefix": "darnell up miss",
+      "offsets": [-227, 2],
+      "frameIndices": [],
+      "frameRate": 24,
+      "assetPath": "extraAnims/darnell/darnell-extraAnimation",
+      "looped": false
+    },
+    {
+      "name": "singDOWNmiss",
+      "prefix": "darnell down miss",
+      "offsets": [-172, -90],
+      "frameIndices": [],
+      "frameRate": 24,
+      "assetPath": "extraAnims/darnell/darnell-extraAnimation",
+      "looped": false
+    },
+    {
+      "name": "singRIGHTmiss",
+      "prefix": "darnell right miss",
+      "offsets": [-167, -43],
+      "frameIndices": [],
+      "frameRate": 24,
+      "assetPath": "extraAnims/darnell/darnell-extraAnimation",
+      "looped": false
+    },
+    {
+      "name": "singLEFTmiss",
+      "prefix": "darnell left miss",
+      "offsets": [-206, -67],
+      "frameIndices": [],
+      "frameRate": 24,
+      "assetPath": "extraAnims/darnell/darnell-extraAnimation",
+      "looped": false
+    },
+    {
+      "name": "hey",
+      "prefix": "Darnell HEY",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "assetPath": "darnell/playable-darnell-anims",
+      "looped": false
+    }
+  ]
 }

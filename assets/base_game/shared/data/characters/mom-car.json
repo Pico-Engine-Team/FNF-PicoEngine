@@ -2,11 +2,12 @@
   "renderType": "sparrow",
   "assetPath": "characters/mommy-mearest-car",
   "noteStyle": "boyfriend",
-  "flip_x": false,
-  "sing_duration": 4,
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
   "scale": 1,
-  "healthBar": [49, 176, 209],
   "healthIcon": "mom",
+  "healthBar": [49, 176, 209],
   "offsets": [0, 350],
   "cameraOffsets": [0, 0],
   "animations": [
@@ -49,12 +50,12 @@
       "frameIndices": [],
       "frameRate": 24,
       "looped": false
-	},
-	{
+    },
+    {
       "name": "idle-loop",
       "prefix": "Mom Idle",
-      "offsets": [0,0],
-      "frameIndices": [8,9,10,11,12,13],
+      "offsets": [0, 0],
+      "frameIndices": [8, 9, 10, 11, 12, 13],
       "frameRate": 24,
       "looped": false
     }

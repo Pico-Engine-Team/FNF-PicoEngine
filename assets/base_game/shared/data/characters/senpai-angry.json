@@ -1,78 +1,55 @@
 {
-	"animations": [
-		{
-			"offsets": [
-				2,
-				0
-			],
-			"loop": false,
-			"anim": "idle",
-			"fps": 24,
-			"name": "Angry Senpai Idle",
-			"indices": []
-		},
-		{
-			"offsets": [
-				5,
-				37
-			],
-			"loop": false,
-			"anim": "singUP",
-			"fps": 24,
-			"name": "Angry Senpai UP NOTE",
-			"indices": []
-		},
-		{
-			"offsets": [
-				40,
-				0
-			],
-			"loop": false,
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "Angry Senpai LEFT NOTE",
-			"indices": []
-		},
-		{
-			"offsets": [
-				0,
-				0
-			],
-			"loop": false,
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "Angry Senpai RIGHT NOTE",
-			"indices": []
-		},
-		{
-			"offsets": [
-				14,
-				0
-			],
-			"loop": false,
-			"anim": "singDOWN",
-			"fps": 24,
-			"name": "Angry Senpai DOWN NOTE",
-			"indices": []
-		}
-	],
-	"no_antialiasing": true,
-	"image": "characters/senpai",
-	"position": [
-		150,
-		360
-	],
-	"healthicon": "senpai-angry",
-	"flip_x": false,
-	"healthbar_colors": [
-		255,
-		170,
-		111
-	],
-	"camera_position": [
-		-240,
-		-330
-	],
-	"sing_duration": 4,
-	"scale": 6
+  "renderType": "sparrow",
+  "assetPath": "characters/senpai",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
+  "scale": 6,
+  "healthIcon": "senpai-angry",
+  "healthBar": [255, 170, 111],
+  "offsets": [150, 360],
+  "cameraOffsets": [-240, -330],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "Angry Senpai Idle",
+      "offsets": [2, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "Angry Senpai UP NOTE",
+      "offsets": [5, 37],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "Angry Senpai LEFT NOTE",
+      "offsets": [40, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "Angry Senpai RIGHT NOTE",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "Angry Senpai DOWN NOTE",
+      "offsets": [14, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ],
+  "isPixel": true
 }

@@ -1,55 +1,54 @@
 {
-	"animations": [
-		{
-			"offsets": [0, 0],
-			"indices": [],
-			"fps": 24,
-			"anim": "idle",
-			"loop": false,
-			"name": "SONICFUNIDLE instance"
-		},
-		{
-			"offsets": [86, 16],
-			"indices": [],
-			"fps": 24,
-			"anim": "singUP",
-			"loop": false,
-			"name": "SONICFUNUP instance"
-		},
-		{
-			"offsets": [120, -129],
-			"indices": [],
-			"fps": 24,
-			"anim": "singDOWN",
-			"loop": false,
-			"name": "SONICFUNDOWN instance"
-		},
-		{
-			"offsets": [383, -95],
-			"indices": [],
-			"fps": 24,
-			"anim": "singLEFT",
-			"loop": false,
-			"name": "SONICFUNLEFT"
-		},
-		{
-			"offsets": [33, -52],
-			"indices": [],
-			"fps": 24,
-			"anim": "singRIGHT",
-			"loop": false,
-			"name": "SONICFUNRIGHT instance"
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"image": "characters/exe/SonicFunAssets",
-	"position": [0, 80],
-	"healthicon": "exe/majin-encore",
-	"flip_x": false,
-	"healthbar_colors": [0, 0, 215],
-	"camera_position": [30, 70],
-	"sing_duration": 4,
-	"scale": 1,
-	"_editor_isPlayer": false
+  "renderType": "sparrow",
+  "assetPath": "characters/exe/SonicFunAssets",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
+  "scale": 1,
+  "healthIcon": "exe/majin-encore",
+  "healthBar": [0, 0, 215],
+  "offsets": [0, 80],
+  "cameraOffsets": [30, 70],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "SONICFUNIDLE instance",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "SONICFUNUP instance",
+      "offsets": [86, 16],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "SONICFUNDOWN instance",
+      "offsets": [120, -129],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "SONICFUNLEFT",
+      "offsets": [383, -95],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "SONICFUNRIGHT instance",
+      "offsets": [33, -52],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

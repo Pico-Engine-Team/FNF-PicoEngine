@@ -2,8 +2,9 @@
   "renderType": "sparrow",
   "assetPath": "characters/tankman",
   "noteStyle": "tankman",
-  "flip_x": true,
-  "sing_duration": 4,
+  "Type": "opponent",
+  "flipX": true,
+  "singTime": 4,
   "scale": 1,
   "healthIcon": "tankman",
   "healthBar": [255, 255, 255],
@@ -65,15 +66,15 @@
       "frameIndices": [],
       "frameRate": 24,
       "looped": false
-	},
-	{
-		"assetPath": "characters/extraCharactersAnims/tankman/tankman-playable-hey",
-		"name": "hey",
-		"prefix": "Tankman CHEER",
-		"offsets": [0,0],
-		"frameIndices": [],
-		"frameRate": 24,
-    	"looped": false
-	}
+    },
+    {
+      "name": "hey",
+      "prefix": "Tankman CHEER",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "assetPath": "characters/extraCharactersAnims/tankman/tankman-playable-hey",
+      "looped": false
+    }
   ]
 }

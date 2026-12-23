@@ -1,135 +1,94 @@
 {
-	"animations": [
-		{
-			"frameIndices": [],
-			"prefix": "idle",
-			"assetPath": "",
-			"offsets": [
-				0,
-				0
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "idle"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "up",
-			"assetPath": "",
-			"offsets": [
-				29,
-				41
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singUP"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "down",
-			"assetPath": "",
-			"offsets": [
-				87,
-				-52
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singDOWN"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "left",
-			"assetPath": "",
-			"offsets": [
-				85,
-				-15
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singLEFT"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "right",
-			"assetPath": "",
-			"offsets": [
-				-31,
-				-2
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singRIGHT"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "upmiss",
-			"assetPath": "",
-			"offsets": [
-				18,
-				81
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singUPmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "downmiss",
-			"assetPath": "",
-			"offsets": [
-				83,
-				-37
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singDOWNmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "leftmiss",
-			"assetPath": "",
-			"offsets": [
-				90,
-				29
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singLEFTmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "rightmiss",
-			"assetPath": "",
-			"offsets": [
-				-29,
-				6
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "singRIGHTmiss"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "hey",
-			"assetPath": "",
-			"offsets": [
-				61,
-				23
-			],
-			"fps": 24,
-			"loop": false,
-			"name": "hey"
-		}
-	],
-	"vocals_file": "",
-	"assetPath": "characters/nene/playable/",
-	"positionOffsets": [100, 220],
-	"cameraOffsets": [110, 30],
-	"healthicon": "nene",
-	"Type": "Player",
-	"flip_x": true,
-	"healthbar_colors": [255, 158, 200],
-	"isPixel": false,
-	"sing_duration": 4,
-	"scale": 1
+  "renderType": "sparrow",
+  "assetPath": "characters/nene/playable/",
+  "Type": "player",
+  "flipX": true,
+  "singTime": 4,
+  "scale": 1,
+  "healthIcon": "nene",
+  "healthBar": [255, 158, 200],
+  "offsets": [100, 220],
+  "cameraOffsets": [110, 30],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "idle",
+      "offsets": [0, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "up",
+      "offsets": [29, 41],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "down",
+      "offsets": [87, -52],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "left",
+      "offsets": [85, -15],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "right",
+      "offsets": [-31, -2],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUPmiss",
+      "prefix": "upmiss",
+      "offsets": [18, 81],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWNmiss",
+      "prefix": "downmiss",
+      "offsets": [83, -37],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFTmiss",
+      "prefix": "leftmiss",
+      "offsets": [90, 29],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHTmiss",
+      "prefix": "rightmiss",
+      "offsets": [-29, 6],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "hey",
+      "prefix": "hey",
+      "offsets": [61, 23],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

@@ -1,56 +1,54 @@
 {
-	"animations": [
-		{
-			"offsets": [-1, 0],
-			"frameIndices": [],
-			"prefix": "idle",
-			"fps": 24,
-			"loop": false,
-			"name": "idle"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "up0",
-			"offsets": [90, 10],
-			"fps": 24,
-			"loop": false,
-			"name": "singUP"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "down0",
-			"offsets": [-31, -51],
-			"fps": 24,
-			"loop": false,
-			"name": "singDOWN"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "right0",
-			"offsets": [0, -10],
-			"fps": 24,
-			"loop": false,
-			"name": "singRIGHT"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "left0",
-			"offsets": [-10, 20],
-			"fps": 24,
-			"loop": false,
-			"name": "singLEFT"
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"animatedIcon": false,
-	"assetPath": "characters/extraCharacters/Bowser",
-	"offsets": [-320, -200],
-	"cameraOffsets": [0, 0],
-	"healthicon": "icon-bowser",
-	"flip_x": false,
-	"healthbar_colors": [255, 5, 0],
-	"characterType": "Opponent",
-	"sing_duration": 4,
-	"scale": 0.9
+  "renderType": "sparrow",
+  "assetPath": "characters/extraCharacters/Bowser",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
+  "scale": 0.9,
+  "healthIcon": "icon-bowser",
+  "healthBar": [255, 5, 0],
+  "offsets": [-320, -200],
+  "cameraOffsets": [0, 0],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "idle",
+      "offsets": [-1, 0],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "up0",
+      "offsets": [90, 10],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "down0",
+      "offsets": [-31, -51],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "right0",
+      "offsets": [0, -10],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "left0",
+      "offsets": [-10, 20],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

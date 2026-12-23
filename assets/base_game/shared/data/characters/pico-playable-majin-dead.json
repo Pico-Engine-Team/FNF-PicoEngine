@@ -1,39 +1,38 @@
 {
-	"animations": [
-		{
-			"loop": false,
-			"offsets": [37, 11],
-			"anim": "firstDeath",
-			"fps": 24,
-			"name": "PICO DEATH 0",
-			"indices": []
-		},
-		{
-			"loop": true,
-			"offsets": [35, -29],
-			"anim": "deathLoop",
-			"fps": 24,
-			"name": "PICO DEATH LOOP",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [203, 39],
-			"anim": "deathConfirm",
-			"fps": 24,
-			"name": "PICO DEATH CONFIRM ",
-			"indices": []
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"image": "characters/pico/dead/majin/MAJIN_PICO_DEATH",
-	"position": [0, 350],
-	"healthicon": "exe/pico-majin",
-	"flip_x": true,
-	"healthbar_colors": [86, 41, 175],
-	"camera_position": [0, 0],
-	"sing_duration": 4,
-	"scale": 1,
-	"_editor_isPlayer": true
+  "renderType": "sparrow",
+  "assetPath": "characters/pico/dead/majin/MAJIN_PICO_DEATH",
+  "Type": "player",
+  "flipX": true,
+  "singTime": 4,
+  "scale": 1,
+  "healthIcon": "exe/pico-majin",
+  "healthBar": [86, 41, 175],
+  "offsets": [0, 350],
+  "cameraOffsets": [0, 0],
+  "animations": [
+    {
+      "name": "firstDeath",
+      "prefix": "PICO DEATH 0",
+      "offsets": [37, 11],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "deathLoop",
+      "prefix": "PICO DEATH LOOP",
+      "offsets": [35, -29],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": true
+    },
+    {
+      "name": "deathConfirm",
+      "prefix": "PICO DEATH CONFIRM ",
+      "offsets": [203, 39],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

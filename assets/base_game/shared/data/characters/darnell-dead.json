@@ -1,40 +1,38 @@
 {
-	"animations": [
-		{
-			"frameIndices": [],
-			"prefix": "darnell death0",
-			"offsets": [515, 95],
-			"fps": 24,
-			"loop": false,
-			"name": "firstDeath"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell death loop0",
-			"offsets": [36, -271],
-			"fps": 24,
-			"loop": false,
-			"name": "deathLoop"
-		},
-		{
-			"frameIndices": [],
-			"prefix": "darnell death confirm",
-			"offsets": [464, -271],
-			"fps": 24,
-			"loop": false,
-			"name": "deathConfirm"
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"animatedIcon": false,
-	"assetPath": "characters/extraAnims/darnell/dead/darnell-death",
-	"offsets": [-60, 60],
-	"cameraOffsets": [-300, -100],
-	"healthicon": "darnell",
-	"flip_x": true,
-	"healthbar_colors": [115, 94, 176],
-	"characterType": "Player",
-	"sing_duration": 4,
-	"scale": 1
+  "renderType": "sparrow",
+  "assetPath": "characters/extraAnims/darnell/dead/darnell-death",
+  "Type": "player",
+  "flipX": true,
+  "singTime": 4,
+  "scale": 1,
+  "healthIcon": "darnell",
+  "healthBar": [115, 94, 176],
+  "offsets": [-60, 60],
+  "cameraOffsets": [-300, -100],
+  "animations": [
+    {
+      "name": "firstDeath",
+      "prefix": "darnell death0",
+      "offsets": [515, 95],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "deathLoop",
+      "prefix": "darnell death loop0",
+      "offsets": [36, -271],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "deathConfirm",
+      "prefix": "darnell death confirm",
+      "offsets": [464, -271],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
 }

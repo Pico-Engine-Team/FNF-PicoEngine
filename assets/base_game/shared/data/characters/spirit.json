@@ -1,78 +1,55 @@
 {
-	"animations": [
-		{
-			"offsets": [
-				-218,
-				-280
-			],
-			"loop": false,
-			"anim": "idle",
-			"fps": 24,
-			"name": "idle spirit_",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-200,
-				-280
-			],
-			"loop": false,
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "left_",
-			"indices": []
-		},
-		{
-			"offsets": [
-				170,
-				110
-			],
-			"loop": false,
-			"anim": "singDOWN",
-			"fps": 24,
-			"name": "spirit down_",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-220,
-				-280
-			],
-			"loop": false,
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "right_",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-220,
-				-240
-			],
-			"loop": false,
-			"anim": "singUP",
-			"fps": 24,
-			"name": "up_",
-			"indices": []
-		}
-	],
-	"no_antialiasing": true,
-	"image": "characters/spirit",
-	"position": [
-		-150,
-		100
-	],
-	"healthicon": "spirit",
-	"flip_x": false,
-	"healthbar_colors": [
-		255,
-		60,
-		110
-	],
-	"camera_position": [
-		0,
-		0
-	],
-	"sing_duration": 4,
-	"scale": 6
+  "renderType": "sparrow",
+  "assetPath": "characters/spirit",
+  "Type": "opponent",
+  "flipX": false,
+  "singTime": 4,
+  "scale": 6,
+  "healthIcon": "spirit",
+  "healthBar": [255, 60, 110],
+  "offsets": [-150, 100],
+  "cameraOffsets": [0, 0],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "idle spirit_",
+      "offsets": [-218, -280],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "left_",
+      "offsets": [-200, -280],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "spirit down_",
+      "offsets": [170, 110],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "right_",
+      "offsets": [-220, -280],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "up_",
+      "offsets": [-220, -240],
+      "frameIndices": [],
+      "frameRate": 24,
+      "looped": false
+    }
+  ],
+  "isPixel": true
 }

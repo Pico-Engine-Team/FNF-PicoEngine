@@ -1,12 +1,13 @@
 {
   "renderType": "sparrow",
-  "assetPath": "characters/bf/holding/bf-holding-gf",
-  "gameOverChar": "bf-holding-gf-dead",
-  "flip_x": true,
-  "sing_duration": 4,
+  "assetPath": "characters/bf/Boyfriend-and-Girlfriend",
+  "game-over": "bf-holding-gf-dead",
+  "Type": "opponent",
+  "flipX": true,
+  "singTime": 4,
   "scale": 1,
-  "healthBar": [49, 176, 209],
   "healthIcon": "bf",
+  "healthBar": ["#31B0D1"],
   "offsets": [0, 350],
   "cameraOffsets": [0, 0],
   "animations": [
@@ -16,7 +17,7 @@
       "offsets": [-5, 0],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singUP",
@@ -24,7 +25,7 @@
       "offsets": [-29, 10],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singDOWN",
@@ -32,7 +33,7 @@
       "offsets": [-10, -10],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singLEFT",
@@ -40,7 +41,7 @@
       "offsets": [12, 7],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singRIGHT",
@@ -48,7 +49,7 @@
       "offsets": [-41, 23],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singUP-Miss",
@@ -56,7 +57,7 @@
       "offsets": [-29, 10],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singDOWN-Miss",
@@ -64,7 +65,7 @@
       "offsets": [-10, -10],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singLEFT-Miss",
@@ -72,7 +73,7 @@
       "offsets": [12, 7],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
     },
     {
       "name": "singRIGHT-Miss",
@@ -80,7 +81,7 @@
       "offsets": [-41,33],
       "frameIndices": [],
       "frameRate": 24,
-	  "looped": false
+	    "looped": false
 	},
 	{
 		"name": "bfCatch",
@@ -89,6 +90,6 @@
 		"frameIndices": [],
 		"frameRate": 24,
 		"looped": false
-	}
+	  }
   ]
 }
